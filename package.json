@@ -1,0 +1,18 @@
+{
+  "name": "hooshyar-b2b-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bilingual (FA/EN) B2B AI Process Automation & Enterprise AI Academy landing page",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check lib/leadStorage.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
