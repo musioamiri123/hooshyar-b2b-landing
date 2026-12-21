@@ -29,12 +29,15 @@ export const TRANSLATIONS = {
         { value: '۴ هفته', label: 'تا استقرار اولین فرآیند خودکار' },
         { value: '۹۱٪', label: 'نرخ استفاده واقعی پرسنل پس از ۹۰ روز' },
       ],
+      boardEyebrow: 'شاخص عملیاتی',
+      boardSummaryLabel: 'بازگشت سرمایه هدف',
+      boardSummaryValue: 'زیر ۹۰ روز',
       boardTitle: 'گزارش لحظه‌ای بهره‌وری عملیاتی',
       boardSubtitle: 'نمونه خروجی پس از استقرار اتوماسیون و آکادمی داخلی',
       boardRows: [
-        { name: 'پاسخ‌گویی و دسته‌بندی تیکت‌ها', delta: '۷۸٪ سریع‌تر', status: 'خودکار' },
-        { name: 'تجمیع گزارش فروش و مالی هفتگی', delta: '۱۲ ساعت صرفه‌جویی', status: 'فعال' },
-        { name: 'مستندسازی و آنبوردینگ نیروی جدید', delta: '۳ برابر سریع‌تر', status: 'در حال اجرا' },
+        { name: 'پاسخ‌گویی و دسته‌بندی تیکت‌ها', delta: '۷۸٪ سریع‌تر', status: 'خودکار', pct: 78 },
+        { name: 'تجمیع گزارش فروش و مالی هفتگی', delta: '۱۲ ساعت صرفه‌جویی', status: 'فعال', pct: 86 },
+        { name: 'مستندسازی و آنبوردینگ نیروی جدید', delta: '۳ برابر سریع‌تر', status: 'در حال اجرا', pct: 72 },
       ],
       boardFooter: 'اندازه‌گیری‌شده بر اساس KPI عملیاتی هر واحد؛ بدون اختلال در کار روزمره.',
     },
@@ -188,6 +191,7 @@ export const TRANSLATIONS = {
           label: 'عملیات و پشتیبانی',
           role: 'سرپرستان عملیات و کارشناسان پشتیبانی',
           completion: '۸۸٪ تکمیل در ۳ هفته',
+          progressPct: 88,
           timePerWeek: '۵۰ دقیقه در هفته',
           modules: [
             {
@@ -215,6 +219,7 @@ export const TRANSLATIONS = {
           label: 'فروش و توسعه بازار',
           role: 'مدیران فروش و کارشناسان B2B',
           completion: '۹۳٪ تکمیل در ۳ هفته',
+          progressPct: 93,
           timePerWeek: '۴۵ دقیقه در هفته',
           modules: [
             {
@@ -242,6 +247,7 @@ export const TRANSLATIONS = {
           label: 'مالی و گزارش‌گیری',
           role: 'کارشناسان مالی، اداری و تحلیل‌گران',
           completion: '۹۰٪ تکمیل در ۴ هفته',
+          progressPct: 90,
           timePerWeek: '۵۵ دقیقه در هفته',
           modules: [
             {
@@ -276,6 +282,12 @@ export const TRANSLATIONS = {
         'برآورد شفاف زمان اجرا، صرفه‌جویی ماهانه و نیازهای آموزشی تیم',
         'محرمانگی کامل اطلاعات سازمانی و فرآیندهای داخلی',
       ],
+      agendaHeading: 'ساختار جلسه عارضه‌یابی ۳۰ دقیقه‌ای',
+      agendaItems: [
+        { time: 'دقیقه ۱ تا ۱۰', text: 'مرور سریع گلوگاه‌های عملیاتی و ابزارهای فعلی' },
+        { time: 'دقیقه ۱۰ تا ۲۰', text: 'انتخاب ۲ فرآیند اولویت‌دار با بیشترین صرفه‌جویی' },
+        { time: 'دقیقه ۲۰ تا ۳۰', text: 'ارائه نقشه راه پیاده‌سازی و ساختار آکادمی تیم' },
+      ],
       roiAttachedPrefix: 'برآورد محاسبه‌گر به درخواست شما پیوست شد:',
       roiAttachedTemplate: '{staff} پرسنل · حدود {hours} ساعت صرفه‌جویی ماهانه',
       fields: {
@@ -293,7 +305,7 @@ export const TRANSLATIONS = {
           { value: '500+', label: 'بیش از ۵۰۰ نفر' },
         ],
         contact: 'شماره تماس یا ایمیل کاری',
-        contactPlaceholder: 'مثلاً: 09123456789 یا ceo@company.com',
+        contactPlaceholder: '09123456789 یا ceo@company.ir',
         challenge: 'مهم‌ترین چالش عملیاتی یا فرآیندی که می‌خواهید بهبود دهید',
         challengePlaceholder:
           'به‌اختصار بنویسید کدام بخش بیشترین زمان تیم را می‌گیرد یا چه هدفی از آموزش پرسنل دارید...',
@@ -360,12 +372,15 @@ export const TRANSLATIONS = {
         { value: '4 Wks', label: 'To first live automated workflow' },
         { value: '91%', label: 'Active staff adoption at day 90' },
       ],
+      boardEyebrow: 'Operations Index',
+      boardSummaryLabel: 'Target Payback',
+      boardSummaryValue: 'Under 90 Days',
       boardTitle: 'Live Operational Efficiency Snapshot',
       boardSubtitle: 'Representative impact after workflow automation & academy rollout',
       boardRows: [
-        { name: 'Customer ticket triage & response drafting', delta: '78% faster', status: 'Automated' },
-        { name: 'Weekly sales & finance consolidation', delta: '12 hrs saved/wk', status: 'Live' },
-        { name: 'SOP documentation & new-hire ramp-up', delta: '3x faster', status: 'Active' },
+        { name: 'Customer ticket triage & response drafting', delta: '78% faster', status: 'Automated', pct: 78 },
+        { name: 'Weekly sales & finance consolidation', delta: '12 hrs saved/wk', status: 'Live', pct: 86 },
+        { name: 'SOP documentation & new-hire ramp-up', delta: '3x faster', status: 'Active', pct: 72 },
       ],
       boardFooter: 'Tracked against department-level KPIs with zero disruption to daily revenue operations.',
     },
@@ -519,6 +534,7 @@ export const TRANSLATIONS = {
           label: 'Operations & Support',
           role: 'Ops Managers & Support Specialists',
           completion: '88% completion in 3 weeks',
+          progressPct: 88,
           timePerWeek: '50 min / week',
           modules: [
             {
@@ -546,6 +562,7 @@ export const TRANSLATIONS = {
           label: 'Sales & Account Growth',
           role: 'Sales Directors & B2B Account Executives',
           completion: '93% completion in 3 weeks',
+          progressPct: 93,
           timePerWeek: '45 min / week',
           modules: [
             {
@@ -573,6 +590,7 @@ export const TRANSLATIONS = {
           label: 'Finance & Reporting',
           role: 'Finance Analysts & Admin Leads',
           completion: '90% completion in 4 weeks',
+          progressPct: 90,
           timePerWeek: '55 min / week',
           modules: [
             {
@@ -606,6 +624,12 @@ export const TRANSLATIONS = {
         'Tailored operational review built around your actual team structure',
         'Transparent timeline, projected monthly hours saved & training scope',
         'Strict confidentiality for all internal processes and business data',
+      ],
+      agendaHeading: 'Inside the 30-minute diagnostic',
+      agendaItems: [
+        { time: 'Min 0–10', text: 'Rapid audit of current operational bottlenecks & tools' },
+        { time: 'Min 10–20', text: 'Prioritize 2 high-leverage automation workflows' },
+        { time: 'Min 20–30', text: 'Outline rollout roadmap & private academy tracks' },
       ],
       roiAttachedPrefix: 'ROI estimate attached to your request:',
       roiAttachedTemplate: '{staff} staff · ~{hours} hrs reclaimed / month',

@@ -58,7 +58,13 @@ app.use(
     extensions: ['html'],
     maxAge: '1h',
     setHeaders(res, filePath) {
-      if (filePath.endsWith('.html')) {
+      if (filePath.endsWith('.woff2')) {
+        res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+      } else if (
+        filePath.endsWith('.html') ||
+        filePath.endsWith('.css') ||
+        filePath.endsWith('.js')
+      ) {
         res.setHeader('Cache-Control', 'no-cache');
       }
     },

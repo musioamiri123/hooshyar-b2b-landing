@@ -22,18 +22,21 @@ function getByPath(obj, path) {
   return path.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), obj);
 }
 
+const CHECK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`;
+
 function renderHeroMetrics(t) {
   const container = document.getElementById('hero-metrics');
-  if (!container) return;
-  container.innerHTML = t.hero.metrics
-    .map(
-      (m) => `
-      <div class="hero-metric">
-        <span class="hero-metric-value">${m.value}</span>
-        <span class="hero-metric-label">${m.label}</span>
-      </div>`,
-    )
-    .join('');
+  if (container) {
+    container.innerHTML = t.hero.metrics
+      .map(
+        (m) => `
+        <div class="hero-metric">
+          <span class="hero-metric-value">${m.value}</span>
+          <span class="hero-metric-label">${m.label}</span>
+        </div>`,
+      )
+      .join('');
+  }
 
   const rowsEl = document.getElementById('hero-board-rows');
   if (rowsEl) {
@@ -41,11 +44,16 @@ function renderHeroMetrics(t) {
       .map(
         (r) => `
         <div class="board-row">
-          <div class="board-row-main">
-            <span class="board-row-name">${r.name}</span>
-            <span class="board-row-status">${r.status}</span>
+          <div class="board-row-top">
+            <div class="board-row-main">
+              <span class="board-row-name">${r.name}</span>
+              <span class="board-row-status">${r.status}</span>
+            </div>
+            <span class="board-row-delta">${r.delta}</span>
           </div>
-          <span class="board-row-delta">${r.delta}</span>
+          <div class="board-row-bar" aria-hidden="true">
+            <span style="width: ${r.pct || 75}%"></span>
+          </div>
         </div>`,
       )
       .join('');
@@ -54,44 +62,71 @@ function renderHeroMetrics(t) {
 
 function renderComparison(t) {
   const tabsEl = document.getElementById('comparison-tabs');
-  const gridEl = document.getElementById('comparison-cards');
-  if (!tabsEl || !gridEl) return;
+  const stageEl = document.getElementById('comparison-cards');
+  if (!tabsEl || !stageEl) return;
 
   tabsEl.innerHTML = '';
-  t.comparison.scenarios.forEach((sc) => {
+  t.comparison.scenarios.forEach((sc, index) => {
+    const isActive = sc.id === activeScenarioId;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `scenario-tab ${sc.id === activeScenarioId ? 'is-active' : ''}`;
+    btn.className = `scenario-tab ${isActive ? 'is-active' : ''}`;
+    btn.id = `tab-scenario-${sc.id}`;
     btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(sc.id === activeScenarioId));
+    btn.setAttribute('aria-selected', String(isActive));
+    btn.setAttribute('aria-controls', `panel-scenario-${sc.id}`);
+    btn.tabIndex = isActive ? 0 : -1;
     btn.textContent = sc.tab;
+
     btn.addEventListener('click', () => {
+      if (activeScenarioId === sc.id) return;
       activeScenarioId = sc.id;
       renderComparison(TRANSLATIONS[activeLang]);
     });
+
+    btn.addEventListener('keydown', (event) => {
+      const scenarios = t.comparison.scenarios;
+      const isRtl = activeLang === 'fa';
+      let nextIdx = null;
+      if (event.key === 'ArrowRight') {
+        nextIdx = isRtl
+          ? (index - 1 + scenarios.length) % scenarios.length
+          : (index + 1) % scenarios.length;
+      } else if (event.key === 'ArrowLeft') {
+        nextIdx = isRtl
+          ? (index + 1) % scenarios.length
+          : (index - 1 + scenarios.length) % scenarios.length;
+      }
+      if (nextIdx !== null) {
+        event.preventDefault();
+        activeScenarioId = scenarios[nextIdx].id;
+        renderComparison(TRANSLATIONS[activeLang]);
+        document.getElementById(`tab-scenario-${activeScenarioId}`)?.focus();
+      }
+    });
+
     tabsEl.appendChild(btn);
   });
 
-  gridEl.innerHTML = t.comparison.scenarios
-    .map(
-      (sc) => `
-      <article class="comparison-card ${sc.id === activeScenarioId ? 'is-featured' : ''}" data-scenario="${sc.id}">
-        <header class="comparison-card-header">
-          <span class="comparison-tag">${sc.tab}</span>
-          <h3>${sc.title}</h3>
-        </header>
-        <div class="comparison-columns">
-          <div class="state-block state-before">
-            <span class="state-label">${t.comparison.beforeBadge}</span>
-            <p>${sc.before}</p>
-          </div>
-          <div class="state-block state-after">
-            <span class="state-label">${t.comparison.afterBadge}</span>
-            <p>${sc.after}</p>
-          </div>
+  const activeScenario =
+    t.comparison.scenarios.find((sc) => sc.id === activeScenarioId) ||
+    t.comparison.scenarios[0];
+
+  stageEl.innerHTML = `
+    <article
+      class="comparison-spotlight surface-panel"
+      id="panel-scenario-${activeScenario.id}"
+      role="tabpanel"
+      aria-labelledby="tab-scenario-${activeScenario.id}"
+      data-scenario="${activeScenario.id}"
+    >
+      <header class="spotlight-header">
+        <div class="spotlight-title-group">
+          <span class="comparison-tag">${activeScenario.tab}</span>
+          <h3>${activeScenario.title}</h3>
         </div>
-        <footer class="comparison-metrics">
-          ${sc.metrics
+        <div class="spotlight-impact-row" aria-label="${t.comparison.impactLabel}">
+          ${activeScenario.metrics
             .map(
               (m) => `
             <div class="impact-stat">
@@ -100,10 +135,37 @@ function renderComparison(t) {
             </div>`,
             )
             .join('')}
-        </footer>
-      </article>`,
-    )
-    .join('');
+        </div>
+      </header>
+
+      <div class="spotlight-split">
+        <div class="state-block state-before">
+          <div class="state-head">
+            <span class="state-indicator state-indicator-before" aria-hidden="true"></span>
+            <span class="state-label">${t.comparison.beforeBadge}</span>
+          </div>
+          <p>${activeScenario.before}</p>
+        </div>
+
+        <div class="spotlight-divider" aria-hidden="true">
+          <span class="spotlight-arrow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="state-block state-after">
+          <div class="state-head">
+            <span class="state-indicator state-indicator-after" aria-hidden="true"></span>
+            <span class="state-label">${t.comparison.afterBadge}</span>
+          </div>
+          <p>${activeScenario.after}</p>
+        </div>
+      </div>
+    </article>
+  `;
 }
 
 function renderProcess(t) {
@@ -121,7 +183,15 @@ function renderProcess(t) {
         <h3>${step.title}</h3>
         <p class="process-desc">${step.description}</p>
         <ul class="process-deliverables">
-          ${step.deliverables.map((item) => `<li>${item}</li>`).join('')}
+          ${step.deliverables
+            .map(
+              (item) => `
+            <li>
+              <span class="deliverable-check">${CHECK_SVG}</span>
+              <span>${item}</span>
+            </li>`,
+            )
+            .join('')}
         </ul>
       </article>`,
     )
@@ -133,10 +203,13 @@ function renderAcademy(t) {
   if (pillarsEl) {
     pillarsEl.innerHTML = t.academy.pillars
       .map(
-        (p) => `
+        (p, idx) => `
         <div class="academy-pillar">
-          <h3>${p.title}</h3>
-          <p>${p.desc}</p>
+          <span class="pillar-index">${formatNumber(idx + 1, activeLang).padStart(2, activeLang === 'fa' ? '۰' : '0')}</span>
+          <div class="pillar-copy">
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+          </div>
         </div>`,
       )
       .join('');
@@ -154,6 +227,7 @@ function renderAcademy(t) {
     btn.setAttribute('aria-pressed', String(tr.id === activeTrackId));
     btn.textContent = tr.label;
     btn.addEventListener('click', () => {
+      if (activeTrackId === tr.id) return;
       activeTrackId = tr.id;
       renderAcademy(TRANSLATIONS[activeLang]);
     });
@@ -162,6 +236,7 @@ function renderAcademy(t) {
 
   const activeTrack =
     t.academy.tracks.find((tr) => tr.id === activeTrackId) || t.academy.tracks[0];
+  const pct = activeTrack.progressPct || 90;
 
   previewEl.innerHTML = `
     <div class="track-meta">
@@ -173,6 +248,9 @@ function renderAcademy(t) {
         <span class="track-chip">${activeTrack.timePerWeek}</span>
         <span class="track-chip track-chip-accent">${activeTrack.completion}</span>
       </div>
+    </div>
+    <div class="track-progress-bar" aria-hidden="true">
+      <span style="width: ${pct}%"></span>
     </div>
     <div class="module-list">
       ${activeTrack.modules
@@ -195,7 +273,28 @@ function renderAcademy(t) {
 function renderFormStatic(t) {
   const guaranteesEl = document.getElementById('form-guarantees');
   if (guaranteesEl) {
-    guaranteesEl.innerHTML = t.form.guarantees.map((g) => `<li>${g}</li>`).join('');
+    guaranteesEl.innerHTML = t.form.guarantees
+      .map(
+        (g) => `
+      <li>
+        <span class="guarantee-icon">${CHECK_SVG}</span>
+        <span>${g}</span>
+      </li>`,
+      )
+      .join('');
+  }
+
+  const agendaItemsEl = document.getElementById('form-agenda-items');
+  if (agendaItemsEl && Array.isArray(t.form.agendaItems)) {
+    agendaItemsEl.innerHTML = t.form.agendaItems
+      .map(
+        (item) => `
+      <div class="agenda-item">
+        <span class="agenda-time">${item.time}</span>
+        <span class="agenda-text">${item.text}</span>
+      </div>`,
+      )
+      .join('');
   }
 
   const teamSelect = document.getElementById('field-teamSize');
@@ -260,7 +359,7 @@ function setupScrollReveal() {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
   );
 
   items.forEach((el) => observer.observe(el));
@@ -399,21 +498,65 @@ function setupConsultationForm() {
 }
 
 function setupNavigation() {
+  const header = document.getElementById('site-header');
   const menuBtn = document.getElementById('mobile-menu-btn');
   const navDrawer = document.getElementById('mobile-nav');
+  const backdrop = document.getElementById('mobile-nav-backdrop');
+
+  function syncScrollHeader() {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 18);
+  }
+  window.addEventListener('scroll', syncScrollHeader, { passive: true });
+  syncScrollHeader();
+
+  // Lightweight scroll-spy for desktop navigation links
+  const navLinks = Array.from(document.querySelectorAll('.main-nav a[data-nav-section]'));
+  const sections = navLinks
+    .map((link) => document.getElementById(link.dataset.navSection))
+    .filter(Boolean);
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          navLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.navSection === id);
+          });
+        });
+      },
+      { rootMargin: '-32% 0px -56% 0px', threshold: 0 },
+    );
+    sections.forEach((sec) => spyObserver.observe(sec));
+  }
+
   if (!menuBtn || !navDrawer) return;
+
+  function setDrawerOpen(open) {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    navDrawer.hidden = !open;
+    if (backdrop) backdrop.hidden = !open;
+    document.body.classList.toggle('nav-open', open);
+  }
 
   menuBtn.addEventListener('click', () => {
     const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
-    menuBtn.setAttribute('aria-expanded', String(!expanded));
-    navDrawer.hidden = expanded;
+    setDrawerOpen(!expanded);
+  });
+
+  backdrop?.addEventListener('click', () => setDrawerOpen(false));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+      setDrawerOpen(false);
+      menuBtn.focus();
+    }
   });
 
   navDrawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      menuBtn.setAttribute('aria-expanded', 'false');
-      navDrawer.hidden = true;
-    });
+    link.addEventListener('click', () => setDrawerOpen(false));
   });
 }
 
@@ -460,6 +603,11 @@ function initApp() {
       const val = getByPath(t, key);
       if (typeof val === 'string') el.textContent = val;
     });
+
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    if (menuBtn && t.nav.menuToggle) {
+      menuBtn.setAttribute('aria-label', t.nav.menuToggle);
+    }
 
     // Update language switchers (header & footer)
     document.querySelectorAll('[data-lang-option]').forEach((btn) => {
