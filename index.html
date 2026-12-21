@@ -8,17 +8,32 @@
       name="description"
       content="کاهش هزینه‌های عملیاتی و اتوماتیک‌سازی فرآیندهای کسب‌وکار به همراه راه‌اندازی فضای آموزشی اختصاصی برای یادگیری عملی پرسنل."
     />
-    <meta name="theme-color" content="#080b0f" />
+    <meta name="theme-color" content="#0b0e13" />
+    <link
+      rel="preload"
+      href="./assets/fonts/Aviny.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/Estedad-FD-VF.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./assets/styles.css" />
   </head>
   <body>
     <div class="ambient-backdrop" aria-hidden="true"></div>
+    <div class="surface-grain" aria-hidden="true"></div>
 
     <!-- Header -->
     <header class="site-header" id="site-header">
@@ -26,20 +41,36 @@
         <a href="#top" class="brand" aria-label="Home">
           <span class="brand-mark" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor" />
-              <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.8" />
-              <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.8" />
-              <circle cx="17.25" cy="17.25" r="3.75" fill="#e6c891" />
+              <rect x="3" y="3" width="7.5" height="7.5" rx="2.2" fill="currentColor" />
+              <rect
+                x="13.5"
+                y="3"
+                width="7.5"
+                height="7.5"
+                rx="2.2"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <rect
+                x="3"
+                y="13.5"
+                width="7.5"
+                height="7.5"
+                rx="2.2"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <circle cx="17.25" cy="17.25" r="3.75" fill="#dfb978" />
             </svg>
           </span>
           <span class="brand-name" data-brand-name>هوش‌یار سازمانی</span>
         </a>
 
         <nav class="main-nav" aria-label="Main navigation">
-          <a href="#roi" data-i18n="nav.roi">محاسبه بازگشت سرمایه</a>
-          <a href="#comparison" data-i18n="nav.comparison">قبل و بعد واقعی</a>
-          <a href="#process" data-i18n="nav.process">مسیر پیاده‌سازی</a>
-          <a href="#academy" data-i18n="nav.academy">آکادمی سازمانی</a>
+          <a href="#roi" data-nav-section="roi" data-i18n="nav.roi">محاسبه بازگشت سرمایه</a>
+          <a href="#comparison" data-nav-section="comparison" data-i18n="nav.comparison">قبل و بعد واقعی</a>
+          <a href="#process" data-nav-section="process" data-i18n="nav.process">مسیر پیاده‌سازی</a>
+          <a href="#academy" data-nav-section="academy" data-i18n="nav.academy">آکادمی سازمانی</a>
         </nav>
 
         <div class="header-actions">
@@ -74,10 +105,34 @@
             aria-controls="mobile-nav"
             aria-label="Toggle menu"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg
+              class="icon-menu"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
               <line x1="4" y1="7" x2="20" y2="7" />
               <line x1="4" y1="12" x2="20" y2="12" />
               <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg
+              class="icon-close"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
             </svg>
           </button>
         </div>
@@ -89,63 +144,113 @@
           <a href="#comparison" data-i18n="nav.comparison">قبل و بعد واقعی</a>
           <a href="#process" data-i18n="nav.process">مسیر پیاده‌سازی</a>
           <a href="#academy" data-i18n="nav.academy">آکادمی سازمانی</a>
-          <a href="#consultation" class="btn btn-primary" data-i18n="nav.cta">جلسه عارضه‌یابی رایگان</a>
+          <div class="mobile-nav-cta-wrap">
+            <a href="#consultation" class="btn btn-primary btn-lg btn-full" data-i18n="nav.cta">
+              جلسه عارضه‌یابی رایگان
+            </a>
+          </div>
         </div>
       </nav>
     </header>
+    <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" hidden aria-hidden="true"></div>
 
     <main id="top">
       <!-- 1. Hero Section -->
       <section class="hero-section">
-        <div class="container hero-grid">
-          <div class="hero-copy reveal">
-            <p class="section-kicker" data-i18n="hero.kicker">
-              اتوماتیک‌سازی فرآیندها + آموزش عملی پرسنل
-            </p>
-            <h1 data-i18n="hero.headline">
-              عملیات تکراری شرکت را خودکار کنید و تیمی بسازید که واقعاً با هوش مصنوعی کار می‌کند.
-            </h1>
-            <p class="hero-subtitle" data-i18n="hero.subheadline">
-              به‌جای معرفی ده‌ها ابزار پراکنده که یک هفته بعد رها می‌شوند، ابتدا گلوگاه‌های پرهزینه سازمان شما را اتوماتیک می‌کنیم و سپس فضای آموزشی اختصاصی روی فرآیندهای واقعی شرکتتان برای پرسنل می‌سازیم.
-            </p>
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy reveal">
+              <p class="section-kicker" data-i18n="hero.kicker">
+                اتوماتیک‌سازی فرآیندها + آموزش عملی پرسنل
+              </p>
+              <h1 data-i18n="hero.headline">
+                عملیات تکراری شرکت را خودکار کنید و تیمی بسازید که واقعاً با هوش مصنوعی کار می‌کند.
+              </h1>
+              <p class="hero-subtitle" data-i18n="hero.subheadline">
+                به‌جای معرفی ده‌ها ابزار پراکنده که یک هفته بعد رها می‌شوند، ابتدا گلوگاه‌های پرهزینه سازمان شما را اتوماتیک می‌کنیم و سپس فضای آموزشی اختصاصی روی فرآیندهای واقعی شرکتتان برای پرسنل می‌سازیم.
+              </p>
 
-            <div class="hero-actions">
-              <a href="#consultation" class="btn btn-primary btn-lg" id="hero-primary-cta" data-i18n="hero.primaryCta">
-                درخواست جلسه عارضه‌یابی رایگان
-              </a>
-              <a href="#roi" class="btn btn-ghost btn-lg" data-i18n="hero.secondaryCta">
-                محاسبه صرفه‌جویی ماهانه تیم شما
-              </a>
+              <div class="hero-actions">
+                <a
+                  href="#consultation"
+                  class="btn btn-primary btn-lg"
+                  id="hero-primary-cta"
+                >
+                  <span data-i18n="hero.primaryCta">درخواست جلسه عارضه‌یابی رایگان</span>
+                  <svg
+                    class="btn-arrow"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </a>
+                <a href="#roi" class="btn btn-ghost btn-lg" data-i18n="hero.secondaryCta">
+                  محاسبه صرفه‌جویی ماهانه تیم شما
+                </a>
+              </div>
             </div>
 
-            <div class="hero-proof">
-              <p class="proof-label" data-i18n="hero.proofLabel">نتایج میانگین در پروژه‌های اجرایی B2B</p>
-              <div class="hero-metrics" id="hero-metrics"></div>
-            </div>
-          </div>
+            <aside class="hero-board surface-panel reveal" aria-label="Operational impact snapshot">
+              <div class="board-chrome">
+                <div class="board-chrome-left">
+                  <span class="board-eyebrow" data-i18n="hero.boardEyebrow">شاخص عملیاتی</span>
+                  <span class="board-brand-chip" data-brand-name>هوش‌یار سازمانی</span>
+                </div>
+                <div class="board-summary-pill">
+                  <span data-i18n="hero.boardSummaryLabel">بازگشت سرمایه هدف</span>
+                  <strong data-i18n="hero.boardSummaryValue">زیر ۹۰ روز</strong>
+                </div>
+              </div>
 
-          <aside class="hero-board glass-panel reveal" aria-label="Operational impact snapshot">
-            <div class="board-header">
-              <div>
+              <div class="board-header">
                 <h2 class="board-title" data-i18n="hero.boardTitle">گزارش لحظه‌ای بهره‌وری عملیاتی</h2>
                 <p class="board-subtitle" data-i18n="hero.boardSubtitle">
                   نمونه خروجی پس از استقرار اتوماسیون و آکادمی داخلی
                 </p>
               </div>
-              <span class="board-brand-chip" data-brand-name>هوش‌یار سازمانی</span>
-            </div>
 
-            <div class="board-rows" id="hero-board-rows"></div>
+              <div class="board-rows" id="hero-board-rows"></div>
 
-            <p class="board-footer" data-i18n="hero.boardFooter">
-              اندازه‌گیری‌شده بر اساس KPI عملیاتی هر واحد؛ بدون اختلال در کار روزمره.
-            </p>
-          </aside>
+              <div class="board-footer">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+                <span data-i18n="hero.boardFooter">
+                  اندازه‌گیری‌شده بر اساس KPI عملیاتی هر واحد؛ بدون اختلال در کار روزمره.
+                </span>
+              </div>
+            </aside>
+          </div>
+
+          <div class="hero-proof-strip reveal">
+            <p class="proof-label" data-i18n="hero.proofLabel">نتایج میانگین در پروژه‌های اجرایی B2B</p>
+            <div class="hero-metrics" id="hero-metrics"></div>
+          </div>
         </div>
       </section>
 
       <!-- 2. Interactive ROI Calculator -->
-      <section class="section" id="roi">
+      <section class="section section-banded" id="roi">
         <div class="container">
           <header class="section-header reveal">
             <p class="section-kicker" data-i18n="roi.kicker">ماشین‌حساب بازگشت سرمایه عملیاتی</p>
@@ -155,7 +260,7 @@
             </p>
           </header>
 
-          <div class="roi-layout glass-panel reveal">
+          <div class="roi-layout surface-panel reveal">
             <div class="roi-controls">
               <div class="roi-presets-wrap">
                 <span class="field-caption" data-i18n="roi.presetsLabel">انتخاب سریع بر اساس ابعاد تیم:</span>
@@ -234,35 +339,30 @@
             </div>
 
             <div class="roi-results">
-              <div class="roi-primary-metrics">
-                <div class="roi-kpi-card roi-kpi-gold">
-                  <span class="roi-kpi-label" data-i18n="roi.monthlyHoursLabel">ساعت صرفه‌جویی‌شده در ماه</span>
-                  <div class="roi-kpi-value-row">
-                    <strong id="roi-monthly-hours" class="roi-big-num">752</strong>
-                    <span data-i18n="roi.monthlyHoursUnit">ساعت</span>
-                  </div>
-                </div>
-
-                <div class="roi-kpi-card roi-kpi-teal">
-                  <span class="roi-kpi-label" data-i18n="roi.productivityLabel">افزایش بهره‌وری عملیاتی تیم</span>
-                  <div class="roi-kpi-value-row">
-                    <strong id="roi-productivity-pct" class="roi-big-num">+16%</strong>
-                  </div>
+              <div class="roi-hero-metric">
+                <span class="roi-kpi-label" data-i18n="roi.monthlyHoursLabel">ساعت صرفه‌جویی‌شده در ماه</span>
+                <div class="roi-kpi-value-row">
+                  <strong id="roi-monthly-hours" class="roi-hero-num">752</strong>
+                  <span class="roi-hero-unit" data-i18n="roi.monthlyHoursUnit">ساعت</span>
                 </div>
               </div>
 
-              <div class="roi-secondary-metrics">
-                <div class="roi-mini-stat">
-                  <span data-i18n="roi.annualHoursLabel">ظرفیت آزادشده در سال</span>
-                  <div>
-                    <strong id="roi-annual-hours">9,024</strong>
+              <div class="roi-metrics-band">
+                <div class="roi-stat-cell">
+                  <span class="roi-stat-label" data-i18n="roi.productivityLabel">افزایش بهره‌وری عملیاتی تیم</span>
+                  <strong id="roi-productivity-pct" class="roi-stat-val roi-stat-teal">+16%</strong>
+                </div>
+                <div class="roi-stat-cell">
+                  <span class="roi-stat-label" data-i18n="roi.annualHoursLabel">ظرفیت آزادشده در سال</span>
+                  <div class="roi-stat-inline">
+                    <strong id="roi-annual-hours" class="roi-stat-val">9,024</strong>
                     <small data-i18n="roi.monthlyHoursUnit">ساعت</small>
                   </div>
                 </div>
-                <div class="roi-mini-stat">
-                  <span data-i18n="roi.fteLabel">معادل نیروی تمام‌وقت آزادشده</span>
-                  <div>
-                    <strong id="roi-fte-value">4.7</strong>
+                <div class="roi-stat-cell">
+                  <span class="roi-stat-label" data-i18n="roi.fteLabel">معادل نیروی تمام‌وقت آزادشده</span>
+                  <div class="roi-stat-inline">
+                    <strong id="roi-fte-value" class="roi-stat-val roi-stat-gold">4.7</strong>
                     <small data-i18n="roi.fteUnit">نفر</small>
                   </div>
                 </div>
@@ -270,8 +370,23 @@
 
               <p class="roi-note" data-i18n="roi.formulaNote"></p>
 
-              <button type="button" class="btn btn-primary btn-full" id="roi-apply-btn" data-i18n="roi.applyCta">
-                ثبت این برآورد در جلسه عارضه‌یابی رایگان
+              <button type="button" class="btn btn-primary btn-lg btn-full" id="roi-apply-btn">
+                <span data-i18n="roi.applyCta">ثبت این برآورد در جلسه عارضه‌یابی رایگان</span>
+                <svg
+                  class="btn-arrow"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </button>
             </div>
           </div>
@@ -281,19 +396,23 @@
       <!-- 3. Real Before & After Comparison -->
       <section class="section" id="comparison">
         <div class="container">
-          <header class="section-header reveal">
-            <p class="section-kicker" data-i18n="comparison.kicker">مقایسه قبل و بعد واقعی</p>
-            <h2 data-i18n="comparison.title">از اتلاف زمان روزانه تا عملیات دقیق و مقیاس‌پذیر</h2>
-            <p class="section-subtitle" data-i18n="comparison.subtitle"></p>
-          </header>
+          <div class="section-header-split reveal">
+            <header class="section-header section-header-compact">
+              <p class="section-kicker" data-i18n="comparison.kicker">مقایسه قبل و بعد واقعی</p>
+              <h2 data-i18n="comparison.title">از اتلاف زمان روزانه تا عملیات دقیق و مقیاس‌پذیر</h2>
+              <p class="section-subtitle" data-i18n="comparison.subtitle"></p>
+            </header>
+            <div class="scenario-tabs-wrap">
+              <div class="scenario-tabs" id="comparison-tabs" role="tablist"></div>
+            </div>
+          </div>
 
-          <div class="scenario-tabs reveal" id="comparison-tabs" role="tablist"></div>
-          <div class="comparison-grid reveal" id="comparison-cards"></div>
+          <div class="comparison-stage reveal" id="comparison-cards" aria-live="polite"></div>
         </div>
       </section>
 
       <!-- 4. 3-Stage Implementation Roadmap -->
-      <section class="section" id="process">
+      <section class="section section-banded" id="process">
         <div class="container">
           <header class="section-header reveal">
             <p class="section-kicker" data-i18n="process.kicker">مسیر سه‌مرحله‌ای پیاده‌سازی</p>
@@ -301,7 +420,7 @@
             <p class="section-subtitle" data-i18n="process.subtitle"></p>
           </header>
 
-          <div class="process-grid reveal" id="process-steps"></div>
+          <div class="process-timeline reveal" id="process-steps"></div>
         </div>
       </section>
 
@@ -317,11 +436,16 @@
           <div class="academy-layout reveal">
             <div class="academy-pillars" id="academy-pillars"></div>
 
-            <div class="academy-preview glass-panel">
+            <div class="academy-preview surface-panel">
               <div class="academy-preview-bar">
-                <span class="academy-workspace-title" data-i18n="academy.workspaceHeader">
-                  فضای آموزشی اختصاصی شرکت شما
-                </span>
+                <div class="academy-bar-identity">
+                  <span class="academy-window-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </span>
+                  <span class="academy-workspace-title" data-i18n="academy.workspaceHeader">
+                    فضای آموزشی اختصاصی شرکت شما
+                  </span>
+                </div>
                 <span class="academy-workspace-tag" data-i18n="academy.workspaceTag">
                   نمونه محیط داخلی آکادمی
                 </span>
@@ -341,7 +465,7 @@
       </section>
 
       <!-- 6. Consultation Request Form -->
-      <section class="section section-consultation" id="consultation">
+      <section class="section section-banded section-consultation" id="consultation">
         <div class="container consultation-grid reveal">
           <div class="consultation-intro">
             <p class="section-kicker" data-i18n="form.kicker">شروع با یک تصمیم کم‌ریسک</p>
@@ -350,15 +474,30 @@
 
             <ul class="guarantee-list" id="form-guarantees"></ul>
 
+            <div class="session-agenda" id="form-agenda">
+              <p class="agenda-heading" data-i18n="form.agendaHeading">در این جلسه ۳۰ دقیقه‌ای چه می‌گذرد؟</p>
+              <div class="agenda-items" id="form-agenda-items"></div>
+            </div>
+
             <div class="attached-roi-banner" id="form-roi-banner" hidden>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               <span id="form-roi-banner-text"></span>
             </div>
           </div>
 
-          <div class="consultation-form-wrap glass-panel">
+          <div class="consultation-form-wrap surface-panel">
             <form id="consultation-form" novalidate>
               <div class="form-row-2">
                 <div class="form-field">
@@ -423,7 +562,12 @@
 
               <div class="form-global-error" id="form-global-error" role="alert" hidden></div>
 
-              <button type="submit" class="btn btn-primary btn-lg btn-full" id="form-submit-btn" data-i18n="form.submit">
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg btn-full"
+                id="form-submit-btn"
+                data-i18n="form.submit"
+              >
                 ثبت درخواست جلسه عارضه‌یابی رایگان
               </button>
               <p class="form-privacy-note" data-i18n="form.privacyNote"></p>
@@ -431,7 +575,16 @@
 
             <div class="form-success-card" id="form-success-card" hidden aria-live="polite">
               <div class="success-icon" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </div>
@@ -454,24 +607,64 @@
 
     <!-- Footer -->
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="brand-name" data-brand-name>هوش‌یار سازمانی</span>
-          <p data-i18n="footer.tagline"></p>
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a href="#top" class="brand" aria-label="Home">
+              <span class="brand-mark brand-mark-sm" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="7.5" height="7.5" rx="2.2" fill="currentColor" />
+                  <rect
+                    x="13.5"
+                    y="3"
+                    width="7.5"
+                    height="7.5"
+                    rx="2.2"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <rect
+                    x="3"
+                    y="13.5"
+                    width="7.5"
+                    height="7.5"
+                    rx="2.2"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <circle cx="17.25" cy="17.25" r="3.75" fill="#dfb978" />
+                </svg>
+              </span>
+              <span class="brand-name" data-brand-name>هوش‌یار سازمانی</span>
+            </a>
+            <p data-i18n="footer.tagline"></p>
+          </div>
+
+          <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="#roi" data-i18n="nav.roi">محاسبه بازگشت سرمایه</a>
+            <a href="#comparison" data-i18n="nav.comparison">قبل و بعد واقعی</a>
+            <a href="#process" data-i18n="nav.process">مسیر پیاده‌سازی</a>
+            <a href="#academy" data-i18n="nav.academy">آکادمی سازمانی</a>
+            <a href="#consultation" data-i18n="nav.cta">جلسه عارضه‌یابی رایگان</a>
+          </nav>
         </div>
 
-        <div class="footer-meta">
-          <div class="lang-switch lang-switch-sm" role="group" aria-label="Footer language switcher">
-            <button type="button" class="lang-btn is-active" data-lang-option="fa" aria-pressed="true">FA</button>
-            <button type="button" class="lang-btn" data-lang-option="en" aria-pressed="false">EN</button>
-          </div>
+        <div class="footer-bottom">
           <p class="footer-rights" data-i18n="footer.rights"></p>
+          <div class="lang-switch lang-switch-sm" role="group" aria-label="Footer language switcher">
+            <button type="button" class="lang-btn is-active" data-lang-option="fa" aria-pressed="true">
+              FA
+            </button>
+            <button type="button" class="lang-btn" data-lang-option="en" aria-pressed="false">
+              EN
+            </button>
+          </div>
         </div>
       </div>
     </footer>
 
     <!-- Floating Minimal Lo-Fi Music Player -->
-    <aside class="lofi-player glass-panel" id="lofi-player" aria-label="Background Lo-Fi audio player">
+    <aside class="lofi-player" id="lofi-player" aria-label="Background Lo-Fi audio player">
       <button
         type="button"
         class="lofi-toggle-btn"
@@ -479,10 +672,10 @@
         aria-pressed="false"
         aria-label="Play ambient lo-fi music"
       >
-        <svg class="icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <polygon points="7 4 20 12 7 20 7 4" />
         </svg>
-        <svg class="icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <rect x="6" y="4" width="4.5" height="16" rx="1" />
           <rect x="13.5" y="4" width="4.5" height="16" rx="1" />
         </svg>
@@ -499,7 +692,17 @@
       </div>
 
       <div class="lofi-volume-wrap">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
         </svg>
