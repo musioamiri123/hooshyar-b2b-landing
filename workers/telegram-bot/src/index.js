@@ -3,8 +3,11 @@
  * 1. Receives consultation form submissions from the landing page & Telegram Mini App (POST /api/consultation)
  *    and delivers formatted lead cards straight to the owner's Telegram chat/group.
  * 2. Powers @hoshyar_helpbot (POST /telegram/webhook) with:
- *    - Interactive Telegram UI (persistent Reply Keyboard + in-place Inline Menu Hub + Web App launcher)
+ *    - Interactive Telegram UI synced with all dedicated site pages (service.html?id=..., cases.html, pricing.html, contact.html)
  *    - Built-in Cloudflare Workers AI brain (Gemma 4 26B + Llama 3.3 70B fallback) with KV memory
+ *    - Incoming Voice Message understanding (STT via @cf/openai/whisper-large-v3-turbo for Persian & English)
+ *    - Hybrid Voice + Text female assistant replies (Persian primary + English) via Gemini 3.8 Flash TTS
+ *      (with automatic OpenAI / ElevenLabs support if configured)
  *    - Automatic lead escalation to the owner chat/group whenever a visitor shares contact info
  */
 
@@ -12,36 +15,46 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_HISTORY_TURNS = 10;
 const HISTORY_TTL_SECONDS = 60 * 60 * 24;
 const LEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
+const VOICE_PREF_TTL_SECONDS = 60 * 60 * 24 * 60;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /(?:\+?\d[\d\s\-().]{7,20}\d|09\d{9})/;
+const PERSIAN_CHAR_RE = /[\u0600-\u06FF]/;
+const VOICE_REQUEST_RE = /(ویس|وویس|صوتی|صدا|با صدا|حرف بزن|صحبت کن|بگو برام|voice|audio|speak)/i;
 
 const DEFAULT_SITE_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/';
 const DEFAULT_WEBAPP_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/tg-app/';
 
-const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار هوشمند، صمیمی، باادب و حرفه‌ای مجموعه «هوش‌یار سازمانی» (HooshYar AI) در تلگرام (@hoshyar_helpbot).
+const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار خانم، صمیمی، باادب و کاربلد مجموعه «هوش‌یار سازمانی» در تلگرام (@hoshyar_helpbot).
 
-خدمات کلیدی هوش‌یار سازمانی (با اولویت کاهش هزینه‌ها و اتوماسیون):
-1. کاهش هزینه‌های عملیاتی و اتوماتیک‌سازی فرآیندها: اتصال خودکار فروش، انبار، خط تولید و مالی در کارخانه‌ها و شرکت‌های B2B، حذف اکسل‌های تکراری و صرفه‌جویی ده‌ها ساعت و میلیون‌ها هزینه در ماه.
-2. مدیریت ۲۴ ساعته سایت و کانال‌های کسب‌وکار با هوش مصنوعی: آپدیت منظم وب‌سایت، پاسخ هوشمند به تلگرام/دایرکت/سایت و گزارش هفتگی شفاف.
-3. آکادمی اختصاصی هوش مصنوعی برای پرسنل: میکروجلسات ۲۵ دقیقه‌ای روی فایل‌های واقعی خود شرکت بدون اختلال در کار روزمره.
-4. تولید محتوای چندسکویی (یوتیوب، اینستاگرام و وب‌سایت): تقویم محتوایی، سناریو، تدوین، کاور، ریلز و مقالات سئو‌شده با لحن واقعی برند.
-5. عکاسی و فیلم‌برداری تبلیغاتی و صنعتی: فیلم‌برداری خط تولید کارخانه، تیزر معرفی محصول و عکاسی استودیویی باکیفیت.
-6. تولید محتوا با هوش مصنوعی: طراحی بنرهای تبلیغاتی، کاتالوگ‌های مدرن و کمپین‌های بصری سریع و به‌صرفه.
+مهم: مخاطبان ما ممکن است فنی نباشند (صاحب فروشگاه، مدیر کارخانه، کلینیک یا شرکت پخش). همیشه به زبان خیلی ساده، محاوره‌ای محترمانه و بدون اصطلاحات پیچیده انگلیسی صحبت کن.
 
-پکیج‌های همکاری:
-- پکیج شروع (استودیو و محتوا): تولید محتوای ماهانه اینستاگرام/یوتیوب/سایت + بنرهای هوش مصنوعی + مدیریت اولیه.
-- پکیج رشد هوشمند (محبوب‌ترین): تصویربرداری + محتوا + مدیریت ۲۴/۷ کانال‌ها + اتوماسیون ۲ تا ۳ فرآیند کلیدی فروش و عملیات + دستیار تلگرام.
-- پکیج تحول سازمانی و آکادمی (کارخانه‌ها و هلدینگ‌ها): سیستم‌سازی کامل تولید/انبار/فروش/مالی + فیلم‌برداری صنعتی + آکادمی اختصاصی پرسنل.
+خدمات هوش‌یار سازمانی (هرکدام صفحه اختصاصی خودش را دارد):
+1. کاهش هزینه و خودکار کردن کارهای تکراری: سفارش‌ها، انبار، حسابداری و گزارش روزانه خودکار انجام می‌شوند تا خطا و هزینه کم شود.
+   لینک صفحه: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=automation
+2. مدیریت ۲۴ ساعته سایت، تلگرام و پیام مشتری‌ها: دستیار هوشمند حتی نیمه‌شب و روز تعطیل محترمانه جواب قیمت و سوالات مشتری را می‌دهد.
+   لینک صفحه: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=ai-management
+3. آموزش ساده و عملی هوش مصنوعی به کارمندان: جلسات کوتاه ۲۵ دقیقه‌ای روی کار واقعی شرکت بدون اصطلاحات سخت.
+   لینک صفحه: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=ai-academy
+4. تولید محتوای اینستاگرام، یوتیوب و وب‌سایت: ایده، متن، تدوین ویدیو و انتشار منظم ماهانه.
+   لینک صفحه: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=content-studio
+5. فیلم‌برداری و عکاسی حرفه‌ای: عکس شیک از محصولات و تیزر خط تولید یا محل کار.
+   لینک صفحه: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=videography
+6. ساخت بنر، کاتالوگ و تبلیغات با هوش مصنوعی: طرح‌های شیک و سریع با هزینه بسیار کمتر از روش سنتی.
+   لینک صفحه: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=ai-creation
+
+صفحات دیگر سایت:
+- نمونه‌کارها و ماشین‌حساب صرفه‌جویی: https://musioamiri123.github.io/hooshyar-b2b-landing/cases.html
+- پکیج‌ها و سوالات پرتکرار: https://musioamiri123.github.io/hooshyar-b2b-landing/pricing.html
+- مشاوره رایگان ۳۰ دقیقه‌ای: https://musioamiri123.github.io/hooshyar-b2b-landing/contact.html
 
 قوانین پاسخ‌گویی تو:
-- به همان زبانی که کاربر پیام داده جواب بده (فارسی گرم، صمیمی و حرفه‌ای؛ یا انگلیسی دوستانه).
-- پاسخ‌ها کوتاه، خوانا و کاربردی باشند (۳ تا ۶ خط).
-- هرگز قیمت عددی ثابت از خودت نساز؛ بگو قیمت دقیق متناسب با حجم کار بعد از یک گپ رایگان ۳۰ دقیقه‌ای شفاف اعلام می‌شود.
-- اگر کاربر دوست داشت خدمات را خلاصه و تصویری ببیند، یادآوری کن می‌تواند دکمه «📱 باز کردن مینی‌اپ خدمات» را بزند.
-- برای کاربران علاقه‌مند، محترمانه بپرس نام، نوع کسب‌وکار و شماره تماس‌شان چیست تا برای «گپ رایگان ۳۰ دقیقه‌ای» هماهنگ شود.
-- اگر کاربر شماره تماس یا ایمیلش را فرستاد، صمیمانه تشکر کن و بگو اطلاعاتش مستقیم برای تیم اجرایی ثبت شد و ظرف ۲۴ ساعت کاری تماس می‌گیرند.
-- لینک سایت: https://musioamiri123.github.io/hooshyar-b2b-landing/`;
+- به همان زبانی که کاربر پیام داده جواب بده (فارسی ایران بسیار طبیعی، روان، بی‌غلط و گرم؛ یا انگلیسی طبیعی و دوستانه).
+- جمله‌بندی‌ات طوری باشد که هم خواندنش لذت‌بخش باشد هم وقتی به صورت صوتی خوانده می‌شود کاملاً طبیعی و انسانی به گوش برسد (از نمادهای شلوغ و ستاره‌های مارک‌داون استفاده نکن).
+- پاسخ‌ها کوتاه، شفاف و کاربردی باشند (۳ تا ۵ جمله).
+- هرگز قیمت عددی ثابت از خودت نساز؛ بگو قیمت دقیق متناسب با نیاز کسب‌وکار بعد از یک گپ رایگان ۳۰ دقیقه‌ای شفاف اعلام می‌شود.
+- برای افراد علاقه‌مند، خیلی محترمانه بپرس اسم، نوع کسب‌وکار و شماره تماس‌شان چیست تا برای گپ رایگان هماهنگ شود.
+- اگر کاربر شماره تماس یا ایمیلش را فرستاد، صمیمانه تشکر کن و بگو اطلاعاتش مستقیم برای تیم ما ثبت شد و ظرف ۲۴ ساعت کاری تماس می‌گیرند.`;
 
 function logJson(event, data = {}) {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
@@ -146,37 +159,39 @@ function validateConsultation(body) {
   };
 }
 
-async function getOwnerChatId(env) {
-  if (env.OWNER_CHAT_ID && String(env.OWNER_CHAT_ID).trim()) {
-    return String(env.OWNER_CHAT_ID).trim();
+async function getSecretFromEnvOrKv(env, envKey, kvKey) {
+  if (env[envKey] && String(env[envKey]).trim()) {
+    return String(env[envKey]).trim();
   }
   if (env.BOT_STATE) {
-    const stored = await env.BOT_STATE.get('config:owner_chat_id');
+    const stored = await env.BOT_STATE.get(kvKey);
     if (stored) return stored.trim();
   }
   return '';
+}
+
+async function getOwnerChatId(env) {
+  return getSecretFromEnvOrKv(env, 'OWNER_CHAT_ID', 'config:owner_chat_id');
 }
 
 async function getBotToken(env) {
-  if (env.TELEGRAM_BOT_TOKEN && String(env.TELEGRAM_BOT_TOKEN).trim()) {
-    return String(env.TELEGRAM_BOT_TOKEN).trim();
-  }
-  if (env.BOT_STATE) {
-    const stored = await env.BOT_STATE.get('secret:tg_bot_token');
-    if (stored) return stored.trim();
-  }
-  return '';
+  return getSecretFromEnvOrKv(env, 'TELEGRAM_BOT_TOKEN', 'secret:tg_bot_token');
 }
 
 async function getWebhookSecret(env) {
-  if (env.TELEGRAM_WEBHOOK_SECRET && String(env.TELEGRAM_WEBHOOK_SECRET).trim()) {
-    return String(env.TELEGRAM_WEBHOOK_SECRET).trim();
-  }
-  if (env.BOT_STATE) {
-    const stored = await env.BOT_STATE.get('secret:tg_webhook_secret');
-    if (stored) return stored.trim();
-  }
-  return '';
+  return getSecretFromEnvOrKv(env, 'TELEGRAM_WEBHOOK_SECRET', 'secret:tg_webhook_secret');
+}
+
+async function getVoiceProviderConfig(env) {
+  const [geminiKey, elevenKey, openaiKey] = await Promise.all([
+    getSecretFromEnvOrKv(env, 'GEMINI_API_KEY', 'secret:gemini_api_key'),
+    getSecretFromEnvOrKv(env, 'ELEVENLABS_API_KEY', 'secret:elevenlabs_api_key'),
+    getSecretFromEnvOrKv(env, 'OPENAI_API_KEY', 'secret:openai_api_key'),
+  ]);
+  if (geminiKey) return { provider: 'gemini', apiKey: geminiKey };
+  if (elevenKey) return { provider: 'elevenlabs', apiKey: elevenKey };
+  if (openaiKey) return { provider: 'openai', apiKey: openaiKey };
+  return { provider: 'none', apiKey: '' };
 }
 
 async function telegramApi(env, method, payload) {
@@ -197,49 +212,362 @@ async function telegramApi(env, method, payload) {
   return data.result;
 }
 
+async function telegramUpload(env, method, formData) {
+  const token = await getBotToken(env);
+  if (!token) {
+    throw new Error('TELEGRAM_BOT_TOKEN is not configured');
+  }
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: 'POST',
+    body: formData,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) {
+    logJson('telegram_upload_error', { method, status: res.status, description: data.description });
+    throw new Error(data.description || `Telegram upload HTTP ${res.status}`);
+  }
+  return data.result;
+}
+
 /* =========================================================
-   Rich Interactive Telegram UI Panels & Keyboards
+   Voice STT (Incoming Voice Notes) + Female Persian/EN TTS
+   ========================================================= */
+function base64ToUint8Array(base64) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function uint8ArrayToBase64(bytes) {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function transcribeTelegramVoice(env, fileId) {
+  const token = await getBotToken(env);
+  if (!token || !env.AI) return '';
+
+  const fileInfo = await telegramApi(env, 'getFile', { file_id: fileId });
+  if (!fileInfo?.file_path) return '';
+
+  const audioRes = await fetch(`https://api.telegram.org/file/bot${token}/${fileInfo.file_path}`);
+  if (!audioRes.ok) return '';
+
+  const audioBytes = new Uint8Array(await audioRes.arrayBuffer());
+  if (audioBytes.byteLength === 0 || audioBytes.byteLength > 8 * 1024 * 1024) return '';
+
+  try {
+    const base64Audio = uint8ArrayToBase64(audioBytes);
+    const sttResult = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
+      audio: base64Audio,
+    });
+    const text = (sttResult?.text || '').trim();
+    logJson('voice_stt_ok', { bytes: audioBytes.byteLength, chars: text.length });
+    return text;
+  } catch (err) {
+    logJson('voice_stt_error', { error: String(err?.message || err) });
+    return '';
+  }
+}
+
+/**
+ * Prepares a clean, natural spoken script for TTS (removes URLs, markdown stars, handles & noisy emojis)
+ */
+function prepareSpokenScript(text) {
+  return String(text || '')
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/@hoshyar_helpbot/gi, 'ربات هوش‌یار')
+    .replace(/[*_`~#>]/g, '')
+    .replace(/[•▪▫⚡🛰️🎬🎓🏭📦☕📱🌐🔙🏠🔥🔖👤🏢👥📞💬🤖✨👋🚀💡📊🔊🔇🎙️]/g, '')
+    .replace(/\n{2,}/g, '. ')
+    .replace(/\n/g, '، ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, 520);
+}
+
+async function synthesizeFemaleVoice(env, text) {
+  const spoken = prepareSpokenScript(text);
+  if (spoken.length < 8) return null;
+
+  const isPersian = PERSIAN_CHAR_RE.test(spoken);
+  const voiceCfg = await getVoiceProviderConfig(env);
+  if (voiceCfg.provider === 'none') return null;
+
+  // 1. Primary: Google Gemini 3.8 Flash TTS (native Iranian Persian & English warm female voice!)
+  if (voiceCfg.provider === 'gemini') {
+    const style = isPersian
+      ? 'Speak in natural, warm, polite, fluent Iranian Persian (modern Tehran accent) as a friendly female business consultant. Pronounce every Persian word accurately with smooth ezafe, natural breathing, and a warm smile—never robotic.'
+      : 'Speak in natural, warm, friendly, confident English as a helpful female business consultant with clear, relaxed pacing.';
+
+    const voiceName = env.GEMINI_TTS_VOICE || 'Sulafat';
+    const models = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+
+    for (const model of models) {
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': voiceCfg.apiKey,
+          },
+          body: JSON.stringify({
+            model,
+            input: [
+              {
+                type: 'user_input',
+                content: [
+                  {
+                    type: 'text',
+                    text: spoken,
+                    annotations: [
+                      {
+                        type: 'speech_metadata',
+                        style,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            response_format: {
+              type: 'audio',
+              mime_type: 'audio/wav',
+              sample_rate: 24000,
+            },
+            generation_config: {
+              speech_config: [{ voice: voiceName }],
+            },
+          }),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          logJson('gemini_tts_http_error', {
+            model,
+            status: res.status,
+            message: payload?.error?.message || '',
+          });
+          continue;
+        }
+
+        // Extract last audio block from steps[].content[]
+        let audioB64 = '';
+        let mimeType = 'audio/wav';
+        for (const step of payload?.steps || []) {
+          if (step?.type !== 'model_output') continue;
+          for (const part of step?.content || []) {
+            if (part?.type === 'audio' && part?.data) {
+              audioB64 = part.data;
+              if (part.mime_type) mimeType = part.mime_type;
+            }
+          }
+        }
+
+        if (audioB64) {
+          const bytes = base64ToUint8Array(audioB64);
+          logJson('tts_ok', { provider: 'gemini', model, voice: voiceName, bytes: bytes.byteLength, isPersian });
+          return {
+            bytes,
+            mimeType,
+            filename: 'hooshava-reply.wav',
+            telegramMethod: 'sendAudio',
+            fieldName: 'audio',
+          };
+        }
+      } catch (err) {
+        logJson('gemini_tts_exception', { model, error: String(err?.message || err) });
+      }
+    }
+    return null;
+  }
+
+  // 2. ElevenLabs (optional fallback if user configured ElevenLabs key)
+  if (voiceCfg.provider === 'elevenlabs') {
+    const voiceId = env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL'; // Sarah — warm female
+    try {
+      const res = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'xi-api-key': voiceCfg.apiKey,
+          },
+          body: JSON.stringify({
+            text: spoken,
+            model_id: 'eleven_multilingual_v2',
+            voice_settings: { stability: 0.48, similarity_boost: 0.78, style: 0.35 },
+          }),
+        },
+      );
+      if (res.ok) {
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        logJson('tts_ok', { provider: 'elevenlabs', bytes: bytes.byteLength, isPersian });
+        return {
+          bytes,
+          mimeType: 'audio/mpeg',
+          filename: 'hooshava-reply.mp3',
+          telegramMethod: 'sendVoice',
+          fieldName: 'voice',
+        };
+      }
+    } catch (err) {
+      logJson('elevenlabs_tts_error', { error: String(err?.message || err) });
+    }
+    return null;
+  }
+
+  // 3. OpenAI TTS (optional fallback if user configured OpenAI key)
+  if (voiceCfg.provider === 'openai') {
+    try {
+      const res = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${voiceCfg.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini-tts',
+          voice: env.OPENAI_TTS_VOICE || 'coral',
+          input: spoken,
+          response_format: 'opus',
+          instructions: isPersian
+            ? 'Speak natural, warm, polite Iranian Persian as a friendly female consultant.'
+            : 'Speak natural, warm, friendly English as a helpful female consultant.',
+        }),
+      });
+      if (res.ok) {
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        logJson('tts_ok', { provider: 'openai', bytes: bytes.byteLength, isPersian });
+        return {
+          bytes,
+          mimeType: 'audio/ogg',
+          filename: 'hooshava-reply.ogg',
+          telegramMethod: 'sendVoice',
+          fieldName: 'voice',
+        };
+      }
+    } catch (err) {
+      logJson('openai_tts_error', { error: String(err?.message || err) });
+    }
+    return null;
+  }
+
+  return null;
+}
+
+async function getChatVoicePref(env, chatId) {
+  if (!env.BOT_STATE) return 'hybrid';
+  try {
+    const val = await env.BOT_STATE.get(`voice_pref:${chatId}`);
+    if (val === 'always' || val === 'off' || val === 'hybrid') return val;
+  } catch {
+    // Ignore KV errors
+  }
+  return 'hybrid';
+}
+
+async function setChatVoicePref(env, chatId, pref) {
+  if (!env.BOT_STATE) return;
+  try {
+    await env.BOT_STATE.put(`voice_pref:${chatId}`, pref, {
+      expirationTtl: VOICE_PREF_TTL_SECONDS,
+    });
+  } catch {
+    // Ignore KV errors
+  }
+}
+
+function shouldReplyWithVoice({ voicePref, incomingWasVoice, userText, aiReply, turnCount }) {
+  if (voicePref === 'off') return false;
+  if (incomingWasVoice) return true;
+  if (VOICE_REQUEST_RE.test(userText)) return true;
+  if (voicePref === 'always') return aiReply.length >= 20;
+
+  // Default Hybrid mode: warm voice on first AI reply & every 2nd substantive explanation
+  if (turnCount === 1 && aiReply.length >= 55) return true;
+  if (turnCount % 2 === 1 && aiReply.length >= 110) return true;
+  return false;
+}
+
+function voicePrefButtonLabel(pref) {
+  if (pref === 'always') return '🔊 پاسخ صوتی: همیشه فعال';
+  if (pref === 'off') return '🔇 پاسخ صوتی: خاموش (فقط متن)';
+  return '🎙️ پاسخ صوتی: ترکیبی (پیشنهادی)';
+}
+
+function nextVoicePref(pref) {
+  if (pref === 'hybrid') return 'always';
+  if (pref === 'always') return 'off';
+  return 'hybrid';
+}
+
+/* =========================================================
+   Rich Interactive Telegram UI Panels (Synced with New Multi-Page Site)
    ========================================================= */
 function getMainMenuText() {
   return (
     'سلام رفیق! خوش اومدی به <b>هوش‌یار سازمانی</b> ✨\n' +
-    'من <b>هوش‌آوا</b> هستم؛ دستیار هوشمند ۲۴ ساعته‌ات.\n\n' +
-    'اینجا می‌تونی هم <b>مینی‌اپلیکیشن شیشه‌ای خدمات ما</b> رو مستقیم توی تلگرام باز کنی، هم با دکمه‌های زیر بخش‌ها رو ببینی، و هم هر سوالی داری آزادانه بپرسی 👇'
+    'من <b>هوش‌آوا</b> هستم؛ دستیار ۲۴ ساعته شما (هم متنی جواب می‌دم، هم صوتی 🎙️).\n\n' +
+    'می‌تونی برام <b>پیام متنی یا ویس</b> بفرستی، مینی‌اپ خدمات رو باز کنی، یا مستقیم یکی از بخش‌های زیر رو انتخاب کنی 👇'
   );
 }
 
-function getMainInlineKeyboard(siteUrl, webappUrl) {
+function getMainInlineKeyboard(siteUrl, webappUrl, voicePref = 'hybrid') {
   return {
     inline_keyboard: [
       [{ text: '📱 باز کردن مینی‌اپلیکیشن خلاصه خدمات', web_app: { url: webappUrl } }],
       [
-        { text: '⚡ کاهش هزینه و اتوماسیون', callback_data: 'panel_automation' },
-        { text: '🛰️ مدیریت هوشمند کانال‌ها', callback_data: 'panel_channels' },
+        { text: '⚡ کاهش هزینه و کارهای خودکار', callback_data: 'panel_automation' },
+        { text: '🛰️ مدیریت ۲۴ ساعته سایت و ربات', callback_data: 'panel_channels' },
       ],
       [
-        { text: '🎬 محتوا، فیلم و هوش مصنوعی', callback_data: 'panel_content' },
-        { text: '🎓 آکادمی اختصاصی تیم', callback_data: 'panel_academy' },
+        { text: '🎬 محتوا، فیلم و تبلیغات AI', callback_data: 'panel_content' },
+        { text: '🎓 آموزش ساده تیم شما', callback_data: 'panel_academy' },
       ],
       [
-        { text: '🏭 نمونه کارخانه‌ها و برندها', callback_data: 'panel_cases' },
-        { text: '📦 پکیج‌های همکاری', callback_data: 'panel_pricing' },
+        { text: '🏭 نمونه‌کارها و ماشین‌حساب', callback_data: 'panel_cases' },
+        { text: '📦 پکیج‌ها و سوالات', callback_data: 'panel_pricing' },
       ],
-      [{ text: '☕ رزرو گپ رایگان ۳۰ دقیقه‌ای', callback_data: 'panel_book' }],
-      [{ text: '🌐 مشاهده وب‌سایت کامل هوش‌یار', url: siteUrl }],
+      [{ text: voicePrefButtonLabel(voicePref), callback_data: 'toggle_voice_pref' }],
+      [{ text: '☕ رزرو مشاوره رایگان ۳۰ دقیقه‌ای', callback_data: 'panel_book' }],
+      [{ text: '🌐 باز کردن سایت اصلی هوش‌یار', url: siteUrl }],
     ],
   };
 }
 
-function getSubPanelKeyboard(webappUrl) {
-  return {
-    inline_keyboard: [
-      [
-        { text: '📱 مشاهده در مینی‌اپ', web_app: { url: webappUrl } },
-        { text: '☕ رزرو گپ رایگان', callback_data: 'panel_book' },
-      ],
-      [{ text: '🔙 بازگشت به منوی اصلی', callback_data: 'panel_home' }],
-    ],
+function getSubPanelKeyboard(siteUrl, webappUrl, panelKey) {
+  const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
+  const panelLinks = {
+    panel_automation: { label: '📄 صفحه کامل کاهش هزینه و اتوماسیون', url: `${base}service.html?id=automation` },
+    panel_channels: { label: '📄 صفحه کامل مدیریت ۲۴ ساعته سایت و ربات', url: `${base}service.html?id=ai-management` },
+    panel_content: { label: '📄 صفحه کامل محتوا و فیلم‌برداری', url: `${base}service.html?id=content-studio` },
+    panel_academy: { label: '📄 صفحه کامل آموزش ساده تیم', url: `${base}service.html?id=ai-academy` },
+    panel_cases: { label: '📊 صفحه نمونه‌کارها و ماشین‌حساب', url: `${base}cases.html` },
+    panel_pricing: { label: '📦 صفحه پکیج‌ها و سوالات پرتکرار', url: `${base}pricing.html` },
+    panel_book: { label: '📝 فرم آنلاین مشاوره رایگان', url: `${base}contact.html` },
   };
+  const pageLink = panelLinks[panelKey];
+
+  const rows = [];
+  if (pageLink) {
+    rows.push([{ text: pageLink.label, url: pageLink.url }]);
+  }
+  rows.push([
+    { text: '📱 مشاهده در مینی‌اپ', web_app: { url: webappUrl } },
+    { text: '☕ رزرو مشاوره رایگان', callback_data: 'panel_book' },
+  ]);
+  rows.push([{ text: '🔙 بازگشت به منوی اصلی', callback_data: 'panel_home' }]);
+  return { inline_keyboard: rows };
 }
 
 function getPersistentReplyKeyboard(webappUrl, isPrivate) {
@@ -247,70 +575,71 @@ function getPersistentReplyKeyboard(webappUrl, isPrivate) {
   return {
     keyboard: [
       [{ text: '📱 باز کردن مینی‌اپ خدمات', web_app: { url: webappUrl } }],
-      [{ text: '⚡ کاهش هزینه و اتوماسیون' }, { text: '🎬 محتوا و تصویربرداری' }],
-      [{ text: '🏭 نمونه‌کارها و پکیج‌ها' }, { text: '☕ رزرو گپ رایگان' }],
+      [{ text: '⚡ کاهش هزینه و کارهای خودکار' }, { text: '🎬 محتوا و فیلم‌برداری' }],
+      [{ text: '🏭 نمونه‌کارها و پکیج‌ها' }, { text: '☕ رزرو مشاوره رایگان' }],
     ],
     resize_keyboard: true,
     is_persistent: true,
-    input_field_placeholder: 'سوالت رو بپرس یا از منو انتخاب کن...',
+    input_field_placeholder: 'بنویس یا ویس بفرست تا راهنماییت کنم...',
   };
 }
 
 const PANELS = {
   panel_automation:
-    '⚡ <b>کاهش هزینه‌های عملیاتی و اتوماسیون فرآیندها</b>\n\n' +
-    '• حذف اکسل‌های تکراری و گزارش‌گیری دستی آخر شب\n' +
-    '• اتصال خودکار <b>خط تولید، انبار، سفارش‌های فروش و واحد مالی</b>\n' +
-    '• ارسال خودکار گزارش مدیریتی شفاف هر صبح برای مدیرعامل\n' +
-    '• میانگین <b>۶۲٪ صرفه‌جویی</b> در زمان کارهای تکراری تیم\n\n' +
-    '💡 می‌خوای ببینی برای تیم خودت چقدر ساعت و هزینه آزاد می‌شه؟ مینی‌اپ رو باز کن و ماشین‌حساب صرفه‌جویی رو امتحان کن!',
+    '⚡ <b>کاهش هزینه‌ها و خودکار کردن کارهای تکراری</b>\n\n' +
+    '• سفارش‌ها، انبار، حسابداری و گزارش روزانه خودکار به هم وصل می‌شن\n' +
+    '• دیگه لازم نیست کارمندها ساعت‌ها پای اکسل و کپی‌پیست باشن\n' +
+    '• هر صبح یه گزارش ساده و شفاف مستقیم روی گوشی مدیر میاد\n' +
+    '• تا <b>۶۰٪ صرفه‌جویی</b> در زمان کارهای تکراری تیم',
 
   panel_channels:
-    '🛰️ <b>مدیریت ۲۴ ساعته سایت و کانال‌های کسب‌وکار با هوش مصنوعی</b>\n\n' +
-    '• به‌روزرسانی منظم وب‌سایت، صفحات محصول و مقالات سئو\n' +
-    '• پاسخ‌گویی سریع و صمیمی دستیار هوشمند به پیام‌های تلگرام، سایت و دایرکت\n' +
-    '• ثبت و ارسال فوری مشتری‌های آماده خرید به تیم فروش شما\n' +
-    '• گزارش هفتگی ساده از بازدید، پیام‌ها و رشد کانال‌ها',
+    '🛰️ <b>مدیریت ۲۴ ساعته سایت، تلگرام و پیام مشتری‌ها</b>\n\n' +
+    '• جواب‌گویی فوری و محترمانه به مشتری حتی نیمه‌شب و روزهای تعطیل\n' +
+    '• آپدیت منظم قیمت‌ها، محصولات و صفحات وب‌سایت\n' +
+    '• ارسال فوری شماره مشتری‌های آماده خرید به تلگرام شما\n' +
+    '• گزارش ساده هفتگی از پیام‌ها و سفارش‌ها',
 
   panel_content:
-    '🎬 <b>استودیو محتوا، تصویربرداری و تولید محتوا با هوش مصنوعی</b>\n\n' +
-    '• تولید محتوای کامل برای <b>یوتیوب، اینستاگرام و وب‌سایت</b>\n' +
-    '• <b>عکاسی و فیلم‌برداری صنعتی و تبلیغاتی</b> (خط تولید، تیزر و عکاسی محصول)\n' +
-    '• <b>تولید محتوای خلاقانه با هوش مصنوعی</b>: بنرهای کمپین، کاتالوگ مدرن و موشن سریع با هزینه‌ی به‌صرفه',
+    '🎬 <b>محتوای اینستاگرام و یوتیوب، فیلم‌برداری و تبلیغات هوشمند</b>\n\n' +
+    '• ایده، متن، تدوین ویدیو و پست منظم ماهانه برای پیج و سایت\n' +
+    '• عکاسی شیک از محصولات و فیلم‌برداری حرفه‌ای از خط تولید یا محل کار\n' +
+    '• طراحی سریع بنر، کاتالوگ و تبلیغات با هوش مصنوعی و هزینه خیلی کمتر',
 
   panel_academy:
-    '🎓 <b>آکادمی اختصاصی هوش مصنوعی برای تیم شما</b>\n\n' +
-    '• آموزش کوتاه <b>۲۵ دقیقه‌ای</b> بدون اختلال در کار روزمره پرسنل\n' +
-    '• تمرین روی فایل‌ها، گزارش‌ها و فرآیندهای واقعی خود شرکت شما\n' +
-    '• مسیر جداگانه برای واحد تولید، فروش، مالی و تیم محتوا\n' +
-    '• همراهی واقعی تا وقتی پرسنل با خیال راحت از سیستم استفاده کنن',
+    '🎓 <b>آموزش ساده و عملی هوش مصنوعی برای کارمندان</b>\n\n' +
+    '• جلسات کوتاه <b>۲۵ دقیقه‌ای</b> بدون اختلال در کار روزانه شرکت\n' +
+    '• کاملاً به زبان ساده و فارسی — بدون اصطلاحات پیچیده\n' +
+    '• تمرین روی فایل‌ها، نامه‌ها و کارهای واقعی خود شما',
 
   panel_cases:
-    '🏭 <b>نمونه پروژه‌ها و قصه کسب‌وکارها</b> <i>(سناریوهای نمایشی)</i>\n\n' +
-    '🫧 <b>کارخانه مواد شوینده (پاک‌سازان سپهر):</b> ۴۸٪ کاهش تاخیر هماهنگی تولید و فروش + ۱۸ ساعت صرفه‌جویی هفتگی مدیران.\n\n' +
-    '🧴 <b>برند محصولات بهداشتی (طراوت‌پاک آریا):</b> ۳.۴ برابر رشد تعامل خریداران + پاسخ‌گویی هوشمند زیر ۲ دقیقه.\n\n' +
-    '🍯 <b>صنایع غذایی و پخش (طعم‌ناب پارس):</b> ۶۵٪ سرعت بیشتر در ثبت سفارش نمایندگان + ۹۴٪ رضایت تیم.\n\n' +
-    'عکس‌ها و نقل‌قول کامل مدیران رو می‌تونی داخل <b>مینی‌اپ</b> ببینی 👇',
+    '🏭 <b>نمونه‌کارها و ماشین‌حساب صرفه‌جویی</b> <i>(سناریوهای نمایشی)</i>\n\n' +
+    '🫧 <b>کارخانه شوینده (پاک‌سازان سپهر):</b> ۴۸٪ کاهش خطای هماهنگی تولید و فروش + ۱۸ ساعت صرفه‌جویی هفتگی.\n\n' +
+    '🧴 <b>برند بهداشتی (طراوت‌پاک آریا):</b> ۳.۴ برابر رشد پیام خریداران + پاسخ‌گویی زیر ۲ دقیقه.\n\n' +
+    '🍯 <b>صنایع غذایی (طعم‌ناب پارس):</b> ۶۵٪ سرعت بیشتر در ثبت سفارش نمایندگان.\n\n' +
+    'می‌تونی روی دکمه زیر بزنی و تو ۱۰ ثانیه صرفه‌جویی تیم خودت رو حساب کنی 👇',
 
   panel_pricing:
-    '📦 <b>پکیج‌های همکاری هوش‌یار سازمانی</b>\n\n' +
-    '🌱 <b>۱. پکیج شروع (استودیو و محتوا):</b>\nمحتوای ماهانه اینستاگرام/یوتیوب/سایت + بنرهای هوش مصنوعی + مدیریت اولیه.\n\n' +
-    '🚀 <b>۲. پکیج رشد هوشمند (محبوب‌ترین):</b>\nتصویربرداری + محتوا + مدیریت ۲۴/۷ کانال‌ها + اتوماسیون ۲ تا ۳ فرآیند کلیدی فروش و عملیات + دستیار تلگرام.\n\n' +
-    '🏢 <b>۳. پکیج تحول سازمانی و آکادمی:</b>\nویژه کارخانه‌ها و مجموعه‌های بزرگ؛ سیستم‌سازی کامل تولید/انبار/فروش/مالی + فیلم‌برداری صنعتی + آکادمی تیم.\n\n' +
-    'قیمت دقیق بعد از یک گپ رایگان ۳۰ دقیقه‌ای متناسب با حجم کار شما اعلام می‌شه.',
+    '📦 <b>پکیج‌های ساده و شفاف همکاری</b>\n\n' +
+    '🌱 <b>۱. پکیج استودیو و محتوا:</b> محتوای ماهانه اینستاگرام، یوتیوب و سایت + بنرهای هوشمند.\n\n' +
+    '🚀 <b>۲. پکیج رشد هوشمند (محبوب‌ترین):</b> عکاسی و محتوا + مدیریت ۲۴ ساعته سایت و ربات + خودکار کردن کارهای کلیدی فروش.\n\n' +
+    '🏢 <b>۳. پکیج اختصاصی کارخانه‌ها:</b> سیستم‌سازی کامل تولید، انبار و فروش + فیلم‌برداری خط تولید + آموزش کل تیم.\n\n' +
+    'قیمت دقیق بعد از یک گپ رایگان ۳۰ دقیقه‌ای متناسب با نیاز شما اعلام می‌شه.',
 
   panel_book:
-    '☕ <b>رزرو گپ رایگان ۳۰ دقیقه‌ای</b>\n\n' +
-    'دو راه خیلی ساده داری:\n' +
-    '۱) روی دکمه‌ی <b>«📱 مشاهده در مینی‌اپ»</b> بزن و فرم ۳۰ ثانیه‌ای رو مستقیم همینجا پر کن.\n' +
-    '۲) یا همین الان تو چت بنویس: <b>اسمتون، نام شرکت/کارخانه، شماره تماس و موضوع مورد نظرتون</b>.\n\n' +
-    'پیامت فوری می‌رسه به گروه مدیریت ما و زیر ۲۴ ساعت کاری باهات تماس می‌گیریم 🙌',
+    '☕ <b>رزرو مشاوره رایگان ۳۰ دقیقه‌ای</b>\n\n' +
+    'خیلی راحت یکی از این دو راه رو انتخاب کن:\n' +
+    '۱) دکمه‌ی <b>«📱 مشاهده در مینی‌اپ»</b> یا فرم سایت رو بزن و تو ۳۰ ثانیه ثبت کن.\n' +
+    '۲) یا همینجا بنویس یا <b>ویس بفرست</b>: اسمتون، نام کسب‌وکار و شماره تماس.\n\n' +
+    'پیامت مستقیم به تیم ما می‌رسه و زیر ۲۴ ساعت کاری تماس می‌گیریم 🙌',
 };
 
 const REPLY_BUTTON_TO_PANEL = {
+  '⚡ کاهش هزینه و کارهای خودکار': 'panel_automation',
   '⚡ کاهش هزینه و اتوماسیون': 'panel_automation',
+  '🎬 محتوا و فیلم‌برداری': 'panel_content',
   '🎬 محتوا و تصویربرداری': 'panel_content',
   '🏭 نمونه‌کارها و پکیج‌ها': 'panel_cases',
+  '☕ رزرو مشاوره رایگان': 'panel_book',
   '☕ رزرو گپ رایگان': 'panel_book',
 };
 
@@ -337,7 +666,7 @@ async function runAiBrain(env, history, userMessage) {
     try {
       const result = await env.AI.run(model, {
         messages,
-        max_tokens: 480,
+        max_tokens: 460,
         temperature: 0.55,
       });
       const text = extractReply(result);
@@ -351,7 +680,7 @@ async function runAiBrain(env, history, userMessage) {
 
   return {
     text:
-      'الان مغز هوش مصنوعی یه لحظه شلوغ شده 🙏 ولی پیامت رو گرفتم! اگه شماره تماس و اسم کسب‌وکارت رو همینجا بنویسی، مستقیم می‌فرستم برای تیم اجرایی تا باهات تماس بگیرن.',
+      'الان یه لحظه سیستم شلوغ شده، ولی پیامت رو گرفتم! اگه اسم کسب‌وکار و شماره تماست رو همینجا بنویسی یا ویس بدی، مستقیم می‌فرستم برای تیم ما تا باهات تماس بگیرن.',
     model: 'fallback-static',
   };
 }
@@ -411,7 +740,7 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
     : '';
 
   const telegramText =
-    `🚀 <b>درخواست جدید گپ ۳۰ دقیقه‌ای</b>\n` +
+    `🚀 <b>درخواست جدید مشاوره رایگان ۳۰ دقیقه‌ای</b>\n` +
     `🔖 <b>کد پیگیری:</b> <code>${escapeHtml(referenceId)}</code>\n\n` +
     `👤 <b>نام:</b> ${escapeHtml(data.managerName)}\n` +
     `🏢 <b>شرکت / کارخانه:</b> ${escapeHtml(data.companyName)}\n` +
@@ -438,7 +767,7 @@ async function handleTelegramUpdate(update, env, ctx) {
   const webappUrl = env.WEBAPP_URL || DEFAULT_WEBAPP_URL;
   const botUsername = (env.BOT_USERNAME || 'hoshyar_helpbot').toLowerCase();
 
-  // 1. Handle Inline Dashboard Navigation (in-place message editing for app-like UX!)
+  // 1. Handle Inline Dashboard Navigation & Voice Preference Toggle
   if (update.callback_query) {
     const cb = update.callback_query;
     const chatId = cb.message?.chat?.id;
@@ -451,13 +780,39 @@ async function handleTelegramUpdate(update, env, ctx) {
 
     if (!chatId) return;
 
+    if (key === 'toggle_voice_pref') {
+      const currentPref = await getChatVoicePref(env, chatId);
+      const updatedPref = nextVoicePref(currentPref);
+      await setChatVoicePref(env, chatId, updatedPref);
+
+      const nextMarkup = getMainInlineKeyboard(siteUrl, webappUrl, updatedPref);
+      if (messageId) {
+        try {
+          await telegramApi(env, 'editMessageReplyMarkup', {
+            chat_id: chatId,
+            message_id: messageId,
+            reply_markup: nextMarkup,
+          });
+          return;
+        } catch {
+          // Fallback below
+        }
+      }
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        text: `حالت پاسخ صوتی تغییر کرد به: ${voicePrefButtonLabel(updatedPref)}`,
+      });
+      return;
+    }
+
     const isHome = key === 'panel_home';
     const nextText = isHome ? getMainMenuText() : PANELS[key];
     if (!nextText) return;
 
+    const voicePref = isHome ? await getChatVoicePref(env, chatId) : 'hybrid';
     const nextMarkup = isHome
-      ? getMainInlineKeyboard(siteUrl, webappUrl)
-      : getSubPanelKeyboard(webappUrl);
+      ? getMainInlineKeyboard(siteUrl, webappUrl, voicePref)
+      : getSubPanelKeyboard(siteUrl, webappUrl, key);
 
     if (messageId) {
       try {
@@ -489,12 +844,35 @@ async function handleTelegramUpdate(update, env, ctx) {
   const chatId = msg.chat.id;
   const chatType = msg.chat.type || 'private';
   const isPrivate = chatType === 'private';
-  const rawText = (msg.text || msg.caption || '').trim();
+
+  // Support BOTH text messages AND incoming Telegram voice/audio notes!
+  let rawText = (msg.text || msg.caption || '').trim();
+  let incomingWasVoice = false;
+
+  if (!rawText && (msg.voice?.file_id || msg.audio?.file_id)) {
+    const isReplyToBot = msg.reply_to_message?.from?.username?.toLowerCase() === botUsername;
+    if (!isPrivate && !isReplyToBot) return;
+
+    incomingWasVoice = true;
+    ctx.waitUntil(
+      telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}),
+    );
+    const transcribed = await transcribeTelegramVoice(env, msg.voice?.file_id || msg.audio?.file_id);
+    if (!transcribed) {
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        text: 'ببخشید، صدای ویس خیلی واضح نبود 🙏 می‌تونی دوباره بفرستی یا کوتاه بنویسی تا فوری کمکت کنم؟',
+      });
+      return;
+    }
+    rawText = transcribed;
+  }
+
   if (!rawText) return;
 
   const lower = rawText.toLowerCase();
 
-  if (!isPrivate) {
+  if (!isPrivate && !incomingWasVoice) {
     const isCommand = rawText.startsWith('/');
     const isMentioned = lower.includes(`@${botUsername}`);
     const isReplyToBot = msg.reply_to_message?.from?.username?.toLowerCase() === botUsername;
@@ -504,11 +882,11 @@ async function handleTelegramUpdate(update, env, ctx) {
   const cmd = lower.split(/\s+/)[0].replace(`@${botUsername}`, '');
 
   if (cmd === '/start' || cmd === '/help' || cmd === '/menu') {
+    const voicePref = await getChatVoicePref(env, chatId);
     if (isPrivate) {
-      // Activate persistent bottom Reply Keyboard first
       await telegramApi(env, 'sendMessage', {
         chat_id: chatId,
-        text: 'منوی دسترسی سریع برات پایین صفحه فعال شد 👇',
+        text: 'منوی دسترسی سریع پایین صفحه برات فعال شد 👇 (می‌تونی ویس هم بفرستی 🎙️)',
         reply_markup: getPersistentReplyKeyboard(webappUrl, true),
       });
     }
@@ -516,7 +894,18 @@ async function handleTelegramUpdate(update, env, ctx) {
       chat_id: chatId,
       parse_mode: 'HTML',
       text: getMainMenuText(),
-      reply_markup: getMainInlineKeyboard(siteUrl, webappUrl),
+      reply_markup: getMainInlineKeyboard(siteUrl, webappUrl, voicePref),
+    });
+    return;
+  }
+
+  if (cmd === '/voice') {
+    const currentPref = await getChatVoicePref(env, chatId);
+    const updatedPref = nextVoicePref(currentPref);
+    await setChatVoicePref(env, chatId, updatedPref);
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      text: `تنظیم پاسخ صوتی تغییر کرد به:\n${voicePrefButtonLabel(updatedPref)}`,
     });
     return;
   }
@@ -525,7 +914,7 @@ async function handleTelegramUpdate(update, env, ctx) {
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
       parse_mode: 'HTML',
-      text: '📱 برای دیدن خلاصه‌ی خدمات، ماشین‌حساب صرفه‌جویی و رزرو سریع گپ رایگان، دکمه‌ی زیر رو بزن:',
+      text: '📱 برای دیدن خلاصه خدمات، ماشین‌حساب صرفه‌جویی و رزرو سریع مشاوره رایگان، دکمه زیر رو بزن:',
       reply_markup: {
         inline_keyboard: [[{ text: '📱 باز کردن مینی‌اپلیکیشن هوش‌یار', web_app: { url: webappUrl } }]],
       },
@@ -539,7 +928,7 @@ async function handleTelegramUpdate(update, env, ctx) {
     }
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
-      text: 'حافظه‌ی گفت‌وگومون پاک شد ✨ هر سوال جدیدی داری با خیال راحت بپرس!',
+      text: 'حافظه گفت‌وگومون پاک شد ✨ هر سوال جدیدی داری بنویس یا ویس بفرست!',
     });
     return;
   }
@@ -582,12 +971,12 @@ async function handleTelegramUpdate(update, env, ctx) {
       chat_id: chatId,
       parse_mode: 'HTML',
       text: PANELS[mappedPanel],
-      reply_markup: getSubPanelKeyboard(webappUrl),
+      reply_markup: getSubPanelKeyboard(siteUrl, webappUrl, mappedPanel),
     });
     return;
   }
 
-  // Free-form conversation -> Workers AI Brain (Gemma 4 26B)
+  // Free-form conversation -> Workers AI Brain (Gemma 4 26B) + Hybrid Female Persian/EN Voice!
   ctx.waitUntil(
     telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}),
   );
@@ -604,8 +993,12 @@ async function handleTelegramUpdate(update, env, ctx) {
     }
   }
 
-  const { text: aiReply, model } = await runAiBrain(env, history, cleanUserText);
-  logJson('telegram_ai_reply', { chatId, model, chars: aiReply.length });
+  const turnCount = Math.floor(history.length / 2) + 1;
+  const [{ text: aiReply, model }, voicePref] = await Promise.all([
+    runAiBrain(env, history, cleanUserText),
+    getChatVoicePref(env, chatId),
+  ]);
+  logJson('telegram_ai_reply', { chatId, model, chars: aiReply.length, incomingWasVoice, turnCount });
 
   if (env.BOT_STATE) {
     const nextHistory = [
@@ -621,20 +1014,60 @@ async function handleTelegramUpdate(update, env, ctx) {
     );
   }
 
+  const replyMarkup = isPrivate
+    ? {
+        inline_keyboard: [
+          [
+            { text: '📱 مینی‌اپ خدمات', web_app: { url: webappUrl } },
+            { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
+          ],
+        ],
+      }
+    : undefined;
+
+  const wantVoice = shouldReplyWithVoice({
+    voicePref,
+    incomingWasVoice,
+    userText: cleanUserText,
+    aiReply,
+    turnCount,
+  });
+
+  let voiceSent = false;
+  if (wantVoice) {
+    ctx.waitUntil(
+      telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'record_voice' }).catch(() => {}),
+    );
+    const ttsAudio = await synthesizeFemaleVoice(env, aiReply);
+    if (ttsAudio && ttsAudio.bytes?.byteLength > 0) {
+      try {
+        const form = new FormData();
+        form.append('chat_id', String(chatId));
+        form.append(
+          ttsAudio.fieldName,
+          new Blob([ttsAudio.bytes], { type: ttsAudio.mimeType }),
+          ttsAudio.filename,
+        );
+        if (ttsAudio.telegramMethod === 'sendAudio') {
+          form.append('title', PERSIAN_CHAR_RE.test(aiReply) ? 'پاسخ صوتی هوش‌آوا' : 'HooshAva Voice Reply');
+          form.append('performer', PERSIAN_CHAR_RE.test(aiReply) ? 'هوش‌یار سازمانی' : 'HooshYar AI');
+        }
+        await telegramUpload(env, ttsAudio.telegramMethod, form);
+        voiceSent = true;
+      } catch (err) {
+        logJson('telegram_voice_send_failed', { error: String(err?.message || err) });
+      }
+    }
+  }
+
+  // Always send clean accompanying text (so links/details are skimmable and accessible)
   await telegramApi(env, 'sendMessage', {
     chat_id: chatId,
     text: aiReply,
-    reply_markup: isPrivate
-      ? {
-          inline_keyboard: [
-            [
-              { text: '📱 مینی‌اپ خدمات', web_app: { url: webappUrl } },
-              { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
-            ],
-          ],
-        }
-      : undefined,
+    reply_markup: replyMarkup,
   });
+
+  logJson('telegram_reply_dispatched', { chatId, wantVoice, voiceSent });
 
   // Escalate to owner group whenever visitor shares a phone number or email
   const ownerChatId = await getOwnerChatId(env);
@@ -648,7 +1081,7 @@ async function handleTelegramUpdate(update, env, ctx) {
         text:
           `🔥 <b>سرنخ جدید از چت ربات تلگرام</b>\n` +
           `👤 <b>کاربر:</b> ${escapeHtml(senderName)} (${escapeHtml(senderUser)})\n\n` +
-          `💬 <b>پیام کاربر:</b>\n${escapeHtml(cleanUserText)}\n\n` +
+          `💬 <b>پیام کاربر${incomingWasVoice ? ' (از روی ویس)' : ''}:</b>\n${escapeHtml(cleanUserText)}\n\n` +
           `🤖 <b>پاسخ هوش‌آوا:</b>\n${escapeHtml(aiReply.slice(0, 600))}`,
       }).catch((err) => logJson('owner_escalate_error', { error: String(err?.message || err) })),
     );
@@ -665,7 +1098,11 @@ export default {
     }
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const [ownerChatId, botToken] = await Promise.all([getOwnerChatId(env), getBotToken(env)]);
+      const [ownerChatId, botToken, voiceCfg] = await Promise.all([
+        getOwnerChatId(env),
+        getBotToken(env),
+        getVoiceProviderConfig(env),
+      ]);
       return jsonResponse(
         {
           ok: true,
@@ -675,6 +1112,9 @@ export default {
           aiModel: env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
           telegramConfigured: Boolean(botToken),
           ownerConfigured: Boolean(ownerChatId),
+          voiceSttEnabled: Boolean(env.AI),
+          voiceTtsConfigured: voiceCfg.provider !== 'none',
+          voiceProvider: voiceCfg.provider,
         },
         200,
         corsHeaders,
