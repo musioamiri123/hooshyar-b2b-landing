@@ -269,40 +269,97 @@ export function createAudioPlayer() {
 
   const synth = new WebAudioLofiEngine();
   const audioEl = new Audio();
+  audioEl.src = SITE_CONFIG.audio.src;
   audioEl.loop = true;
   audioEl.preload = 'auto';
   audioEl.playsInline = true;
   audioEl.volume = SITE_CONFIG.audio.defaultVolume;
 
-  const PAUSE_STORAGE_KEY = 'b2b_landing_audio_user_paused';
+  const PAUSE_KEY = 'b2b_landing_audio_user_paused';
+  const TIME_KEY = 'b2b_landing_audio_time';
+  const VOL_KEY = 'b2b_landing_audio_vol';
+
   let currentLang = SITE_CONFIG.defaultLang;
   let isPlaying = false;
   let autoplayPending = false;
-  let startInFlight = false;
+  let scrollHintShown = false;
   let userPaused = false;
-  let mode = 'undecided'; // 'file' | 'synth' | 'undecided'
+  let useSynthFallback = false;
 
+  // Restore user preferences and timestamp across page navigations
   try {
-    userPaused = window.sessionStorage.getItem(PAUSE_STORAGE_KEY) === '1';
+    userPaused = window.sessionStorage.getItem(PAUSE_KEY) === '1';
+    const savedVol = Number(window.sessionStorage.getItem(VOL_KEY));
+    if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) {
+      audioEl.volume = savedVol;
+      synth.setVolume(savedVol);
+    }
+    const savedTime = Number(window.sessionStorage.getItem(TIME_KEY));
+    if (Number.isFinite(savedTime) && savedTime > 0) {
+      audioEl.addEventListener(
+        'loadedmetadata',
+        () => {
+          if (audioEl.duration && savedTime < audioEl.duration - 1) {
+            try {
+              audioEl.currentTime = savedTime;
+            } catch {
+              // Ignore seek errors before ready
+            }
+          }
+        },
+        { once: true },
+      );
+    }
   } catch {
     userPaused = false;
   }
 
   if (volumeInput) {
-    volumeInput.value = String(Math.round(SITE_CONFIG.audio.defaultVolume * 100));
+    volumeInput.value = String(Math.round(audioEl.volume * 100));
   }
 
+  // Only fall back to synth if the real MP3 file fails to load
+  audioEl.addEventListener('error', () => {
+    useSynthFallback = true;
+  });
+
+  // Periodically save playback timestamp so navigating between pages feels seamless
+  let lastSavedSec = -1;
+  audioEl.addEventListener('timeupdate', () => {
+    if (!isPlaying) return;
+    const sec = Math.floor(audioEl.currentTime);
+    if (sec !== lastSavedSec) {
+      lastSavedSec = sec;
+      try {
+        window.sessionStorage.setItem(TIME_KEY, String(audioEl.currentTime.toFixed(1)));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (isPlaying && !useSynthFallback) {
+      try {
+        window.sessionStorage.setItem(TIME_KEY, String(audioEl.currentTime.toFixed(1)));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  });
+
   function updateUI() {
-    const t = TRANSLATIONS[currentLang].audio;
+    const t = TRANSLATIONS[currentLang]?.audio || TRANSLATIONS.fa.audio;
     playerEl?.classList.toggle('is-playing', isPlaying);
     playerEl?.classList.toggle('is-autoplay-pending', autoplayPending && !isPlaying);
+    playerEl?.classList.toggle('is-scroll-hint', scrollHintShown && autoplayPending && !isPlaying);
     toggleBtn?.setAttribute('aria-pressed', String(isPlaying));
     toggleBtn?.setAttribute('aria-label', isPlaying ? t.pause : t.play);
     volumeInput?.setAttribute('aria-label', t.volume);
     if (titleEl) titleEl.textContent = t.title;
     if (statusEl) {
       if (isPlaying) {
-        statusEl.textContent = mode === 'file' ? t.playingFile : t.playingSynth;
+        statusEl.textContent = useSynthFallback ? t.playingSynth : t.playingFile;
       } else if (autoplayPending) {
         statusEl.textContent = t.tapToStart || t.paused;
       } else {
@@ -311,151 +368,162 @@ export function createAudioPlayer() {
     }
   }
 
-  async function checkFileAvailability() {
-    try {
-      const resp = await fetch(SITE_CONFIG.audio.src, { method: 'HEAD' });
-      const contentType = resp.headers.get('content-type') || '';
-      return resp.ok && !contentType.includes('text/html');
-    } catch {
-      return false;
-    }
+  function removeUnlockListeners() {
+    window.removeEventListener('touchstart', handleUnlockGesture, true);
+    window.removeEventListener('touchend', handleUnlockGesture, true);
+    window.removeEventListener('pointerdown', handleUnlockGesture, true);
+    window.removeEventListener('pointerup', handleUnlockGesture, true);
+    window.removeEventListener('click', handleUnlockGesture, true);
+    window.removeEventListener('keydown', handleUnlockGesture, true);
+    window.removeEventListener('wheel', handleScrollOrWheel, true);
+    window.removeEventListener('scroll', handleScrollOrWheel, true);
   }
 
-  async function startPlayback({ fromAutoplay = false } = {}) {
-    if (isPlaying || startInFlight) return isPlaying;
-    startInFlight = true;
+  function addUnlockListeners() {
+    window.addEventListener('touchstart', handleUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('touchend', handleUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('pointerdown', handleUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('pointerup', handleUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('click', handleUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', handleUnlockGesture, { capture: true });
+    window.addEventListener('wheel', handleScrollOrWheel, { capture: true, passive: true });
+    window.addEventListener('scroll', handleScrollOrWheel, { capture: true, passive: true });
+  }
 
-    try {
-      const vol = (Number(volumeInput?.value) || Math.round(SITE_CONFIG.audio.defaultVolume * 100)) / 100;
-      audioEl.volume = vol;
-      synth.setVolume(vol);
+  function onPlaybackSuccess() {
+    isPlaying = true;
+    autoplayPending = false;
+    scrollHintShown = false;
+    removeUnlockListeners();
+    updateUI();
+  }
 
-      if (mode === 'undecided') {
-        const hasFile = await checkFileAvailability();
-        mode = hasFile ? 'file' : 'synth';
-      }
+  /**
+   * CRITICAL: Calls audioEl.play() SYNCHRONOUSLY on the very first line (zero awaits)
+   * so mobile first-scroll (touchstart/touchend) and clicks retain browser user-activation!
+   */
+  function tryPlaySync({ fromScroll = false, fromAutoplay = false } = {}) {
+    if (isPlaying) return;
+    const vol = (Number(volumeInput?.value) || Math.round(SITE_CONFIG.audio.defaultVolume * 100)) / 100;
+    audioEl.volume = vol;
+    synth.setVolume(vol);
 
-      if (mode === 'file') {
-        try {
-          if (!audioEl.src) {
-            audioEl.src = SITE_CONFIG.audio.src;
-          }
-          await audioEl.play();
-          isPlaying = true;
-          autoplayPending = false;
-          updateUI();
-          return true;
-        } catch (err) {
-          // If blocked by browser autoplay policy, keep file mode and wait for user gesture
-          if (err && err.name === 'NotAllowedError') {
-            autoplayPending = true;
-            updateUI();
-            return false;
-          }
-          // Otherwise fallback seamlessly to synthesized lo-fi if file cannot decode
-          mode = 'synth';
-        }
-      }
-
-      // Web Audio synth path
+    if (!useSynthFallback) {
+      let playPromise;
       try {
-        synth.initContext();
-        if (synth.ctx.state === 'suspended') {
-          await Promise.race([
-            synth.ctx.resume().catch(() => {}),
-            new Promise((resolve) => window.setTimeout(resolve, fromAutoplay ? 220 : 600)),
-          ]);
-        }
-        if (fromAutoplay && synth.ctx.state !== 'running') {
-          autoplayPending = true;
-          updateUI();
-          return false;
-        }
-        await Promise.race([
-          synth.play(),
-          new Promise((resolve) => window.setTimeout(resolve, 600)),
-        ]);
-        isPlaying = true;
-        autoplayPending = false;
-        updateUI();
-        return true;
+        playPromise = audioEl.play();
       } catch {
+        playPromise = null;
+      }
+
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            onPlaybackSuccess();
+          })
+          .catch((err) => {
+            if (err && err.name === 'NotAllowedError') {
+              autoplayPending = true;
+              if (fromScroll) scrollHintShown = true;
+              updateUI();
+              if (fromAutoplay) addUnlockListeners();
+            } else {
+              // File decode/network error -> try Web Audio synth fallback
+              useSynthFallback = true;
+              if (!fromAutoplay) tryPlaySynth({ fromAutoplay: false });
+            }
+          });
+        return;
+      }
+
+      // Legacy synchronous play() success
+      if (!audioEl.paused) {
+        onPlaybackSuccess();
+      }
+      return;
+    }
+
+    tryPlaySynth({ fromAutoplay });
+  }
+
+  async function tryPlaySynth({ fromAutoplay = false } = {}) {
+    try {
+      synth.initContext();
+      if (synth.ctx.state === 'suspended') {
+        await Promise.race([
+          synth.ctx.resume().catch(() => {}),
+          new Promise((resolve) => window.setTimeout(resolve, fromAutoplay ? 200 : 500)),
+        ]);
+      }
+      if (fromAutoplay && synth.ctx.state !== 'running') {
         autoplayPending = true;
         updateUI();
-        return false;
+        addUnlockListeners();
+        return;
       }
-    } finally {
-      startInFlight = false;
+      await Promise.race([
+        synth.play(),
+        new Promise((resolve) => window.setTimeout(resolve, 500)),
+      ]);
+      onPlaybackSuccess();
+    } catch {
+      autoplayPending = true;
+      updateUI();
+      if (fromAutoplay) addUnlockListeners();
     }
   }
 
   function stopPlayback() {
-    if (mode === 'file') {
-      audioEl.pause();
-    } else {
-      synth.pause();
-    }
+    audioEl.pause();
+    synth.pause();
     isPlaying = false;
     autoplayPending = false;
+    scrollHintShown = false;
     updateUI();
   }
 
-  function removeGestureUnlockListeners() {
-    window.removeEventListener('pointerdown', handleFirstGesture, true);
-    window.removeEventListener('touchstart', handleFirstGesture, true);
-    window.removeEventListener('keydown', handleFirstGesture, true);
-    window.removeEventListener('click', handleFirstGesture, true);
-  }
-
-  async function handleFirstGesture(event) {
+  function handleUnlockGesture(event) {
     if (userPaused || isPlaying) {
-      removeGestureUnlockListeners();
+      removeUnlockListeners();
       return;
     }
-    // Let direct click on the toggle button be handled by its own listener
     if (toggleBtn && event?.target instanceof Node && toggleBtn.contains(event.target)) {
-      removeGestureUnlockListeners();
       return;
     }
-    const started = await startPlayback({ fromAutoplay: false });
-    if (started) {
-      removeGestureUnlockListeners();
-    }
+    tryPlaySync({ fromScroll: false, fromAutoplay: false });
   }
 
-  function armAutoplay() {
-    if (userPaused) return;
-    startPlayback({ fromAutoplay: true }).then((started) => {
-      if (!started && !userPaused) {
-        autoplayPending = true;
-        updateUI();
-        window.addEventListener('pointerdown', handleFirstGesture, { capture: true, passive: true });
-        window.addEventListener('touchstart', handleFirstGesture, { capture: true, passive: true });
-        window.addEventListener('keydown', handleFirstGesture, { capture: true });
-        window.addEventListener('click', handleFirstGesture, { capture: true, passive: true });
-      }
-    });
+  let lastScrollAttempt = 0;
+  function handleScrollOrWheel() {
+    if (userPaused || isPlaying) {
+      removeUnlockListeners();
+      return;
+    }
+    const now = Date.now();
+    if (now - lastScrollAttempt < 280) return;
+    lastScrollAttempt = now;
+    tryPlaySync({ fromScroll: true, fromAutoplay: false });
   }
 
   toggleBtn?.addEventListener('click', () => {
     if (isPlaying) {
       userPaused = true;
       try {
-        window.sessionStorage.setItem(PAUSE_STORAGE_KEY, '1');
+        window.sessionStorage.setItem(PAUSE_KEY, '1');
       } catch {
         // Ignore storage restrictions
       }
-      removeGestureUnlockListeners();
+      removeUnlockListeners();
       stopPlayback();
     } else {
       userPaused = false;
       try {
-        window.sessionStorage.removeItem(PAUSE_STORAGE_KEY);
+        window.sessionStorage.removeItem(PAUSE_KEY);
       } catch {
         // Ignore storage restrictions
       }
-      removeGestureUnlockListeners();
-      startPlayback({ fromAutoplay: false });
+      removeUnlockListeners();
+      tryPlaySync({ fromScroll: false, fromAutoplay: false });
     }
   });
 
@@ -463,10 +531,19 @@ export function createAudioPlayer() {
     const vol = Number(volumeInput.value) / 100;
     audioEl.volume = vol;
     synth.setVolume(vol);
+    try {
+      window.sessionStorage.setItem(VOL_KEY, String(vol));
+    } catch {
+      // Ignore storage restrictions
+    }
   });
 
   updateUI();
-  armAutoplay();
+  if (!userPaused) {
+    tryPlaySync({ fromAutoplay: true });
+    // Ensure unlock listeners are armed right away in case play() promise resolves slowly
+    addUnlockListeners();
+  }
 
   return {
     setLanguage(lang) {

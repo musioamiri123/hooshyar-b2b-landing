@@ -1,9 +1,11 @@
 /**
- * Floating Scroll Companion Robot ("HooshAva") with Neon Placard.
- * Flies in dynamically on load, glides smoothly along the viewport edge as you scroll
- * on BOTH desktop and mobile, tilts gently with flight motion, pops a neon placard
- * for every section with auto-tuck so content is never permanently covered,
- * and re-opens on tap/hover.
+ * Floating Scroll Companion Robot ("HooshAva") with Always-Active Cycling Neon Placards.
+ * - Flies in dynamically on load and holds up a neon placard immediately.
+ * - Automatically cycles through helpful, plain-language placards every 5.2 seconds
+ *   regardless of scrolling (never sitting empty for long!).
+ * - Still glides along with page scroll on both mobile and desktop and reacts
+ *   immediately when entering a new section.
+ * - Temporarily tucks only when the user is typing in a form field or manually hides it.
  */
 export function createScrollMascot() {
   const root = document.getElementById('scroll-mascot');
@@ -18,42 +20,126 @@ export function createScrollMascot() {
     return { setContent() {} };
   }
 
-  let copy = null;
-  let currentSection = 'top';
-  let quipIndex = 0;
-  let isMinimized = false;
-  let isPlacardOpen = false;
-  let isHovered = false;
-  let autoTuckTimer = null;
+  // Optional subtle action link inside the placard (created once if not present)
+  let actionLink = document.getElementById('mascot-placard-link');
+  if (!actionLink) {
+    actionLink = document.createElement('a');
+    actionLink.id = 'mascot-placard-link';
+    actionLink.className = 'mascot-placard-link';
+    actionLink.hidden = true;
+    placardEl.appendChild(actionLink);
+  }
 
-  // Smooth vertical glide along viewport edge on both desktop and mobile
+  let copy = null;
+  let deck = [];
+  let deckIndex = 0;
+  let currentSection = 'top';
+  let isMinimized = false;
+  let isPlacardOpen = true;
+  let isHovered = false;
+  let isTypingFocus = false;
+  let cycleTimer = null;
+  let flipTimer = null;
+
+  const CYCLE_INTERVAL_MS = 5200;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const isDesktop = () => window.innerWidth > 900;
 
-  let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.2 : 0.18));
+  let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.2 : 0.16));
   let targetY = currentY;
   let rafId = null;
 
-  function clearAutoTuck() {
-    if (autoTuckTimer) {
-      window.clearTimeout(autoTuckTimer);
-      autoTuckTimer = null;
+  function clearCycleTimer() {
+    if (cycleTimer) {
+      window.clearInterval(cycleTimer);
+      cycleTimer = null;
     }
   }
 
   function setPlacardOpen(open) {
     isPlacardOpen = open;
-    root.classList.toggle('is-placard-open', open && !isMinimized);
+    root.classList.toggle('is-placard-open', open && !isMinimized && !isTypingFocus);
   }
 
-  function scheduleAutoTuck(delayMs = 4400) {
-    clearAutoTuck();
-    if (isHovered || !isPlacardOpen || isMinimized) return;
-    autoTuckTimer = window.setTimeout(() => {
-      if (!isHovered) {
-        setPlacardOpen(false);
+  function buildDeck() {
+    if (!copy) return [];
+    const cards = [];
+
+    if (Array.isArray(copy.placards) && copy.placards.length > 0) {
+      copy.placards.forEach((item) => cards.push(item));
+    } else {
+      if (copy.sections) {
+        Object.entries(copy.sections).forEach(([key, sec]) => {
+          cards.push({
+            key,
+            badge: sec.badge || copy.name,
+            text: sec.text,
+            href: sec.href || '',
+            cta: sec.cta || '',
+          });
+        });
       }
-    }, delayMs);
+      if (Array.isArray(copy.bonusQuips)) {
+        copy.bonusQuips.forEach((tip, idx) => {
+          cards.push({
+            key: `tip-${idx}`,
+            badge: copy.name,
+            text: tip,
+            href: '',
+            cta: '',
+          });
+        });
+      }
+    }
+    return cards;
+  }
+
+  function applyCard(card, animateFlip = false) {
+    if (!card) return;
+
+    const applyContent = () => {
+      tagEl.textContent = card.badge || copy?.name || 'هوش‌آوا';
+      textEl.textContent = card.text || '';
+      if (actionLink) {
+        if (card.href && card.cta) {
+          actionLink.href = card.href;
+          actionLink.textContent = card.cta;
+          actionLink.hidden = false;
+        } else {
+          actionLink.hidden = true;
+        }
+      }
+    };
+
+    if (!animateFlip || reducedMotionQuery.matches) {
+      applyContent();
+      return;
+    }
+
+    if (flipTimer) window.clearTimeout(flipTimer);
+    root.classList.add('is-swapping');
+    flipTimer = window.setTimeout(() => {
+      applyContent();
+      root.classList.remove('is-swapping');
+      triggerReaction();
+    }, 180);
+  }
+
+  function showNextPlacard() {
+    if (!deck.length || isMinimized || isTypingFocus) return;
+    deckIndex = (deckIndex + 1) % deck.length;
+    setPlacardOpen(true);
+    applyCard(deck[deckIndex], true);
+  }
+
+  function startCycle() {
+    clearCycleTimer();
+    if (isMinimized || document.hidden) return;
+    cycleTimer = window.setInterval(() => {
+      if (!isHovered && !isMinimized && !isTypingFocus && !document.hidden) {
+        showNextPlacard();
+      }
+    }, CYCLE_INTERVAL_MS);
   }
 
   function computeTargetY() {
@@ -62,15 +148,16 @@ export function createScrollMascot() {
     const progress = Math.min(Math.max(window.scrollY / docHeight, 0), 1);
 
     if (isDesktop()) {
-      const minY = Math.max(96, Math.round(vh * 0.16));
-      const maxY = Math.max(minY + 40, Math.round(vh * 0.66));
-      return minY + (maxY - minY) * progress;
+      // Start comfortably below hero H1 (~58% vh) and glide smoothly across mid viewport on scroll
+      const startY = Math.min(Math.round(vh * 0.58), vh - 190);
+      const endY = Math.max(120, Math.round(vh * 0.22));
+      return startY + (endY - startY) * Math.sin(progress * Math.PI * 0.85);
     }
 
-    // Mobile: glide smoothly in the safe vertical band well above the bottom play/chat dock
-    const minY = Math.max(82, Math.round(vh * 0.13));
-    const maxY = Math.max(minY + 48, Math.min(Math.round(vh * 0.62), vh - 175));
-    return minY + (maxY - minY) * progress;
+    // Mobile: start cleanly below hero H1 & above bottom dock, glide gently with scroll
+    const startY = Math.min(Math.round(vh * 0.62), vh - 195);
+    const topSafeY = Math.max(118, Math.round(vh * 0.22));
+    return startY + (topSafeY - startY) * Math.sin(progress * Math.PI * 0.85);
   }
 
   function animateGlide() {
@@ -116,34 +203,28 @@ export function createScrollMascot() {
     root.classList.add('is-reacting');
   }
 
-  function renderMessage(useBonusQuip = false) {
-    if (!copy) return;
-    const sectionData = copy.sections[currentSection] || copy.sections.top;
-    if (!sectionData) return;
-
-    tagEl.textContent = sectionData.badge || copy.name;
-
-    if (useBonusQuip && Array.isArray(copy.bonusQuips) && copy.bonusQuips.length > 0) {
-      const tip = copy.bonusQuips[quipIndex % copy.bonusQuips.length];
-      quipIndex += 1;
-      textEl.textContent = tip;
-    } else {
-      textEl.textContent = sectionData.text;
-    }
-  }
-
   function setSection(sectionId) {
     if (!sectionId || sectionId === currentSection) return;
     currentSection = sectionId;
-    renderMessage(false);
-    if (!isMinimized) {
-      const activeTag = document.activeElement?.tagName;
-      const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-      if (!isTyping) {
-        setPlacardOpen(true);
-        triggerReaction();
-        scheduleAutoTuck(isDesktop() ? 4600 : 4200);
-      }
+    if (isMinimized || isTypingFocus || !copy) return;
+
+    const sectionCard = copy.sections?.[sectionId];
+    if (sectionCard) {
+      const idxInDeck = deck.findIndex((c) => c.key === sectionId);
+      if (idxInDeck >= 0) deckIndex = idxInDeck;
+      setPlacardOpen(true);
+      applyCard(
+        {
+          key: sectionId,
+          badge: sectionCard.badge || copy.name,
+          text: sectionCard.text,
+          href: sectionCard.href || '',
+          cta: sectionCard.cta || '',
+        },
+        true,
+      );
+      // Restart interval so the user gets full reading time before next auto-switch
+      startCycle();
     }
   }
 
@@ -168,18 +249,16 @@ export function createScrollMascot() {
     trackedSections.forEach((sec) => observer.observe(sec));
   }
 
-  // Hover opens placard on desktop and pauses auto-tuck
+  // Hover pauses auto-cycling so user can comfortably read or click links
   root.addEventListener('mouseenter', () => {
     if (!isDesktop() || isMinimized) return;
     isHovered = true;
-    clearAutoTuck();
     setPlacardOpen(true);
   });
 
   root.addEventListener('mouseleave', () => {
     if (!isDesktop() || isMinimized) return;
     isHovered = false;
-    scheduleAutoTuck(1800);
   });
 
   avatarBtn.addEventListener('click', () => {
@@ -187,61 +266,70 @@ export function createScrollMascot() {
       isMinimized = false;
       root.classList.remove('is-minimized');
       setPlacardOpen(true);
-      renderMessage(false);
+      applyCard(deck[deckIndex], false);
       triggerReaction();
       syncPosition();
-      scheduleAutoTuck(5500);
+      startCycle();
       return;
     }
 
     if (!isPlacardOpen) {
       setPlacardOpen(true);
-      renderMessage(false);
       triggerReaction();
-      scheduleAutoTuck(5500);
+      startCycle();
     } else {
-      renderMessage(true);
-      triggerReaction();
-      scheduleAutoTuck(5500);
+      showNextPlacard();
+      startCycle();
     }
   });
 
   nextBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    renderMessage(true);
-    triggerReaction();
-    scheduleAutoTuck(5500);
+    showNextPlacard();
+    startCycle();
   });
 
   hideBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     isHovered = false;
-    clearAutoTuck();
-    if (!isDesktop()) {
-      setPlacardOpen(false);
-      return;
-    }
     isMinimized = true;
+    clearCycleTimer();
     setPlacardOpen(false);
     root.classList.add('is-minimized');
     root.style.transform = '';
   });
 
-  // Immediately tuck placard whenever user interacts with form fields
+  // Pause placard only while user is actively typing in form inputs
   document.addEventListener('focusin', (e) => {
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-      clearAutoTuck();
+      isTypingFocus = true;
       setPlacardOpen(false);
     }
   });
 
-  window.addEventListener('scroll', syncPosition, { passive: true });
-  window.addEventListener('resize', () => {
-    syncPosition();
+  document.addEventListener('focusout', (e) => {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      isTypingFocus = false;
+      window.setTimeout(() => {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+          if (!isMinimized) setPlacardOpen(true);
+        }
+      }, 250);
+    }
   });
 
-  // Dynamic entrance on BOTH desktop and mobile: fly in + show welcome neon placard
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearCycleTimer();
+    else startCycle();
+  });
+
+  window.addEventListener('scroll', syncPosition, { passive: true });
+  window.addEventListener('resize', syncPosition);
+
+  // Dynamic fly-in entrance on load + immediate placard
   currentY = computeTargetY();
   root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
   root.classList.add('is-entering');
@@ -251,12 +339,14 @@ export function createScrollMascot() {
 
   setPlacardOpen(true);
   triggerReaction();
-  scheduleAutoTuck(4800);
 
   return {
     setContent(mascotCopy) {
       copy = mascotCopy;
       if (!copy) return;
+      deck = buildDeck();
+      if (deckIndex >= deck.length) deckIndex = 0;
+
       avatarBtn.setAttribute('aria-label', copy.toggleLabel || copy.name);
       if (nextBtn && copy.nextTipLabel) {
         nextBtn.setAttribute('aria-label', copy.nextTipLabel);
@@ -266,7 +356,14 @@ export function createScrollMascot() {
         hideBtn.setAttribute('aria-label', copy.hideLabel);
         hideBtn.setAttribute('title', copy.hideLabel);
       }
-      renderMessage(false);
+
+      if (deck.length > 0) {
+        applyCard(deck[deckIndex], false);
+        if (!isMinimized && !isTypingFocus) {
+          setPlacardOpen(true);
+          startCycle();
+        }
+      }
     },
   };
 }
