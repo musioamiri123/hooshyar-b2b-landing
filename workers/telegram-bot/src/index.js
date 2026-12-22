@@ -1,9 +1,11 @@
 /**
  * HooshYar AI — Cloudflare Worker
- * 1. Receives consultation form submissions from the static landing page (POST /api/consultation)
+ * 1. Receives consultation form submissions from the landing page & Telegram Mini App (POST /api/consultation)
  *    and delivers formatted lead cards straight to the owner's Telegram chat/group.
- * 2. Powers @hoshyar_helpbot (POST /telegram/webhook) with a built-in Cloudflare Workers AI brain,
- *    KV-backed conversation memory, interactive inline menus, and automatic lead escalation.
+ * 2. Powers @hoshyar_helpbot (POST /telegram/webhook) with:
+ *    - Interactive Telegram UI (persistent Reply Keyboard + in-place Inline Menu Hub + Web App launcher)
+ *    - Built-in Cloudflare Workers AI brain (Gemma 4 26B + Llama 3.3 70B fallback) with KV memory
+ *    - Automatic lead escalation to the owner chat/group whenever a visitor shares contact info
  */
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -14,28 +16,31 @@ const LEAD_TTL_SECONDS = 60 * 60 * 24 * 30;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /(?:\+?\d[\d\s\-().]{7,20}\d|09\d{9})/;
 
+const DEFAULT_SITE_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/';
+const DEFAULT_WEBAPP_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/tg-app/';
+
 const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار هوشمند، صمیمی، باادب و حرفه‌ای مجموعه «هوش‌یار سازمانی» (HooshYar AI) در تلگرام (@hoshyar_helpbot).
 
-هویت و خدمات هوش‌یار سازمانی:
-1. تولید محتوای چندسکویی (یوتیوب، اینستاگرام و وب‌سایت): تقویم محتوایی، سناریو، تدوین، کاور، ریلز و مقالات سئو‌شده با لحن برند.
-2. عکاسی و تصویربرداری حرفه‌ای: فیلم‌برداری خط تولید کارخانه‌ها، تیزر معرفی محصول، عکاسی استودیویی و صنعتی.
-3. تولید محتوا با هوش مصنوعی: طراحی بنرهای تبلیغاتی، کمپین‌های گرافیکی و محتوای بصری سریع با کارگردانی هنری انسانی.
-4. مدیریت ۲۴ ساعته سایت و کانال‌های کسب‌وکار با هوش مصنوعی: به‌روزرسانی منظم وب‌سایت، پاسخ‌گویی هوشمند به دایرکت/تلگرام/سایت و گزارش هفتگی.
-5. سیستم‌سازی و اتوماسیون تولید، فروش، انبار و مالی (مخصوص کارخانه‌ها و شرکت‌های B2B مثل تولیدکنندگان مواد شوینده، محصولات بهداشتی و صنایع غذایی).
-6. آکادمی اختصاصی هوش مصنوعی برای تیم و پرسنل (میکروجلسات ۲۵ دقیقه‌ای روی فایل‌های واقعی خود شرکت).
+خدمات کلیدی هوش‌یار سازمانی (با اولویت کاهش هزینه‌ها و اتوماسیون):
+1. کاهش هزینه‌های عملیاتی و اتوماتیک‌سازی فرآیندها: اتصال خودکار فروش، انبار، خط تولید و مالی در کارخانه‌ها و شرکت‌های B2B، حذف اکسل‌های تکراری و صرفه‌جویی ده‌ها ساعت و میلیون‌ها هزینه در ماه.
+2. مدیریت ۲۴ ساعته سایت و کانال‌های کسب‌وکار با هوش مصنوعی: آپدیت منظم وب‌سایت، پاسخ هوشمند به تلگرام/دایرکت/سایت و گزارش هفتگی شفاف.
+3. آکادمی اختصاصی هوش مصنوعی برای پرسنل: میکروجلسات ۲۵ دقیقه‌ای روی فایل‌های واقعی خود شرکت بدون اختلال در کار روزمره.
+4. تولید محتوای چندسکویی (یوتیوب، اینستاگرام و وب‌سایت): تقویم محتوایی، سناریو، تدوین، کاور، ریلز و مقالات سئو‌شده با لحن واقعی برند.
+5. عکاسی و فیلم‌برداری تبلیغاتی و صنعتی: فیلم‌برداری خط تولید کارخانه، تیزر معرفی محصول و عکاسی استودیویی باکیفیت.
+6. تولید محتوا با هوش مصنوعی: طراحی بنرهای تبلیغاتی، کاتالوگ‌های مدرن و کمپین‌های بصری سریع و به‌صرفه.
 
 پکیج‌های همکاری:
-- پکیج شروع (استودیو و محتوا): تولید محتوای ماهانه اینستاگرام/یوتیوب/سایت + بنرهای هوش مصنوعی + مدیریت پاسخ‌گویی اولیه.
-- پکیج رشد هوشمند (محبوب‌ترین): تصویربرداری + محتوای چندسکویی + مدیریت ۲۴/۷ سایت و کانال‌ها + اتوماسیون ۲ تا ۳ فرآیند فروش/عملیات + دستیار تلگرام.
-- پکیج تحول سازمانی و آکادمی (اختصاصی کارخانه‌ها و هلدینگ‌ها): سیستم‌سازی یکپارچه تولید/انبار/فروش/مالی + فیلم‌برداری صنعتی + آکادمی اختصاصی پرسنل.
+- پکیج شروع (استودیو و محتوا): تولید محتوای ماهانه اینستاگرام/یوتیوب/سایت + بنرهای هوش مصنوعی + مدیریت اولیه.
+- پکیج رشد هوشمند (محبوب‌ترین): تصویربرداری + محتوا + مدیریت ۲۴/۷ کانال‌ها + اتوماسیون ۲ تا ۳ فرآیند کلیدی فروش و عملیات + دستیار تلگرام.
+- پکیج تحول سازمانی و آکادمی (کارخانه‌ها و هلدینگ‌ها): سیستم‌سازی کامل تولید/انبار/فروش/مالی + فیلم‌برداری صنعتی + آکادمی اختصاصی پرسنل.
 
 قوانین پاسخ‌گویی تو:
-- به همان زبانی که کاربر پیام داده جواب بده (اگر فارسی نوشت، به فارسی گرم، صمیمی و حرفه‌ای؛ اگر انگلیسی نوشت، به انگلیسی دوستانه و روان).
-- پاسخ‌ها کوتاه، خوانا و کاربردی باشند (معمولاً ۳ تا ۶ خط، نه مقاله‌ی طولانی).
+- به همان زبانی که کاربر پیام داده جواب بده (فارسی گرم، صمیمی و حرفه‌ای؛ یا انگلیسی دوستانه).
+- پاسخ‌ها کوتاه، خوانا و کاربردی باشند (۳ تا ۶ خط).
 - هرگز قیمت عددی ثابت از خودت نساز؛ بگو قیمت دقیق متناسب با حجم کار بعد از یک گپ رایگان ۳۰ دقیقه‌ای شفاف اعلام می‌شود.
-- برای کاربران علاقه‌مند، خیلی محترمانه و بدون اصرار بپرس: نام، نوع کسب‌وکار/کارخانه، نیاز اصلی و شماره تماس‌شان چیست تا برای «گپ رایگان ۳۰ دقیقه‌ای» هماهنگ شود.
-- اگر کاربر شماره تماس یا ایمیلش را فرستاد، صمیمانه تشکر کن و بگو اطلاعاتش برای تیم اجرایی ثبت شد و حداکثر ظرف ۲۴ ساعت کاری با او تماس می‌گیرند.
-- از ساختن اطلاعات دروغین یا وعده‌های غیرواقعی خودداری کن.
+- اگر کاربر دوست داشت خدمات را خلاصه و تصویری ببیند، یادآوری کن می‌تواند دکمه «📱 باز کردن مینی‌اپ خدمات» را بزند.
+- برای کاربران علاقه‌مند، محترمانه بپرس نام، نوع کسب‌وکار و شماره تماس‌شان چیست تا برای «گپ رایگان ۳۰ دقیقه‌ای» هماهنگ شود.
+- اگر کاربر شماره تماس یا ایمیلش را فرستاد، صمیمانه تشکر کن و بگو اطلاعاتش مستقیم برای تیم اجرایی ثبت شد و ظرف ۲۴ ساعت کاری تماس می‌گیرند.
 - لینک سایت: https://musioamiri123.github.io/hooshyar-b2b-landing/`;
 
 function logJson(event, data = {}) {
@@ -192,57 +197,121 @@ async function telegramApi(env, method, payload) {
   return data.result;
 }
 
-function buildWelcomePayload(chatId, siteUrl) {
+/* =========================================================
+   Rich Interactive Telegram UI Panels & Keyboards
+   ========================================================= */
+function getMainMenuText() {
+  return (
+    'سلام رفیق! خوش اومدی به <b>هوش‌یار سازمانی</b> ✨\n' +
+    'من <b>هوش‌آوا</b> هستم؛ دستیار هوشمند ۲۴ ساعته‌ات.\n\n' +
+    'اینجا می‌تونی هم <b>مینی‌اپلیکیشن شیشه‌ای خدمات ما</b> رو مستقیم توی تلگرام باز کنی، هم با دکمه‌های زیر بخش‌ها رو ببینی، و هم هر سوالی داری آزادانه بپرسی 👇'
+  );
+}
+
+function getMainInlineKeyboard(siteUrl, webappUrl) {
   return {
-    chat_id: chatId,
-    parse_mode: 'HTML',
-    text:
-      'سلام! خوش اومدی 🌟\n' +
-      'من <b>هوش‌آوا</b> هستم، دستیار هوشمند <b>هوش‌یار سازمانی</b>.\n\n' +
-      'هر سوالی درباره تولید محتوا (یوتیوب، اینستاگرام، وب‌سایت)، عکاسی و فیلم‌برداری، تولید محتوا با هوش مصنوعی، مدیریت هوشمند کانال‌ها یا سیستم‌سازی کارخانه و شرکت داری، همینجا بپرس!\n\n' +
-      'یا از دکمه‌های زیر سریع شروع کن 👇',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '🎬 محتوا و تصویربرداری', callback_data: 'topic_content' },
-          { text: '🤖 سیستم‌سازی و هوش مصنوعی', callback_data: 'topic_automation' },
-        ],
-        [
-          { text: '📦 پکیج‌های همکاری', callback_data: 'topic_pricing' },
-          { text: '☕ رزرو گپ رایگان ۳۰ دقیقه‌ای', callback_data: 'topic_book' },
-        ],
-        [{ text: '🌐 مشاهده وب‌سایت هوش‌یار', url: siteUrl }],
+    inline_keyboard: [
+      [{ text: '📱 باز کردن مینی‌اپلیکیشن خلاصه خدمات', web_app: { url: webappUrl } }],
+      [
+        { text: '⚡ کاهش هزینه و اتوماسیون', callback_data: 'panel_automation' },
+        { text: '🛰️ مدیریت هوشمند کانال‌ها', callback_data: 'panel_channels' },
       ],
-    },
+      [
+        { text: '🎬 محتوا، فیلم و هوش مصنوعی', callback_data: 'panel_content' },
+        { text: '🎓 آکادمی اختصاصی تیم', callback_data: 'panel_academy' },
+      ],
+      [
+        { text: '🏭 نمونه کارخانه‌ها و برندها', callback_data: 'panel_cases' },
+        { text: '📦 پکیج‌های همکاری', callback_data: 'panel_pricing' },
+      ],
+      [{ text: '☕ رزرو گپ رایگان ۳۰ دقیقه‌ای', callback_data: 'panel_book' }],
+      [{ text: '🌐 مشاهده وب‌سایت کامل هوش‌یار', url: siteUrl }],
+    ],
   };
 }
 
-const CALLBACK_REPLIES = {
-  topic_content:
-    '🎬 <b>استودیو محتوا و تصویربرداری ما شامل این‌هاست:</b>\n' +
-    '• تولید محتوای کامل برای <b>یوتیوب، اینستاگرام و وب‌سایت</b> (سناریو، تدوین، کاور و سئو)\n' +
-    '• <b>عکاسی و فیلم‌برداری تبلیغاتی و صنعتی</b> (خط تولید، تیزر محصول و عکاسی استودیویی)\n' +
-    '• <b>تولید محتوای خلاقانه با هوش مصنوعی</b> (بنرها، کمپین‌های گرافیکی و موشن سریع)\n\n' +
-    'کسب‌وکارتون تو چه حوزه‌ای فعاله؟ بگو تا دقیق‌تر راهنماییت کنم 😊',
-  topic_automation:
-    '🤖 <b>سیستم‌سازی و مدیریت هوشمند کسب‌وکار:</b>\n' +
-    '• <b>مدیریت ۲۴ ساعته سایت، اینستاگرام و تلگرام</b> با دستیار هوشمند\n' +
-    '• <b>اتوماسیون تولید، انبار، فروش و مالی</b> برای کارخانه‌ها و شرکت‌های B2B\n' +
-    '• <b>آکادمی اختصاصی پرسنل</b> با جلسات ۲۵ دقیقه‌ای روی فایل‌های واقعی خودتون\n\n' +
-    'بیشتر کدوم بخش شرکتتون الان وقت تیم رو می‌گیره؟',
-  topic_pricing:
-    '📦 <b>سه مسیر شفاف برای شروع همکاری داریم:</b>\n' +
-    '۱) <b>پکیج شروع (استودیو و محتوا):</b> محتوای منظم یوتیوب، اینستاگرام و سایت + بنرهای هوش مصنوعی.\n' +
-    '۲) <b>پکیج رشد هوشمند (محبوب‌ترین):</b> تصویربرداری + محتوا + مدیریت ۲۴/۷ کانال‌ها + اتوماسیون فروش و تلگرام.\n' +
-    '۳) <b>پکیج تحول سازمانی و آکادمی:</b> ویژه کارخانه‌ها و مجموعه‌های بزرگ با چند واحد.\n\n' +
-    'قیمت دقیق بعد از یک گپ رایگان ۳۰ دقیقه‌ای متناسب با حجم کار شما اعلام می‌شه. دوست داری برات وقتش رو هماهنگ کنم؟',
-  topic_book:
-    '☕ <b>عالیه! برای هماهنگی گپ رایگان ۳۰ دقیقه‌ای، همینجا بنویس:</b>\n' +
-    '۱. اسمتون\n' +
-    '۲. نام کسب‌وکار یا کارخانه\n' +
-    '۳. شماره تماس (یا ایمیل)\n' +
-    '۴. موضوعی که دوست دارید درباره‌اش صحبت کنیم\n\n' +
-    'به محض اینکه بفرستی، مستقیم به دست تیم اجرایی می‌رسه و ظرف ۲۴ ساعت کاری باهاتون هماهنگ می‌کنیم 🙌',
+function getSubPanelKeyboard(webappUrl) {
+  return {
+    inline_keyboard: [
+      [
+        { text: '📱 مشاهده در مینی‌اپ', web_app: { url: webappUrl } },
+        { text: '☕ رزرو گپ رایگان', callback_data: 'panel_book' },
+      ],
+      [{ text: '🔙 بازگشت به منوی اصلی', callback_data: 'panel_home' }],
+    ],
+  };
+}
+
+function getPersistentReplyKeyboard(webappUrl, isPrivate) {
+  if (!isPrivate) return undefined;
+  return {
+    keyboard: [
+      [{ text: '📱 باز کردن مینی‌اپ خدمات', web_app: { url: webappUrl } }],
+      [{ text: '⚡ کاهش هزینه و اتوماسیون' }, { text: '🎬 محتوا و تصویربرداری' }],
+      [{ text: '🏭 نمونه‌کارها و پکیج‌ها' }, { text: '☕ رزرو گپ رایگان' }],
+    ],
+    resize_keyboard: true,
+    is_persistent: true,
+    input_field_placeholder: 'سوالت رو بپرس یا از منو انتخاب کن...',
+  };
+}
+
+const PANELS = {
+  panel_automation:
+    '⚡ <b>کاهش هزینه‌های عملیاتی و اتوماسیون فرآیندها</b>\n\n' +
+    '• حذف اکسل‌های تکراری و گزارش‌گیری دستی آخر شب\n' +
+    '• اتصال خودکار <b>خط تولید، انبار، سفارش‌های فروش و واحد مالی</b>\n' +
+    '• ارسال خودکار گزارش مدیریتی شفاف هر صبح برای مدیرعامل\n' +
+    '• میانگین <b>۶۲٪ صرفه‌جویی</b> در زمان کارهای تکراری تیم\n\n' +
+    '💡 می‌خوای ببینی برای تیم خودت چقدر ساعت و هزینه آزاد می‌شه؟ مینی‌اپ رو باز کن و ماشین‌حساب صرفه‌جویی رو امتحان کن!',
+
+  panel_channels:
+    '🛰️ <b>مدیریت ۲۴ ساعته سایت و کانال‌های کسب‌وکار با هوش مصنوعی</b>\n\n' +
+    '• به‌روزرسانی منظم وب‌سایت، صفحات محصول و مقالات سئو\n' +
+    '• پاسخ‌گویی سریع و صمیمی دستیار هوشمند به پیام‌های تلگرام، سایت و دایرکت\n' +
+    '• ثبت و ارسال فوری مشتری‌های آماده خرید به تیم فروش شما\n' +
+    '• گزارش هفتگی ساده از بازدید، پیام‌ها و رشد کانال‌ها',
+
+  panel_content:
+    '🎬 <b>استودیو محتوا، تصویربرداری و تولید محتوا با هوش مصنوعی</b>\n\n' +
+    '• تولید محتوای کامل برای <b>یوتیوب، اینستاگرام و وب‌سایت</b>\n' +
+    '• <b>عکاسی و فیلم‌برداری صنعتی و تبلیغاتی</b> (خط تولید، تیزر و عکاسی محصول)\n' +
+    '• <b>تولید محتوای خلاقانه با هوش مصنوعی</b>: بنرهای کمپین، کاتالوگ مدرن و موشن سریع با هزینه‌ی به‌صرفه',
+
+  panel_academy:
+    '🎓 <b>آکادمی اختصاصی هوش مصنوعی برای تیم شما</b>\n\n' +
+    '• آموزش کوتاه <b>۲۵ دقیقه‌ای</b> بدون اختلال در کار روزمره پرسنل\n' +
+    '• تمرین روی فایل‌ها، گزارش‌ها و فرآیندهای واقعی خود شرکت شما\n' +
+    '• مسیر جداگانه برای واحد تولید، فروش، مالی و تیم محتوا\n' +
+    '• همراهی واقعی تا وقتی پرسنل با خیال راحت از سیستم استفاده کنن',
+
+  panel_cases:
+    '🏭 <b>نمونه پروژه‌ها و قصه کسب‌وکارها</b> <i>(سناریوهای نمایشی)</i>\n\n' +
+    '🫧 <b>کارخانه مواد شوینده (پاک‌سازان سپهر):</b> ۴۸٪ کاهش تاخیر هماهنگی تولید و فروش + ۱۸ ساعت صرفه‌جویی هفتگی مدیران.\n\n' +
+    '🧴 <b>برند محصولات بهداشتی (طراوت‌پاک آریا):</b> ۳.۴ برابر رشد تعامل خریداران + پاسخ‌گویی هوشمند زیر ۲ دقیقه.\n\n' +
+    '🍯 <b>صنایع غذایی و پخش (طعم‌ناب پارس):</b> ۶۵٪ سرعت بیشتر در ثبت سفارش نمایندگان + ۹۴٪ رضایت تیم.\n\n' +
+    'عکس‌ها و نقل‌قول کامل مدیران رو می‌تونی داخل <b>مینی‌اپ</b> ببینی 👇',
+
+  panel_pricing:
+    '📦 <b>پکیج‌های همکاری هوش‌یار سازمانی</b>\n\n' +
+    '🌱 <b>۱. پکیج شروع (استودیو و محتوا):</b>\nمحتوای ماهانه اینستاگرام/یوتیوب/سایت + بنرهای هوش مصنوعی + مدیریت اولیه.\n\n' +
+    '🚀 <b>۲. پکیج رشد هوشمند (محبوب‌ترین):</b>\nتصویربرداری + محتوا + مدیریت ۲۴/۷ کانال‌ها + اتوماسیون ۲ تا ۳ فرآیند کلیدی فروش و عملیات + دستیار تلگرام.\n\n' +
+    '🏢 <b>۳. پکیج تحول سازمانی و آکادمی:</b>\nویژه کارخانه‌ها و مجموعه‌های بزرگ؛ سیستم‌سازی کامل تولید/انبار/فروش/مالی + فیلم‌برداری صنعتی + آکادمی تیم.\n\n' +
+    'قیمت دقیق بعد از یک گپ رایگان ۳۰ دقیقه‌ای متناسب با حجم کار شما اعلام می‌شه.',
+
+  panel_book:
+    '☕ <b>رزرو گپ رایگان ۳۰ دقیقه‌ای</b>\n\n' +
+    'دو راه خیلی ساده داری:\n' +
+    '۱) روی دکمه‌ی <b>«📱 مشاهده در مینی‌اپ»</b> بزن و فرم ۳۰ ثانیه‌ای رو مستقیم همینجا پر کن.\n' +
+    '۲) یا همین الان تو چت بنویس: <b>اسمتون، نام شرکت/کارخانه، شماره تماس و موضوع مورد نظرتون</b>.\n\n' +
+    'پیامت فوری می‌رسه به گروه مدیریت ما و زیر ۲۴ ساعت کاری باهات تماس می‌گیریم 🙌',
+};
+
+const REPLY_BUTTON_TO_PANEL = {
+  '⚡ کاهش هزینه و اتوماسیون': 'panel_automation',
+  '🎬 محتوا و تصویربرداری': 'panel_content',
+  '🏭 نمونه‌کارها و پکیج‌ها': 'panel_cases',
+  '☕ رزرو گپ رایگان': 'panel_book',
 };
 
 async function runAiBrain(env, history, userMessage) {
@@ -321,7 +390,7 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
     ctx.waitUntil(
       env.BOT_STATE.put(
         `lead:${referenceId}`,
-        JSON.stringify({ referenceId, createdAt, source: 'website_form', ...data }),
+        JSON.stringify({ referenceId, createdAt, source: 'website_or_miniapp', ...data }),
         { expirationTtl: LEAD_TTL_SECONDS },
       ),
     );
@@ -342,7 +411,7 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
     : '';
 
   const telegramText =
-    `🚀 <b>درخواست جدید گپ ۳۰ دقیقه‌ای (از وب‌سایت)</b>\n` +
+    `🚀 <b>درخواست جدید گپ ۳۰ دقیقه‌ای</b>\n` +
     `🔖 <b>کد پیگیری:</b> <code>${escapeHtml(referenceId)}</code>\n\n` +
     `👤 <b>نام:</b> ${escapeHtml(data.managerName)}\n` +
     `🏢 <b>شرکت / کارخانه:</b> ${escapeHtml(data.companyName)}\n` +
@@ -365,24 +434,52 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
 }
 
 async function handleTelegramUpdate(update, env, ctx) {
-  const siteUrl = env.SITE_URL || 'https://musioamiri123.github.io/hooshyar-b2b-landing/';
+  const siteUrl = env.SITE_URL || DEFAULT_SITE_URL;
+  const webappUrl = env.WEBAPP_URL || DEFAULT_WEBAPP_URL;
   const botUsername = (env.BOT_USERNAME || 'hoshyar_helpbot').toLowerCase();
 
-  // 1. Handle Inline Keyboard Button Callbacks
+  // 1. Handle Inline Dashboard Navigation (in-place message editing for app-like UX!)
   if (update.callback_query) {
     const cb = update.callback_query;
     const chatId = cb.message?.chat?.id;
+    const messageId = cb.message?.message_id;
     const key = cb.data;
+
     ctx.waitUntil(
       telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}),
     );
-    if (chatId && CALLBACK_REPLIES[key]) {
-      await telegramApi(env, 'sendMessage', {
-        chat_id: chatId,
-        parse_mode: 'HTML',
-        text: CALLBACK_REPLIES[key],
-      });
+
+    if (!chatId) return;
+
+    const isHome = key === 'panel_home';
+    const nextText = isHome ? getMainMenuText() : PANELS[key];
+    if (!nextText) return;
+
+    const nextMarkup = isHome
+      ? getMainInlineKeyboard(siteUrl, webappUrl)
+      : getSubPanelKeyboard(webappUrl);
+
+    if (messageId) {
+      try {
+        await telegramApi(env, 'editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          parse_mode: 'HTML',
+          text: nextText,
+          reply_markup: nextMarkup,
+        });
+        return;
+      } catch {
+        // Fallback to sending a fresh message if edit fails
+      }
     }
+
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text: nextText,
+      reply_markup: nextMarkup,
+    });
     return;
   }
 
@@ -391,24 +488,48 @@ async function handleTelegramUpdate(update, env, ctx) {
 
   const chatId = msg.chat.id;
   const chatType = msg.chat.type || 'private';
+  const isPrivate = chatType === 'private';
   const rawText = (msg.text || msg.caption || '').trim();
   if (!rawText) return;
 
   const lower = rawText.toLowerCase();
 
-  // In groups, only respond to commands, @mentions, or direct replies to the bot
-  if (chatType !== 'private') {
+  if (!isPrivate) {
     const isCommand = rawText.startsWith('/');
     const isMentioned = lower.includes(`@${botUsername}`);
     const isReplyToBot = msg.reply_to_message?.from?.username?.toLowerCase() === botUsername;
     if (!isCommand && !isMentioned && !isReplyToBot) return;
   }
 
-  // Strip @botusername suffix from commands like /start@hoshyar_helpbot
   const cmd = lower.split(/\s+/)[0].replace(`@${botUsername}`, '');
 
-  if (cmd === '/start' || cmd === '/help') {
-    await telegramApi(env, 'sendMessage', buildWelcomePayload(chatId, siteUrl));
+  if (cmd === '/start' || cmd === '/help' || cmd === '/menu') {
+    if (isPrivate) {
+      // Activate persistent bottom Reply Keyboard first
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        text: 'منوی دسترسی سریع برات پایین صفحه فعال شد 👇',
+        reply_markup: getPersistentReplyKeyboard(webappUrl, true),
+      });
+    }
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text: getMainMenuText(),
+      reply_markup: getMainInlineKeyboard(siteUrl, webappUrl),
+    });
+    return;
+  }
+
+  if (cmd === '/app') {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text: '📱 برای دیدن خلاصه‌ی خدمات، ماشین‌حساب صرفه‌جویی و رزرو سریع گپ رایگان، دکمه‌ی زیر رو بزن:',
+      reply_markup: {
+        inline_keyboard: [[{ text: '📱 باز کردن مینی‌اپلیکیشن هوش‌یار', web_app: { url: webappUrl } }]],
+      },
+    });
     return;
   }
 
@@ -449,20 +570,30 @@ async function handleTelegramUpdate(update, env, ctx) {
       parse_mode: 'HTML',
       text:
         '✅ <b>این چت به‌عنوان مقصد دریافت درخواست‌ها ثبت شد!</b>\n' +
-        'از این به بعد تمام فرم‌های سایت و شماره‌تماس‌های کاربران در تلگرام مستقیم همینجا ارسال می‌شن.',
+        'از این به بعد تمام فرم‌های سایت، مینی‌اپ و شماره‌تماس‌های کاربران در تلگرام مستقیم همینجا ارسال می‌شن.',
     });
     return;
   }
 
-  // Show typing indicator while AI thinks
+  // Handle Reply Keyboard taps instantly without waiting on LLM
+  const mappedPanel = REPLY_BUTTON_TO_PANEL[rawText];
+  if (mappedPanel && PANELS[mappedPanel]) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text: PANELS[mappedPanel],
+      reply_markup: getSubPanelKeyboard(webappUrl),
+    });
+    return;
+  }
+
+  // Free-form conversation -> Workers AI Brain (Gemma 4 26B)
   ctx.waitUntil(
     telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}),
   );
 
-  // Clean mention out of prompt text
   const cleanUserText = rawText.replace(new RegExp(`@${botUsername}`, 'ig'), '').trim() || rawText;
 
-  // Load short conversation history from KV
   let history = [];
   if (env.BOT_STATE) {
     try {
@@ -476,7 +607,6 @@ async function handleTelegramUpdate(update, env, ctx) {
   const { text: aiReply, model } = await runAiBrain(env, history, cleanUserText);
   logJson('telegram_ai_reply', { chatId, model, chars: aiReply.length });
 
-  // Save updated conversation history asynchronously
   if (env.BOT_STATE) {
     const nextHistory = [
       ...history,
@@ -494,9 +624,19 @@ async function handleTelegramUpdate(update, env, ctx) {
   await telegramApi(env, 'sendMessage', {
     chat_id: chatId,
     text: aiReply,
+    reply_markup: isPrivate
+      ? {
+          inline_keyboard: [
+            [
+              { text: '📱 مینی‌اپ خدمات', web_app: { url: webappUrl } },
+              { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
+            ],
+          ],
+        }
+      : undefined,
   });
 
-  // If the visitor shared a phone number or email, escalate to owner chat automatically
+  // Escalate to owner group whenever visitor shares a phone number or email
   const ownerChatId = await getOwnerChatId(env);
   if (ownerChatId && String(ownerChatId) !== String(chatId) && containsLeadContact(cleanUserText)) {
     const senderName = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
@@ -531,6 +671,7 @@ export default {
           ok: true,
           service: 'hooshyar-telegram-bot',
           bot: `@${env.BOT_USERNAME || 'hoshyar_helpbot'}`,
+          webappUrl: env.WEBAPP_URL || DEFAULT_WEBAPP_URL,
           aiModel: env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
           telegramConfigured: Boolean(botToken),
           ownerConfigured: Boolean(ownerChatId),

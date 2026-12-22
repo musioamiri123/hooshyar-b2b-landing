@@ -21,6 +21,7 @@
   "vars": {
     "BOT_USERNAME": "hoshyar_helpbot",
     "SITE_URL": "https://musioamiri123.github.io/hooshyar-b2b-landing/",
+    "WEBAPP_URL": "https://musioamiri123.github.io/hooshyar-b2b-landing/tg-app/",
     "ALLOWED_ORIGINS": "https://musioamiri123.github.io,http://localhost:8080,http://127.0.0.1:8080",
     "PRIMARY_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
     "FALLBACK_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"

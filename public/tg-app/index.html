@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>هوش‌یار سازمانی | مینی‌اپلیکیشن تلگرام</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Aviny';
+        src: url('../assets/fonts/Aviny.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Estedad-FD';
+        src: url('../assets/fonts/Estedad-FD-VF.woff2') format('woff2');
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --bg: #f0eee9;
+        --glass: rgba(255, 255, 255, 0.72);
+        --glass-strong: rgba(255, 255, 255, 0.88);
+        --border: rgba(255, 255, 255, 0.88);
+        --border-subtle: rgba(30, 111, 107, 0.14);
+        --ink: #122625;
+        --ink-2: #415957;
+        --ink-3: #647b79;
+        --teal: #1e6f6b;
+        --teal-hover: #155552;
+        --mint-soft: rgba(168, 230, 207, 0.42);
+        --lavender-soft: rgba(168, 154, 205, 0.25);
+        --danger: #d44d4d;
+        --shadow: 0 12px 30px rgba(24, 52, 50, 0.08);
+        --radius: 20px;
+      }
+
+      [data-theme='dark'] {
+        --bg: #0b1416;
+        --glass: rgba(18, 33, 36, 0.74);
+        --glass-strong: rgba(22, 41, 45, 0.9);
+        --border: rgba(168, 230, 207, 0.16);
+        --border-subtle: rgba(168, 230, 207, 0.14);
+        --ink: #eef6f4;
+        --ink-2: #a8c2be;
+        --ink-3: #789490;
+        --teal: #2ea89f;
+        --teal-hover: #3dc0b6;
+        --mint-soft: rgba(94, 234, 212, 0.16);
+        --lavender-soft: rgba(136, 184, 179, 0.16);
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.36);
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      [hidden] { display: none !important; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(65% 45% at 12% 6%, rgba(168, 230, 207, 0.55), transparent 68%),
+          radial-gradient(55% 45% at 88% 12%, rgba(168, 154, 205, 0.34), transparent 65%),
+          var(--bg);
+        color: var(--ink);
+        font-family: 'Estedad-FD', system-ui, -apple-system, sans-serif;
+        line-height: 1.7;
+        padding-bottom: 84px;
+        overflow-x: clip;
+      }
+
+      [data-theme='dark'] body {
+        background:
+          radial-gradient(60% 42% at 12% 6%, rgba(46, 168, 159, 0.22), transparent 68%),
+          radial-gradient(50% 42% at 88% 12%, rgba(124, 226, 191, 0.14), transparent 65%),
+          var(--bg);
+      }
+
+      html[lang='en'] body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        line-height: 1.55;
+      }
+
+      .app-wrap {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 12px 14px 18px;
+      }
+
+      /* Top Glass Bar */
+      .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        border-radius: 18px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .brand-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 1.5px solid var(--teal);
+      }
+
+      .brand-title {
+        font-family: 'Aviny', 'Estedad-FD', sans-serif;
+        font-size: 1.25rem;
+        line-height: 1.1;
+        color: var(--ink);
+      }
+
+      html[lang='en'] .brand-title {
+        font-family: system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 1rem;
+      }
+
+      .brand-sub {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--ink-3);
+        line-height: 1.2;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .pill-btn {
+        border: 1px solid var(--border-subtle);
+        background: var(--glass);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      /* Hero Banner Strip */
+      .mini-hero {
+        position: relative;
+        border-radius: 22px;
+        overflow: hidden;
+        margin-bottom: 14px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        background: var(--glass);
+      }
+
+      .mini-hero img {
+        width: 100%;
+        height: 162px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .mini-hero-overlay {
+        padding: 12px 14px 14px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+
+      .mini-hero-kicker {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--teal);
+        background: var(--mint-soft);
+        padding: 2px 9px;
+        border-radius: 999px;
+        margin-bottom: 5px;
+      }
+
+      .mini-hero h1 {
+        margin: 0;
+        font-family: 'Aviny', 'Estedad-FD', sans-serif;
+        font-weight: 400;
+        font-size: 1.52rem;
+        line-height: 1.25;
+      }
+
+      html[lang='en'] .mini-hero h1 {
+        font-family: system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 1.18rem;
+      }
+
+      .mini-hero p {
+        margin: 5px 0 0;
+        font-size: 0.82rem;
+        color: var(--ink-2);
+      }
+
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .stat-box {
+        padding: 10px 8px;
+        border-radius: 16px;
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .stat-box strong {
+        display: block;
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: var(--teal);
+        line-height: 1.2;
+      }
+
+      .stat-box span {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.68rem;
+        color: var(--ink-2);
+        line-height: 1.3;
+      }
+
+      /* Section title */
+      .sec-title {
+        margin: 0 0 10px;
+        font-family: 'Aviny', 'Estedad-FD', sans-serif;
+        font-weight: 400;
+        font-size: 1.38rem;
+        line-height: 1.25;
+      }
+
+      html[lang='en'] .sec-title {
+        font-family: system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 1.12rem;
+      }
+
+      /* Glass Cards */
+      .card-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .glass-card {
+        padding: 13px 14px;
+        border-radius: var(--radius);
+        background: var(--glass);
+        backdrop-filter: blur(18px) saturate(175%);
+        -webkit-backdrop-filter: blur(18px) saturate(175%);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .srv-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .srv-tag {
+        font-size: 0.69rem;
+        font-weight: 700;
+        color: var(--teal);
+        background: var(--mint-soft);
+        padding: 2px 9px;
+        border-radius: 999px;
+      }
+
+      .srv-emoji {
+        font-size: 1.2rem;
+      }
+
+      .glass-card h3 {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .glass-card p {
+        margin: 4px 0 0;
+        font-size: 0.81rem;
+        color: var(--ink-2);
+      }
+
+      .srv-action {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: none;
+        border-inline: none;
+        border-bottom: none;
+        width: 100%;
+        color: var(--teal);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        padding-inline: 0;
+      }
+
+      /* Mini ROI Calculator */
+      .slider-block {
+        margin-bottom: 14px;
+      }
+
+      .slider-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+
+      .slider-val {
+        background: var(--mint-soft);
+        color: var(--teal);
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+      }
+
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--teal);
+        height: 8px;
+        cursor: pointer;
+      }
+
+      .roi-highlight {
+        padding: 14px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, var(--mint-soft), var(--glass-strong));
+        border: 1px solid var(--border);
+        text-align: center;
+        margin: 12px 0;
+      }
+
+      .roi-highlight strong {
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--teal);
+        line-height: 1.1;
+      }
+
+      .roi-highlight span {
+        font-size: 0.8rem;
+        color: var(--ink-2);
+      }
+
+      .roi-subgrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      /* Cases */
+      .case-card {
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .case-card img {
+        width: 100%;
+        height: 146px;
+        object-fit: cover;
+        display: block;
+      }
+
+      .case-body {
+        padding: 12px 14px;
+      }
+
+      .case-quote {
+        margin-top: 8px;
+        padding: 9px 11px;
+        border-radius: 13px;
+        background: var(--mint-soft);
+        font-size: 0.79rem;
+        color: var(--ink);
+      }
+
+      .case-author {
+        display: block;
+        margin-top: 5px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--teal);
+      }
+
+      /* Booking Form */
+      .field {
+        margin-bottom: 10px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        border-radius: 13px;
+        border: 1px solid var(--border-subtle);
+        background: var(--glass-strong);
+        color: var(--ink);
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 0.86rem;
+      }
+
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        outline: none;
+        border-color: var(--teal);
+      }
+
+      .btn-primary {
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 12px 16px;
+        background: var(--teal);
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 10px 22px rgba(30, 111, 107, 0.25);
+      }
+
+      [data-theme='dark'] .btn-primary {
+        color: #061414;
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.65;
+      }
+
+      .form-msg {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 13px;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .form-msg.is-err {
+        background: rgba(212, 77, 77, 0.14);
+        color: var(--danger);
+      }
+
+      .form-msg.is-ok {
+        background: var(--mint-soft);
+        color: var(--teal);
+      }
+
+      /* Bottom Native-Style Glass Tab Bar */
+      .bottom-tabs {
+        position: fixed;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(492px, calc(100% - 20px));
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        padding: 6px;
+        border-radius: 22px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(22px) saturate(185%);
+        -webkit-backdrop-filter: blur(22px) saturate(185%);
+        border: 1px solid var(--border);
+        box-shadow: 0 16px 36px rgba(14, 34, 33, 0.16);
+      }
+
+      .tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--ink-2);
+        border-radius: 16px;
+        padding: 7px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font: inherit;
+        font-size: 0.69rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 180ms ease, color 180ms ease;
+      }
+
+      .tab-btn span.ico {
+        font-size: 1.08rem;
+        line-height: 1;
+      }
+
+      .tab-btn.is-active {
+        background: var(--teal);
+        color: #ffffff;
+      }
+
+      [data-theme='dark'] .tab-btn.is-active {
+        color: #061414;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrap">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="brand">
+          <img src="../assets/images/bot-avatar.jpg" alt="هوش‌آوا" class="brand-avatar" />
+          <div>
+            <span class="brand-title" id="app-brand">هوش‌یار سازمانی</span>
+            <span class="brand-sub" id="app-sub">مینی‌اپلیکیشن هوشمند خدمات</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="pill-btn" id="lang-toggle">EN</button>
+          <a href="../" target="_blank" rel="noopener noreferrer" class="pill-btn" id="full-site-btn">سایت کامل ↗</a>
+        </div>
+      </header>
+
+      <!-- TAB 1: Concise Services -->
+      <section id="view-services">
+        <div class="mini-hero">
+          <img src="../assets/images/banner-cost-automation.jpg" alt="کاهش هزینه و اتوماسیون" />
+          <div class="mini-hero-overlay">
+            <span class="mini-hero-kicker" id="hero-kicker">کاهش هزینه · اتوماسیون · استودیو محتوا</span>
+            <h1 id="hero-title">کسب‌وکارت رو هوشمند کن و هزینه‌ها رو پایین بیار</h1>
+            <p id="hero-desc">خلاصه خدمات ما برای کارخانه‌ها، شرکت‌ها و برندهای در حال رشد — با یک کلیک مستقیم وقت گپ رایگان بگیر.</p>
+          </div>
+        </div>
+
+        <div class="stats-row" id="stats-row"></div>
+        <h2 class="sec-title" id="srv-heading">خدمات کلیدی هوش‌یار</h2>
+        <div class="card-stack" id="services-list"></div>
+      </section>
+
+      <!-- TAB 2: Mini ROI Calculator -->
+      <section id="view-roi" hidden>
+        <h2 class="sec-title" id="roi-heading">محاسبه سریع صرفه‌جویی ماهانه تیم</h2>
+        <div class="glass-card">
+          <div class="slider-block">
+            <div class="slider-top">
+              <span id="roi-staff-lbl">تعداد همکاران درگیر کارهای روتین</span>
+              <span class="slider-val" id="roi-staff-out">35 نفر</span>
+            </div>
+            <input type="range" id="mini-staff" min="5" max="200" step="5" value="35" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span id="roi-hours-lbl">ساعت کار تکراری هفتگی هر نفر</span>
+              <span class="slider-val" id="roi-hours-out">8 ساعت</span>
+            </div>
+            <input type="range" id="mini-hours" min="2" max="20" step="1" value="8" />
+          </div>
+
+          <div class="roi-highlight">
+            <strong id="mini-monthly">752 ساعت</strong>
+            <span id="roi-monthly-lbl">زمان آزادشده در هر ماه با سیستم‌سازی</span>
+          </div>
+
+          <div class="roi-subgrid">
+            <div class="stat-box">
+              <strong id="mini-fte">4.7 نفر</strong>
+              <span id="roi-fte-lbl">معادل نیروی تمام‌وقت</span>
+            </div>
+            <div class="stat-box">
+              <strong id="mini-lift">+16%</strong>
+              <span id="roi-lift-lbl">رشد بهره‌وری عملیاتی</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="roi-send-btn">
+            ثبت این برآورد برای گپ رایگان ۳۰ دقیقه‌ای
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 3: Cases & Packages -->
+      <section id="view-cases" hidden>
+        <h2 class="sec-title" id="cases-heading">نمونه کسب‌وکارها و پکیج‌ها</h2>
+        <div class="card-stack" id="cases-list"></div>
+        <h2 class="sec-title" style="margin-top: 16px;" id="pkg-heading">پکیج‌های همکاری</h2>
+        <div class="card-stack" id="pkg-list"></div>
+      </section>
+
+      <!-- TAB 4: Instant Booking -->
+      <section id="view-book" hidden>
+        <h2 class="sec-title" id="book-heading">رزرو گپ رایگان ۳۰ دقیقه‌ای</h2>
+        <div class="glass-card">
+          <p id="book-desc" style="margin-bottom: 12px;">
+            مشخصاتت رو سریع وارد کن؛ پیام مستقیم می‌رسه به گروه مدیریت ما و زیر ۲۴ ساعت کاری باهات هماهنگ می‌کنیم.
+          </p>
+          <div id="attached-roi-pill" class="form-msg is-ok" style="margin: 0 0 10px;" hidden></div>
+          <form id="mini-form" novalidate>
+            <div class="field">
+              <label for="m-name" id="lbl-name">نام شما</label>
+              <input type="text" id="m-name" required placeholder="مثلاً: علی رضایی" />
+            </div>
+            <div class="field">
+              <label for="m-company" id="lbl-company">نام شرکت یا کارخانه</label>
+              <input type="text" id="m-company" required placeholder="مثلاً: کارخانه پاک‌سازان سپهر" />
+            </div>
+            <div class="field">
+              <label for="m-size" id="lbl-size">اندازه تیم</label>
+              <select id="m-size" required>
+                <option value="1-15">۱ تا ۱۵ نفر</option>
+                <option value="16-50" selected>۱۶ تا ۵۰ نفر</option>
+                <option value="51-150">۵۱ تا ۱۵۰ نفر</option>
+                <option value="151-500">۱۵۱ تا ۵۰۰ نفر</option>
+                <option value="500+">بیش از ۵۰۰ نفر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-contact" id="lbl-contact">شماره تماس یا ایمیل</label>
+              <input type="text" id="m-contact" dir="auto" required placeholder="09123456789" />
+            </div>
+            <div class="field">
+              <label for="m-challenge" id="lbl-challenge">نیاز اصلی شما چیه؟</label>
+              <textarea id="m-challenge" rows="3" required placeholder="اتوماسیون و کاهش هزینه، مدیریت سایت و کانال، تصویربرداری یا تولید محتوا..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary" id="m-submit">ارسال درخواست گپ رایگان</button>
+            <div id="m-status" class="form-msg" hidden></div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-tabs" aria-label="Mini App Navigation">
+      <button type="button" class="tab-btn is-active" data-tab="services">
+        <span class="ico">✨</span>
+        <span id="tab-lbl-services">خدمات</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="roi">
+        <span class="ico">⚡</span>
+        <span id="tab-lbl-roi">صرفه‌جویی</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="cases">
+        <span class="ico">🏭</span>
+        <span id="tab-lbl-cases">نمونه‌ها</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="book">
+        <span class="ico">☕</span>
+        <span id="tab-lbl-book">گپ رایگان</span>
+      </button>
+    </nav>
+
+    <script>
+      const API_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/consultation';
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.colorScheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      }
+
+      let lang = 'fa';
+      let attachedRoi = null;
+
+      const COPY = {
+        fa: {
+          brand: 'هوش‌یار سازمانی',
+          sub: 'مینی‌اپلیکیشن هوشمند خدمات',
+          fullSite: 'سایت کامل ↗',
+          langBtn: 'EN',
+          heroKicker: 'کاهش هزینه · اتوماسیون · استودیو محتوا',
+          heroTitle: 'کسب‌وکارت رو هوشمند کن و هزینه‌ها رو پایین بیار',
+          heroDesc: 'خلاصه خدمات ما برای کارخانه‌ها، شرکت‌ها و برندها — همینجا بررسی کن و مستقیم وقت گپ رایگان بگیر.',
+          stats: [
+            { v: '۶۲٪', l: 'کاهش کارهای تکراری' },
+            { v: '۴ هفته', l: 'اولین سیستم خودکار' },
+            { v: '۲۴/۷', l: 'مدیریت هوشمند کانال' },
+          ],
+          srvHeading: 'خدمات کلیدی هوش‌یار',
+          services: [
+            { e: '⚙️', tag: 'کاهش هزینه · B2B', t: 'اتوماسیون فرآیندها و کاهش هزینه‌های عملیاتی', d: 'اتصال خودکار تولید، انبار، فروش و مالی؛ حذف اکسل‌های دستی و خطاهای پرهزینه.', cta: 'درخواست سیستم‌سازی ←' },
+            { e: '🛰️', tag: '۲۴ ساعته', t: 'مدیریت هوشمند سایت و کانال‌های کسب‌وکار', d: 'آپدیت منظم وب‌سایت، پاسخ هوشمند به تلگرام و دایرکت و گزارش هفتگی فروش.', cta: 'مدیریت کانال‌های من ←' },
+            { e: '🎓', tag: 'آکادمی اختصاصی', t: 'آموزش عملی هوش مصنوعی برای تیم شما', d: 'جلسات ۲۵ دقیقه‌ای روی فایل‌های واقعی شرکت تا پرسنل واقعاً از ابزارها استفاده کنن.', cta: 'راه‌اندازی آکادمی تیم ←' },
+            { e: '🎬', tag: 'یوتیوب · اینستاگرام · سایت', t: 'تولید محتوای چندسکویی حرفه‌ای', d: 'سناریو، تدوین، کاور و محتوای سئو‌شده با لحن صمیمی و یکدست برندتون.', cta: 'سفارش تولید محتوا ←' },
+            { e: '📸', tag: 'صنعتی و تبلیغاتی', t: 'عکاسی و فیلم‌برداری حرفه‌ای', d: 'فیلم‌برداری خط تولید کارخانه، تیزر معرفی محصول و عکاسی تبلیغاتی تمیز.', cta: 'هماهنگی تصویربرداری ←' },
+            { e: '✨', tag: 'سریع و به‌صرفه', t: 'تولید محتوا و کمپین با هوش مصنوعی', d: 'طراحی بنرهای تبلیغاتی، کاتالوگ و کمپین‌های بصری با سرعت چندبرابر.', cta: 'شروع محتوای هوشمند ←' },
+          ],
+          roiHeading: 'محاسبه سریع صرفه‌جویی ماهانه تیم',
+          roiStaff: 'تعداد همکاران درگیر کارهای روتین',
+          roiHours: 'ساعت کار تکراری هفتگی هر نفر',
+          roiMonthlyLbl: 'زمان آزادشده در هر ماه با سیستم‌سازی',
+          roiFteLbl: 'معادل نیروی تمام‌وقت',
+          roiLiftLbl: 'رشد بهره‌وری عملیاتی',
+          roiBtn: 'ثبت این برآورد برای گپ رایگان ۳۰ دقیقه‌ای',
+          unitStaff: 'نفر',
+          unitHour: 'ساعت',
+          casesHeading: 'نمونه کسب‌وکارها (سناریوهای نمایشی)',
+          cases: [
+            { img: '../assets/images/case-detergent.jpg', tag: 'کارخانه مواد شوینده', t: 'گروه تولیدی پاک‌سازان سپهر', d: '۴۸٪ کاهش تاخیر هماهنگی تولید و فروش · ۱۸ ساعت صرفه‌جویی هفتگی مدیران', q: '«از وقتی سیستم‌سازی شما اومد تو کارخونه، همه‌چیز شفاف و خودکاره؛ انگار یه مدیر عملیات همیشه بیدار کنارمونه!»', a: 'مهندس بهرام کریمی · مدیرعامل' },
+            { img: '../assets/images/case-hygiene.jpg', tag: 'محصولات بهداشتی', t: 'برند بهداشتی طراوت‌پاک آریا', d: '۳.۴ برابر رشد تعامل خریداران · پاسخ هوشمند زیر ۲ دقیقه', q: '«هم عکس و تیزرهامون جون گرفت، هم مدیریت سایت و دایرکت‌ها افتاد رو غلتک!»', a: 'سارا معتمدی · مدیر برند' },
+            { img: '../assets/images/case-food.jpg', tag: 'صنایع غذایی و پخش', t: 'مجموعه غذایی طعم‌ناب پارس', d: '۶۵٪ سرعت بیشتر ثبت سفارش نمایندگان · ۹۴٪ رضایت تیم', q: '«ظرف سه هفته خود پرسنل با لبخند پیشنهادهای اتوماسیون جدید می‌دادن!»', a: 'رضا شریفی · مدیر عملیات' },
+          ],
+          pkgHeading: 'پکیج‌های همکاری',
+          pkgs: [
+            { tag: 'شروع سریع', t: 'پکیج استودیو و محتوا', d: 'تولید محتوای ماهانه اینستاگرام/یوتیوب/سایت + بنرهای هوش مصنوعی + گزارش ماهانه.' },
+            { tag: 'محبوب‌ترین', t: 'پکیج رشد هوشمند (محتوا + اتوماسیون)', d: 'تصویربرداری + محتوا + مدیریت ۲۴/۷ کانال‌ها + اتوماسیون ۲ تا ۳ فرآیند کلیدی و دستیار تلگرام.' },
+            { tag: 'کارخانه‌ها و هلدینگ‌ها', t: 'پکیج تحول سازمانی و آکادمی', d: 'سیستم‌سازی کامل تولید، انبار، فروش و مالی + فیلم‌برداری صنعتی + آکادمی اختصاصی پرسنل.' },
+          ],
+          bookHeading: 'رزرو گپ رایگان ۳۰ دقیقه‌ای',
+          bookDesc: 'مشخصاتت رو سریع وارد کن؛ پیام مستقیم می‌رسه به گروه مدیریت ما و زیر ۲۴ ساعت کاری باهات هماهنگ می‌کنیم.',
+          lblName: 'نام شما',
+          lblCompany: 'نام شرکت یا کارخانه',
+          lblSize: 'اندازه تیم',
+          lblContact: 'شماره تماس یا ایمیل',
+          lblChallenge: 'نیاز اصلی شما چیه؟',
+          submit: 'ارسال درخواست گپ رایگان',
+          sending: 'در حال ارسال...',
+          tabs: { services: 'خدمات', roi: 'صرفه‌جویی', cases: 'نمونه‌ها', book: 'گپ رایگان' },
+          errInvalid: 'لطفاً همه‌ی فیلدها رو کامل و درست پر کن (شماره تماس معتبر و توضیح حداقل ۱۰ حرف).',
+          errNet: 'خطا در اتصال. دوباره امتحان کن یا همینجا تو چت ربات پیام بده.',
+          okMsg: 'عالی! درخواستت با کد {ref} مستقیم به گروه مدیریت ارسال شد 🙌',
+          roiAttached: 'برآورد پیوست شد: {staff} نفر · حدود {hours} ساعت صرفه‌جویی ماهانه',
+        },
+        en: {
+          brand: 'HooshYar AI',
+          sub: 'Smart Services Mini App',
+          fullSite: 'Full Site ↗',
+          langBtn: 'FA',
+          heroKicker: 'Cost Reduction · Automation · Content Studio',
+          heroTitle: 'Cut Operating Costs & Automate Your Growth',
+          heroDesc: 'A crisp snapshot of our B2B automation, AI channel care, filming & content services—book your free chat in 30 seconds.',
+          stats: [
+            { v: '62%', l: 'Less routine drag' },
+            { v: '4 Wks', l: 'First live workflow' },
+            { v: '24/7', l: 'AI channel care' },
+          ],
+          srvHeading: 'Core Services',
+          services: [
+            { e: '⚙️', tag: 'Cost Reduction · B2B', t: 'Workflow Automation & Cost Reduction', d: 'Connect production, inventory, sales & finance—ditch manual spreadsheets and costly errors.', cta: 'Automate my ops →' },
+            { e: '🛰️', tag: '24/7 AI Care', t: 'AI Website & Channel Management', d: 'Fresh site updates, instant smart replies on Telegram/DMs & clear weekly growth briefs.', cta: 'Manage my channels →' },
+            { e: '🎓', tag: 'Private Academy', t: 'Hands-On Team AI Academy', d: '25-minute micro-labs on your real company files so staff actually use AI daily.', cta: 'Launch team academy →' },
+            { e: '🎬', tag: 'YouTube · IG · Web', t: 'Multi-Platform Content Studio', d: 'Scripts, crisp edits, thumbnails & SEO web pages aligned to your brand voice.', cta: 'Start content studio →' },
+            { e: '📸', tag: 'Commercial & Plant', t: 'Commercial Photography & Filming', d: 'Factory showcases, product teasers & luxury studio photography.', cta: 'Book a shoot →' },
+            { e: '✨', tag: 'Fast & Smart', t: 'AI Visual & Campaign Creation', d: 'Art-directed banners, catalogs & seasonal visuals at a fraction of traditional cost.', cta: 'Create AI visuals →' },
+          ],
+          roiHeading: 'Quick Monthly Savings Estimator',
+          roiStaff: 'Team members handling routine work',
+          roiHours: 'Repetitive manual hrs/week per person',
+          roiMonthlyLbl: 'Hours reclaimed every month',
+          roiFteLbl: 'Full-time equivalent',
+          roiLiftLbl: 'Operational lift',
+          roiBtn: 'Attach Estimate & Book Free Chat',
+          unitStaff: 'staff',
+          unitHour: 'hrs',
+          casesHeading: 'Industry Showcases (Representative)',
+          cases: [
+            { img: '../assets/images/case-detergent.jpg', tag: 'Detergent Plant', t: 'Sepehr CleanTech Industries', d: '48% fewer production-to-sales delays · 18 hrs/wk saved for leads', q: '“Since your system went live, everything flows transparently—like having a tireless ops partner beside us.”', a: 'Eng. Bahram Karimi · Managing Director' },
+            { img: '../assets/images/case-hygiene.jpg', tag: 'Hygiene & Skincare', t: 'TaravatPak Personal Care', d: '3.4x buyer engagement lift · Under 2-min AI replies', q: '“Our shoots gave the brand real sparkle, and automated channel care turned viewers into steady orders.”', a: 'Sara Motamedi · Head of Brand' },
+            { img: '../assets/images/case-food.jpg', tag: 'Food & Distribution', t: 'TamNab Foods Group', d: '65% faster distributor orders · 94% daily team adoption', q: '“Within three weeks our own veteran team was suggesting new automations!”', a: 'Reza Sharifi · Operations Director' },
+          ],
+          pkgHeading: 'Collaboration Packages',
+          pkgs: [
+            { tag: 'Quick Start', t: 'Content & Creative Studio', d: 'Monthly YouTube, Instagram & Web content + AI campaign banners + monthly report.' },
+            { tag: 'Most Popular', t: 'Smart Growth (Content + Automation)', d: 'Filming + multi-platform content + 24/7 AI site care + 2–3 core automations & Telegram bot.' },
+            { tag: 'Factories & Groups', t: 'Enterprise Transformation & Academy', d: 'Full production, inventory, sales & finance automation + industrial filming + team AI academy.' },
+          ],
+          bookHeading: 'Book Your Free 30-Min Chat',
+          bookDesc: 'Drop your details here—your note goes straight to our leadership Telegram group and we’ll reply within 24 business hours.',
+          lblName: 'Your Name',
+          lblCompany: 'Company / Plant Name',
+          lblSize: 'Team Size',
+          lblContact: 'Phone or Work Email',
+          lblChallenge: 'What would you like help with first?',
+          submit: 'Send Free Chat Request',
+          sending: 'Sending...',
+          tabs: { services: 'Services', roi: 'Savings', cases: 'Cases', book: 'Free Chat' },
+          errInvalid: 'Please complete all fields (valid phone/email & at least 10 characters describing your need).',
+          errNet: 'Connection error. Please retry or message us directly in the bot chat.',
+          okMsg: 'Awesome! Sent straight to our team with ref {ref} 🙌',
+          roiAttached: 'Estimate attached: {staff} staff · ~{hours} hrs saved/month',
+        },
+      };
+
+      function fmt(n) {
+        return new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US').format(n);
+      }
+
+      function switchTab(tab) {
+        ['services', 'roi', 'cases', 'book'].forEach((id) => {
+          document.getElementById(`view-${id}`).hidden = id !== tab;
+        });
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.tab === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        tg?.HapticFeedback?.selectionChanged?.();
+      }
+
+      function jumpToBook(prefill) {
+        const area = document.getElementById('m-challenge');
+        if (prefill && area && !area.value.trim()) {
+          area.value = lang === 'fa' ? `درخواست مشاوره برای: ${prefill} - ` : `Interested in: ${prefill} - `;
+        }
+        switchTab('book');
+      }
+
+      function updateRoi() {
+        const staff = Number(document.getElementById('mini-staff').value);
+        const hours = Number(document.getElementById('mini-hours').value);
+        const monthly = Math.round(staff * hours * 4.33 * 0.62);
+        const fte = (monthly / 160).toFixed(1);
+        const lift = Math.round(((hours * 0.62) / 40) * 100);
+        const c = COPY[lang];
+
+        document.getElementById('roi-staff-out').textContent = `${fmt(staff)} ${c.unitStaff}`;
+        document.getElementById('roi-hours-out').textContent = `${fmt(hours)} ${c.unitHour}`;
+        document.getElementById('mini-monthly').textContent = `${fmt(monthly)} ${c.unitHour}`;
+        document.getElementById('mini-fte').textContent = `${fmt(Number(fte))} ${c.unitStaff}`;
+        document.getElementById('mini-lift').textContent = `+${fmt(lift)}%`;
+        return { staff, weeklyHours: hours, monthlySavedHours: monthly };
+      }
+
+      function render() {
+        const c = COPY[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+
+        document.getElementById('app-brand').textContent = c.brand;
+        document.getElementById('app-sub').textContent = c.sub;
+        document.getElementById('full-site-btn').textContent = c.fullSite;
+        document.getElementById('lang-toggle').textContent = c.langBtn;
+        document.getElementById('hero-kicker').textContent = c.heroKicker;
+        document.getElementById('hero-title').textContent = c.heroTitle;
+        document.getElementById('hero-desc').textContent = c.heroDesc;
+        document.getElementById('srv-heading').textContent = c.srvHeading;
+        document.getElementById('roi-heading').textContent = c.roiHeading;
+        document.getElementById('roi-staff-lbl').textContent = c.roiStaff;
+        document.getElementById('roi-hours-lbl').textContent = c.roiHours;
+        document.getElementById('roi-monthly-lbl').textContent = c.roiMonthlyLbl;
+        document.getElementById('roi-fte-lbl').textContent = c.roiFteLbl;
+        document.getElementById('roi-lift-lbl').textContent = c.roiLiftLbl;
+        document.getElementById('roi-send-btn').textContent = c.roiBtn;
+        document.getElementById('cases-heading').textContent = c.casesHeading;
+        document.getElementById('pkg-heading').textContent = c.pkgHeading;
+        document.getElementById('book-heading').textContent = c.bookHeading;
+        document.getElementById('book-desc').textContent = c.bookDesc;
+        document.getElementById('lbl-name').textContent = c.lblName;
+        document.getElementById('lbl-company').textContent = c.lblCompany;
+        document.getElementById('lbl-size').textContent = c.lblSize;
+        document.getElementById('lbl-contact').textContent = c.lblContact;
+        document.getElementById('lbl-challenge').textContent = c.lblChallenge;
+        document.getElementById('m-submit').textContent = c.submit;
+
+        Object.entries(c.tabs).forEach(([k, v]) => {
+          document.getElementById(`tab-lbl-${k}`).textContent = v;
+        });
+
+        document.getElementById('stats-row').innerHTML = c.stats
+          .map((s) => `<div class="stat-box"><strong>${s.v}</strong><span>${s.l}</span></div>`)
+          .join('');
+
+        document.getElementById('services-list').innerHTML = c.services
+          .map(
+            (s) => `
+            <article class="glass-card">
+              <div class="srv-top">
+                <span class="srv-tag">${s.tag}</span>
+                <span class="srv-emoji">${s.e}</span>
+              </div>
+              <h3>${s.t}</h3>
+              <p>${s.d}</p>
+              <button type="button" class="srv-action" data-pick="${s.t}">
+                <span>${s.cta}</span>
+              </button>
+            </article>`,
+          )
+          .join('');
+
+        document.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => jumpToBook(btn.dataset.pick));
+        });
+
+        document.getElementById('cases-list').innerHTML = c.cases
+          .map(
+            (cs) => `
+            <article class="case-card">
+              <img src="${cs.img}" alt="${cs.t}" loading="lazy" />
+              <div class="case-body">
+                <span class="srv-tag">${cs.tag}</span>
+                <h3 style="margin-top:6px;">${cs.t}</h3>
+                <p style="font-size:0.78rem;color:var(--teal);font-weight:700;margin-top:3px;">${cs.d}</p>
+                <div class="case-quote">${cs.q}<span class="case-author">${cs.a}</span></div>
+              </div>
+            </article>`,
+          )
+          .join('');
+
+        document.getElementById('pkg-list').innerHTML = c.pkgs
+          .map(
+            (p) => `
+            <article class="glass-card">
+              <span class="srv-tag">${p.tag}</span>
+              <h3 style="margin-top:6px;">${p.t}</h3>
+              <p>${p.d}</p>
+              <button type="button" class="srv-action" data-pkg="${p.t}">
+                <span>${c.submit}</span>
+              </button>
+            </article>`,
+          )
+          .join('');
+
+        document.querySelectorAll('[data-pkg]').forEach((btn) => {
+          btn.addEventListener('click', () => jumpToBook(btn.dataset.pkg));
+        });
+
+        updateRoi();
+        renderRoiBanner();
+      }
+
+      function renderRoiBanner() {
+        const el = document.getElementById('attached-roi-pill');
+        if (!attachedRoi) {
+          el.hidden = true;
+          return;
+        }
+        el.textContent = COPY[lang].roiAttached
+          .replace('{staff}', fmt(attachedRoi.staff))
+          .replace('{hours}', fmt(attachedRoi.monthlySavedHours));
+        el.hidden = false;
+      }
+
+      // Prefill Telegram user's name automatically if opened inside Telegram
+      if (tg?.initDataUnsafe?.user) {
+        const u = tg.initDataUnsafe.user;
+        const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        if (fullName) document.getElementById('m-name').value = fullName;
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('lang-toggle').addEventListener('click', () => {
+        lang = lang === 'fa' ? 'en' : 'fa';
+        render();
+      });
+
+      document.getElementById('mini-staff').addEventListener('input', updateRoi);
+      document.getElementById('mini-hours').addEventListener('input', updateRoi);
+
+      document.getElementById('roi-send-btn').addEventListener('click', () => {
+        attachedRoi = updateRoi();
+        renderRoiBanner();
+        switchTab('book');
+      });
+
+      document.getElementById('mini-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const c = COPY[lang];
+        const statusEl = document.getElementById('m-status');
+        const submitBtn = document.getElementById('m-submit');
+
+        const payload = {
+          managerName: document.getElementById('m-name').value.trim(),
+          companyName: document.getElementById('m-company').value.trim(),
+          teamSize: document.getElementById('m-size').value,
+          contact: document.getElementById('m-contact').value.trim(),
+          challenge: document.getElementById('m-challenge').value.trim(),
+          lang,
+          roiSnapshot: attachedRoi,
+        };
+
+        if (
+          payload.managerName.length < 2 ||
+          payload.companyName.length < 2 ||
+          payload.contact.length < 6 ||
+          payload.challenge.length < 10
+        ) {
+          statusEl.className = 'form-msg is-err';
+          statusEl.textContent = c.errInvalid;
+          statusEl.hidden = false;
+          tg?.HapticFeedback?.notificationOccurred?.('error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = c.sending;
+        statusEl.hidden = true;
+
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok || body.ok === false) throw new Error('failed');
+          statusEl.className = 'form-msg is-ok';
+          statusEl.textContent = c.okMsg.replace('{ref}', body.referenceId || 'OK');
+          statusEl.hidden = false;
+          document.getElementById('mini-form').reset();
+          tg?.HapticFeedback?.notificationOccurred?.('success');
+        } catch {
+          statusEl.className = 'form-msg is-err';
+          statusEl.textContent = c.errNet;
+          statusEl.hidden = false;
+          tg?.HapticFeedback?.notificationOccurred?.('error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = c.submit;
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
