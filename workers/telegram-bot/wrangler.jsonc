@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/",
+  "name": "hooshyar-telegram-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-22",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "BOT_STATE",
+      "id": "ff8f3b6915094d51b6f89d9197e16dff"
+    }
+  ],
+  "vars": {
+    "BOT_USERNAME": "hoshyar_helpbot",
+    "SITE_URL": "https://musioamiri123.github.io/hooshyar-b2b-landing/",
+    "ALLOWED_ORIGINS": "https://musioamiri123.github.io,http://localhost:8080,http://127.0.0.1:8080",
+    "PRIMARY_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "FALLBACK_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  }
+}
