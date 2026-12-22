@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نمونه‌کارها و ماشین‌حساب صرفه‌جویی | هوش‌یار سازمانی</title>
+    <meta
+      name="description"
+      content="محاسبه ساده صرفه‌جویی ماهانه، مقایسه قبل و بعد واقعی و داستان کارخانه‌ها و برندهایی که با هوش‌یار کار کرده‌اند."
+    />
+    <meta name="theme-color" content="#f0eee9" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preload" href="./assets/fonts/Aviny.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/Estedad-FD-VF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body data-page="cases">
+    <div id="site-shell-top"></div>
+
+    <main id="top">
+      <!-- Page Banner -->
+      <section class="subpage-hero" data-mascot-section="top">
+        <div class="container">
+          <div class="subpage-hero-card surface-panel reveal">
+            <p class="section-kicker" data-i18n="pages.cases.kicker">نتایج واقعی و محاسبه وقت آزادشده</p>
+            <h1 data-i18n="pages.cases.title">ببینید چطور کسب‌وکارها هزینه‌شون رو کم و فروششون رو بیشتر کردن</h1>
+            <p class="hero-subtitle" data-i18n="pages.cases.subtitle"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Savings Calculator -->
+      <section class="section section-banded" id="roi" data-mascot-section="roi">
+        <div class="container">
+          <header class="section-header reveal">
+            <p class="section-kicker" data-i18n="roi.kicker">ماشین‌حساب صرفه‌جویی تیم</p>
+            <h2 data-i18n="roi.title">بیا حساب کنیم هر ماه چقدر وقت تیمت داره پای کارهای تکراری می‌سوزه</h2>
+            <p class="section-subtitle" data-i18n="roi.subtitle"></p>
+          </header>
+
+          <div class="roi-layout surface-panel reveal">
+            <div class="roi-controls">
+              <div class="roi-presets-wrap">
+                <span class="field-caption" data-i18n="roi.presetsLabel">انتخاب سریع اندازه تیمت:</span>
+                <div class="preset-pills" id="roi-presets"></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="roi-staff-slider" data-i18n="roi.staffLabel">تعداد همکارانی که درگیر کارهای روزمره‌اند</label>
+                  <div class="slider-value-box">
+                    <span id="roi-staff-value" class="slider-number">35</span>
+                    <span class="slider-unit" data-i18n="roi.staffUnit">نفر</span>
+                  </div>
+                </div>
+                <input type="range" id="roi-staff-slider" class="range-input" min="5" max="250" step="5" value="35" />
+                <div class="slider-bounds" aria-hidden="true">
+                  <span id="roi-staff-min">۵</span>
+                  <span id="roi-staff-max">۲۵۰</span>
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="roi-hours-slider" data-i18n="roi.hoursLabel">ساعت کار تکراری هر نفر در هفته</label>
+                  <div class="slider-value-box">
+                    <span id="roi-hours-value" class="slider-number">8</span>
+                    <span class="slider-unit" data-i18n="roi.hoursUnit">ساعت / هفته</span>
+                  </div>
+                </div>
+                <input type="range" id="roi-hours-slider" class="range-input" min="2" max="20" step="1" value="8" />
+                <div class="slider-bounds" aria-hidden="true">
+                  <span id="roi-hours-min">۲ ساعت</span>
+                  <span id="roi-hours-max">۲۰ ساعت</span>
+                </div>
+              </div>
+
+              <div class="roi-split-visual">
+                <p class="field-caption" data-i18n="roi.splitTitle">سهم کارهای تکراری در هفته هر نفر</p>
+                <div class="split-row">
+                  <div class="split-meta">
+                    <span data-i18n="roi.beforeSplitLabel">قبل از سیستم‌سازی</span>
+                    <strong id="roi-before-pct">20%</strong>
+                  </div>
+                  <div class="split-track">
+                    <div class="split-fill split-fill-muted" id="roi-bar-before"></div>
+                  </div>
+                </div>
+                <div class="split-row">
+                  <div class="split-meta">
+                    <span data-i18n="roi.afterSplitLabel">بعد از هوشمندسازی</span>
+                    <strong id="roi-after-pct">8%</strong>
+                  </div>
+                  <div class="split-track">
+                    <div class="split-fill split-fill-accent" id="roi-bar-after"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="roi-results">
+              <div class="roi-hero-metric">
+                <span class="roi-kpi-label" data-i18n="roi.monthlyHoursLabel">ساعت آزادشده در هر ماه</span>
+                <div class="roi-kpi-value-row">
+                  <strong id="roi-monthly-hours" class="roi-hero-num">752</strong>
+                  <span class="roi-hero-unit" data-i18n="roi.monthlyHoursUnit">ساعت</span>
+                </div>
+              </div>
+
+              <div class="roi-metrics-band">
+                <div class="roi-stat-cell">
+                  <span class="roi-stat-label" data-i18n="roi.productivityLabel">رشد بهره‌وری تیم</span>
+                  <strong id="roi-productivity-pct" class="roi-stat-val roi-stat-teal">+16%</strong>
+                </div>
+                <div class="roi-stat-cell">
+                  <span class="roi-stat-label" data-i18n="roi.annualHoursLabel">وقت آزادشده در سال</span>
+                  <div class="roi-stat-inline">
+                    <strong id="roi-annual-hours" class="roi-stat-val">9,024</strong>
+                    <small data-i18n="roi.monthlyHoursUnit">ساعت</small>
+                  </div>
+                </div>
+                <div class="roi-stat-cell">
+                  <span class="roi-stat-label" data-i18n="roi.fteLabel">معادل همکار تمام‌وقت</span>
+                  <div class="roi-stat-inline">
+                    <strong id="roi-fte-value" class="roi-stat-val roi-stat-gold">4.7</strong>
+                    <small data-i18n="roi.fteUnit">نفر</small>
+                  </div>
+                </div>
+              </div>
+
+              <p class="roi-note" data-i18n="roi.formulaNote"></p>
+
+              <button type="button" class="btn btn-primary btn-lg btn-full" id="roi-apply-btn">
+                <span data-i18n="roi.applyCta">این برآورد رو بفرست تو فرم گفت‌وگو</span>
+                <svg class="btn-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real Before & After -->
+      <section class="section" id="comparison" data-mascot-section="comparison">
+        <div class="container">
+          <div class="section-header-split reveal">
+            <header class="section-header section-header-compact">
+              <p class="section-kicker" data-i18n="comparison.kicker">مقایسه قبل و بعد واقعی</p>
+              <h2 data-i18n="comparison.title">فرق روز شلوغ و پرخطا با وقتی همه‌چیز رو روال هوشمنده</h2>
+              <p class="section-subtitle" data-i18n="comparison.subtitle"></p>
+            </header>
+            <div class="scenario-tabs-wrap">
+              <div class="scenario-tabs" id="comparison-tabs" role="tablist"></div>
+            </div>
+          </div>
+          <div class="comparison-stage reveal" id="comparison-cards" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Case Studies -->
+      <section class="section section-banded" id="portfolio" data-mascot-section="portfolio">
+        <div class="container">
+          <div class="section-header-split reveal">
+            <header class="section-header section-header-compact">
+              <p class="section-kicker" data-i18n="portfolio.kicker">نمونه‌کارها و قصه برندها</p>
+              <h2 data-i18n="portfolio.title">ببین سیستم‌سازی و محتوای هوشمند برای کارخونه‌ها و برندها چه کرده</h2>
+              <p class="section-subtitle" data-i18n="portfolio.subtitle"></p>
+            </header>
+            <span class="portfolio-note-pill" data-i18n="portfolio.badgeNote">سناریوهای نمایشی برگرفته از پروژه‌های صنعتی</span>
+          </div>
+          <div class="portfolio-grid reveal" id="portfolio-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-shell-bottom"></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

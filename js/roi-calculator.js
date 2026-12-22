@@ -4,6 +4,15 @@ import { formatNumber } from './i18n.js';
 export function createRoiCalculator({ onApplyEstimate }) {
   const staffInput = document.getElementById('roi-staff-slider');
   const hoursInput = document.getElementById('roi-hours-slider');
+  if (!staffInput || !hoursInput) {
+    return {
+      setLanguage() {},
+      getState() {
+        return null;
+      },
+    };
+  }
+
   const staffDisplay = document.getElementById('roi-staff-value');
   const hoursDisplay = document.getElementById('roi-hours-value');
   const monthlyOut = document.getElementById('roi-monthly-hours');
@@ -133,14 +142,19 @@ export function createRoiCalculator({ onApplyEstimate }) {
     render();
   }
 
-  staffInput?.addEventListener('input', compute);
-  hoursInput?.addEventListener('input', compute);
+  staffInput.addEventListener('input', compute);
+  hoursInput.addEventListener('input', compute);
 
   applyBtn?.addEventListener('click', () => {
     if (typeof onApplyEstimate === 'function') {
       onApplyEstimate({ ...state });
     }
-    document.getElementById('consultation')?.scrollIntoView({ behavior: 'smooth' });
+    const localForm = document.getElementById('consultation');
+    if (localForm) {
+      localForm.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.href = './contact.html';
+    }
   });
 
   compute();

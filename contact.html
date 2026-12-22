@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مشاوره رایگان و تماس | هوش‌یار سازمانی</title>
+    <meta
+      name="description"
+      content="درخواست گپ رایگان ۳۰ دقیقه‌ای یا گفت‌وگو مستقیم با دستیار هوشمند تلگرام هوش‌یار سازمانی."
+    />
+    <meta name="theme-color" content="#f0eee9" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preload" href="./assets/fonts/Aviny.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/Estedad-FD-VF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body data-page="contact">
+    <div id="site-shell-top"></div>
+
+    <main id="top">
+      <!-- Page Banner -->
+      <section class="subpage-hero" data-mascot-section="top">
+        <div class="container">
+          <div class="subpage-hero-card surface-panel reveal">
+            <p class="section-kicker" data-i18n="pages.contact.kicker">گفت‌وگوی رایگان و صمیمی</p>
+            <h1 data-i18n="pages.contact.title">یک پیام بدید تا رایگان براتون بهترین راه شروع رو بگیم</h1>
+            <p class="hero-subtitle" data-i18n="pages.contact.subtitle"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Consultation Form -->
+      <section class="section section-banded section-consultation" id="consultation" data-mascot-section="consultation">
+        <div class="container consultation-grid reveal">
+          <div class="consultation-intro">
+            <p class="section-kicker" data-i18n="form.kicker">شروع یک همکاری صمیمی و بی‌دردسر</p>
+            <h2 data-i18n="form.title">بیا یه گپ رایگان ۳۰ دقیقه‌ای بزنیم!</h2>
+            <p class="section-subtitle" data-i18n="form.subtitle"></p>
+
+            <ul class="guarantee-list" id="form-guarantees"></ul>
+
+            <div class="session-agenda" id="form-agenda">
+              <p class="agenda-heading" data-i18n="form.agendaHeading">تو این ۳۰ دقیقه چه اتفاقی می‌افته؟</p>
+              <div class="agenda-items" id="form-agenda-items"></div>
+            </div>
+
+            <div class="contact-telegram-row">
+              <a
+                href="https://t.me/hoshyar_helpbot"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost btn-md"
+                id="consultation-telegram-cta"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2L15 22l-4-9-9-4 20-7z" />
+                </svg>
+                <span dir="ltr">@hoshyar_helpbot</span>
+              </a>
+            </div>
+
+            <div class="attached-roi-banner" id="form-roi-banner" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span id="form-roi-banner-text"></span>
+            </div>
+          </div>
+
+          <div class="consultation-form-wrap surface-panel">
+            <form id="consultation-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="field-managerName" data-i18n="form.fields.managerName">اسم قشنگتون</label>
+                  <input type="text" id="field-managerName" name="managerName" autocomplete="name" required data-i18n-placeholder="form.fields.managerNamePlaceholder" />
+                  <span class="field-error" id="error-managerName" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="field-companyName" data-i18n="form.fields.companyName">نام کسب‌وکار یا کارخانه</label>
+                  <input type="text" id="field-companyName" name="companyName" autocomplete="organization" required data-i18n-placeholder="form.fields.companyNamePlaceholder" />
+                  <span class="field-error" id="error-companyName" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="field-teamSize" data-i18n="form.fields.teamSize">اندازه تیم شما</label>
+                  <select id="field-teamSize" name="teamSize" required></select>
+                  <span class="field-error" id="error-teamSize" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="field-contact" data-i18n="form.fields.contact">شماره تماس یا ایمیل</label>
+                  <input type="text" id="field-contact" name="contact" dir="auto" required data-i18n-placeholder="form.fields.contactPlaceholder" />
+                  <span class="field-error" id="error-contact" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="field-challenge" data-i18n="form.fields.challenge">بیشتر تو کدوم بخش دنبال کمک هستین؟</label>
+                <textarea id="field-challenge" name="challenge" rows="4" required data-i18n-placeholder="form.fields.challengePlaceholder"></textarea>
+                <span class="field-error" id="error-challenge" role="alert"></span>
+              </div>
+
+              <div class="form-global-error" id="form-global-error" role="alert" hidden></div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-full" id="form-submit-btn" data-i18n="form.submit">
+                برام وقت گپ رایگان بذار
+              </button>
+              <p class="form-privacy-note" data-i18n="form.privacyNote"></p>
+            </form>
+
+            <div class="form-success-card" id="form-success-card" hidden aria-live="polite">
+              <div class="success-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h3 data-i18n="form.success.title">درخواستت با عشق ثبت شد!</h3>
+              <p id="form-success-body"></p>
+              <p class="success-ref" id="form-success-ref"></p>
+              <button type="button" class="btn btn-ghost" id="form-new-request-btn" data-i18n="form.success.newRequest">
+                ثبت یک پیام دیگه
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-shell-bottom"></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

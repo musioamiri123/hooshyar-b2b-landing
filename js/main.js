@@ -1,16 +1,57 @@
 import { BRAND_NAME, SITE_CONFIG } from './config.js';
 import { TRANSLATIONS, formatNumber } from './i18n.js';
+import { SERVICE_ORDER, SERVICES_DETAIL } from './services-data.js';
+import { mountSiteShell, renderDrawerServices } from './shell.js';
 import { createRoiCalculator } from './roi-calculator.js';
 import { createAudioPlayer } from './audio-player.js';
 import { createHeroCarousel } from './carousel.js';
 import { createScrollMascot } from './mascot.js';
+
+const ROI_STORAGE_KEY = 'b2b_landing_roi_snapshot';
 
 let activeLang = SITE_CONFIG.defaultLang;
 let activeTheme = SITE_CONFIG.defaultTheme;
 let activeScenarioId = 'support';
 let activeTrackId = 'ops';
 let openFaqIndex = 0;
-let attachedRoi = null;
+let attachedRoi = loadSavedRoi();
+let currentServiceId = getRequestedServiceId();
+
+function getPageType() {
+  return document.body?.dataset?.page || 'home';
+}
+
+function getRequestedServiceId() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (id && SERVICE_ORDER.includes(id)) return id;
+  } catch {
+    // Ignore URL errors
+  }
+  return SERVICE_ORDER[0];
+}
+
+function loadSavedRoi() {
+  try {
+    const raw = window.sessionStorage.getItem(ROI_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.staff === 'number') return parsed;
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function saveRoiSnapshot(snapshot) {
+  attachedRoi = snapshot;
+  try {
+    window.sessionStorage.setItem(ROI_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function getInitialLang() {
   try {
@@ -80,24 +121,28 @@ const SERVICE_ICONS = {
 function prefillInterestAndScroll(interestTitle) {
   const challengeField = document.getElementById('field-challenge');
   const consultationEl = document.getElementById('consultation');
-  if (challengeField && interestTitle) {
-    const prefix =
-      activeLang === 'fa'
-        ? `سلام! درباره «${interestTitle}» دوست دارم بیشتر صحبت کنیم: `
-        : `Hi! I'd love to discuss "${interestTitle}": `;
-    if (!challengeField.value.trim()) {
-      challengeField.value = prefix;
+  if (challengeField && consultationEl) {
+    if (interestTitle && !challengeField.value.trim()) {
+      challengeField.value =
+        activeLang === 'fa'
+          ? `سلام! درباره «${interestTitle}» دوست دارم بیشتر صحبت کنیم: `
+          : `Hi! I'd love to discuss "${interestTitle}": `;
     }
+    consultationEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      document.getElementById('field-managerName')?.focus({ preventScroll: true });
+    }, 450);
+    return;
   }
-  consultationEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  window.setTimeout(() => {
-    document.getElementById('field-managerName')?.focus({ preventScroll: true });
-  }, 450);
+
+  // Navigate to dedicated contact page with pre-filled service query
+  const q = interestTitle ? `?service=${encodeURIComponent(interestTitle)}` : '';
+  window.location.href = `./contact.html${q}`;
 }
 
 function renderHeroMetrics(t) {
   const container = document.getElementById('hero-metrics');
-  if (!container) return;
+  if (!container || !t.hero?.metrics) return;
   container.innerHTML = t.hero.metrics
     .map(
       (m) => `
@@ -109,46 +154,304 @@ function renderHeroMetrics(t) {
     .join('');
 }
 
-function renderServices(t) {
-  const grid = document.getElementById('services-grid');
-  if (!grid || !t.services) return;
+/**
+ * Minimalist homepage service cards: clean, scannable, each linking to its own dedicated page.
+ */
+function renderHomeServices(lang) {
+  const grid = document.getElementById('home-services-grid');
+  if (!grid) return;
+  const detail = SERVICES_DETAIL[lang] || SERVICES_DETAIL.fa;
 
-  grid.innerHTML = t.services.items
-    .map(
-      (item) => `
-      <article class="service-card" data-service-id="${item.id}">
+  grid.innerHTML = SERVICE_ORDER.map((id) => {
+    const item = detail.items[id];
+    return `
+      <a href="./service.html?id=${id}" class="service-card service-card-minimal">
         <div class="service-card-top">
           <div class="service-icon-box" aria-hidden="true">
             ${SERVICE_ICONS[item.icon] || SERVICE_ICONS.spark}
           </div>
-          <span class="service-tag">${item.tag}</span>
+          <span class="service-tag">${item.badge}</span>
         </div>
-        <h3>${item.title}</h3>
-        <p>${item.desc}</p>
-        <ul class="service-features">
-          ${item.features
-            .map(
-              (f) => `
-            <li>
-              <span class="service-check">${CHECK_SVG}</span>
-              <span>${f}</span>
-            </li>`,
-            )
-            .join('')}
-        </ul>
-        <button type="button" class="service-cta-link" data-prefill-service="${item.title}">
-          <span>${item.cta}</span>
+        <h3>${item.shortTitle}</h3>
+        <p>${item.shortDesc}</p>
+        <span class="service-cta-link">
+          <span>${detail.ui.viewService}</span>
           ${ARROW_SVG}
-        </button>
-      </article>`,
+        </span>
+      </a>`;
+  }).join('');
+}
+
+function renderHomeShortcuts(t) {
+  const grid = document.getElementById('home-shortcuts-grid');
+  if (!grid || !t.homeShortcuts?.items) return;
+
+  grid.innerHTML = t.homeShortcuts.items
+    .map(
+      (card) => `
+      <a href="${card.href}" class="shortcut-card surface-panel">
+        <span class="service-tag">${card.badge}</span>
+        <h3>${card.title}</h3>
+        <p>${card.desc}</p>
+        <span class="service-cta-link">
+          <span>${card.cta}</span>
+          ${ARROW_SVG}
+        </span>
+      </a>`,
     )
     .join('');
+}
 
-  grid.querySelectorAll('[data-prefill-service]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      prefillInterestAndScroll(btn.getAttribute('data-prefill-service'));
+/**
+ * Renders the dedicated professional Service Page (./service.html?id=...).
+ */
+function renderServiceDetailPage(lang) {
+  const heroEl = document.getElementById('service-hero-banner');
+  if (!heroEl) return;
+
+  const pack = SERVICES_DETAIL[lang] || SERVICES_DETAIL.fa;
+  const ui = pack.ui;
+  const svc = pack.items[currentServiceId] || pack.items[SERVICE_ORDER[0]];
+  const brand = BRAND_NAME[lang] || BRAND_NAME.fa;
+
+  document.title = `${svc.shortTitle} | ${brand}`;
+
+  const contactHref = `./contact.html?service=${encodeURIComponent(svc.shortTitle)}`;
+  const tgHref = `https://t.me/${(SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot').replace(/^@/, '')}`;
+
+  // 1. Professional Hero Banner
+  heroEl.innerHTML = `
+    <div class="service-hero-card surface-panel">
+      <div class="service-hero-media">
+        <img src="./assets/images/${svc.image}.jpg" alt="${svc.alt}" width="1344" height="756" fetchpriority="high" decoding="async" />
+        <div class="service-hero-scrim" aria-hidden="true"></div>
+        <span class="service-hero-badge">${svc.badge}</span>
+      </div>
+      <div class="service-hero-body">
+        <div class="service-hero-top-row">
+          <a href="./index.html" class="service-back-link">${ui.backHome}</a>
+          <span class="section-kicker">${svc.bannerKicker}</span>
+        </div>
+        <h1>${svc.bannerTitle}</h1>
+        <p class="service-hero-subtitle">${svc.bannerSubtitle}</p>
+
+        <div class="service-hero-stats">
+          ${svc.bannerStats
+            .map(
+              (st) => `
+            <div class="service-hero-stat">
+              <strong>${st.value}</strong>
+              <span>${st.label}</span>
+            </div>`,
+            )
+            .join('')}
+        </div>
+
+        <div class="hero-actions">
+          <a href="${contactHref}" class="btn btn-primary btn-lg">
+            <span>${ui.bookServiceCta}</span>
+            ${ARROW_SVG}
+          </a>
+          <a href="${tgHref}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+            <span>${ui.askTelegramCta}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 2. Service Switcher Bar
+  const switcherEl = document.getElementById('service-switcher');
+  if (switcherEl) {
+    switcherEl.innerHTML = `
+      <span class="service-switcher-label">${ui.allServicesLabel}</span>
+      <div class="service-switcher-pills">
+        ${SERVICE_ORDER.map((id) => {
+          const item = pack.items[id];
+          const active = id === svc.id;
+          return `<a href="./service.html?id=${id}" class="service-pill ${active ? 'is-active' : ''}" data-switch-service="${id}">${item.navLabel}</a>`;
+        }).join('')}
+      </div>
+    `;
+
+    switcherEl.querySelectorAll('[data-switch-service]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const nextId = link.getAttribute('data-switch-service');
+        if (!nextId || nextId === currentServiceId) return;
+        currentServiceId = nextId;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('id', nextId);
+          window.history.pushState({ id: nextId }, '', url.toString());
+        } catch {
+          // Ignore pushState restrictions
+        }
+        renderServiceDetailPage(activeLang);
+        renderDrawerServices(activeLang, currentServiceId);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
-  });
+  }
+
+  // 3. Before / After Tailored Comparison
+  const baEl = document.getElementById('service-before-after');
+  if (baEl) {
+    baEl.innerHTML = `
+      <header class="section-header">
+        <h2>${ui.problemTitle}</h2>
+      </header>
+      <div class="service-ba-grid">
+        <article class="service-ba-card is-before surface-panel">
+          <span class="ba-pill is-before">${ui.beforeLabel}</span>
+          <p>${svc.beforeAfter.beforeText}</p>
+        </article>
+        <article class="service-ba-card is-after surface-panel">
+          <span class="ba-pill is-after">${ui.afterLabel}</span>
+          <p>${svc.beforeAfter.afterText}</p>
+        </article>
+      </div>
+    `;
+  }
+
+  // 4. Deliverables Grid
+  const delivEl = document.getElementById('service-deliverables');
+  if (delivEl) {
+    delivEl.innerHTML = `
+      <header class="section-header">
+        <p class="section-kicker">${ui.deliverablesKicker}</p>
+        <h2>${ui.deliverablesTitle}</h2>
+      </header>
+      <div class="service-deliverables-grid">
+        ${svc.deliverables
+          .map(
+            (d, i) => `
+          <article class="deliverable-card surface-panel">
+            <span class="deliverable-num">0${i + 1}</span>
+            <h3>${d.title}</h3>
+            <p>${d.desc}</p>
+          </article>`,
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  // 5. Best For + 3 Steps
+  const bestForEl = document.getElementById('service-bestfor');
+  if (bestForEl) {
+    bestForEl.innerHTML = `
+      <div class="service-bestfor-box surface-panel">
+        <div>
+          <p class="section-kicker">${ui.bestForKicker}</p>
+          <h2>${ui.bestForTitle}</h2>
+        </div>
+        <div class="bestfor-chips">
+          ${svc.bestFor
+            .map(
+              (b) => `<span class="bestfor-chip"><span class="service-check">${CHECK_SVG}</span>${b}</span>`,
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const stepsEl = document.getElementById('service-steps');
+  if (stepsEl) {
+    stepsEl.innerHTML = `
+      <header class="section-header">
+        <p class="section-kicker">${ui.stepsKicker}</p>
+        <h2>${ui.stepsTitle}</h2>
+      </header>
+      <div class="process-timeline">
+        ${svc.steps
+          .map(
+            (st) => `
+          <article class="process-card surface-panel">
+            <div class="process-top">
+              <span class="process-number">${st.num}</span>
+              <span class="process-duration">${st.time}</span>
+            </div>
+            <h3>${st.title}</h3>
+            <p>${st.desc}</p>
+          </article>`,
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  // 6. Service-specific Q&A + Bottom CTA + Other Services
+  const faqEl = document.getElementById('service-faq');
+  if (faqEl) {
+    faqEl.innerHTML = `
+      <header class="section-header">
+        <p class="section-kicker">${ui.faqKicker}</p>
+        <h2>${ui.faqTitle}</h2>
+      </header>
+      <div class="service-faq-grid">
+        ${svc.faq
+          .map(
+            (item) => `
+          <article class="service-faq-card surface-panel">
+            <h3>${item.q}</h3>
+            <p>${item.a}</p>
+          </article>`,
+          )
+          .join('')}
+      </div>
+
+      <div class="service-cta-banner surface-panel">
+        <div>
+          <h3>${ui.bottomCtaTitle}</h3>
+          <p>${ui.bottomCtaDesc}</p>
+        </div>
+        <a href="${contactHref}" class="btn btn-primary btn-lg">
+          <span>${ui.bookServiceCta}</span>
+          ${ARROW_SVG}
+        </a>
+      </div>
+    `;
+  }
+
+  const othersEl = document.getElementById('service-others');
+  if (othersEl) {
+    const others = SERVICE_ORDER.filter((id) => id !== svc.id).slice(0, 3);
+    othersEl.innerHTML = `
+      <header class="section-header">
+        <h2>${ui.otherServicesTitle}</h2>
+      </header>
+      <div class="services-grid">
+        ${others
+          .map((id) => {
+            const item = pack.items[id];
+            return `
+            <a href="./service.html?id=${id}" class="service-card service-card-minimal">
+              <div class="service-card-top">
+                <div class="service-icon-box" aria-hidden="true">
+                  ${SERVICE_ICONS[item.icon] || SERVICE_ICONS.spark}
+                </div>
+                <span class="service-tag">${item.badge}</span>
+              </div>
+              <h3>${item.shortTitle}</h3>
+              <p>${item.shortDesc}</p>
+              <span class="service-cta-link">
+                <span>${ui.viewService}</span>
+                ${ARROW_SVG}
+              </span>
+            </a>`;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+}
+
+function renderServices(t) {
+  const grid = document.getElementById('services-grid');
+  if (!grid || !t.services) return;
+  renderHomeServices(activeLang);
 }
 
 function renderPortfolio(t) {
@@ -633,6 +936,7 @@ function setupScrollReveal() {
 
 function setupConsultationForm() {
   const form = document.getElementById('consultation-form');
+  if (!form) return;
   const submitBtn = document.getElementById('form-submit-btn');
   const formErrorBanner = document.getElementById('form-global-error');
   const successCard = document.getElementById('form-success-card');
@@ -823,19 +1127,51 @@ function setupNavigation() {
     }
   });
 
-  navDrawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => setDrawerOpen(false));
+  navDrawer.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) {
+      setDrawerOpen(false);
+    }
   });
 }
 
+function applyContactPagePrefills() {
+  const challengeField = document.getElementById('field-challenge');
+  if (challengeField && !challengeField.value.trim()) {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const serviceParam = params.get('service');
+      if (serviceParam) {
+        challengeField.value =
+          activeLang === 'fa'
+            ? `سلام! درباره «${serviceParam}» دوست دارم مشاوره رایگان بگیرم: `
+            : `Hi! I'd like a free chat about "${serviceParam}": `;
+      }
+    } catch {
+      // Ignore query errors
+    }
+  }
+
+  const select = document.getElementById('field-teamSize');
+  if (select && !select.value && attachedRoi) {
+    const s = attachedRoi.staff;
+    if (s <= 15) select.value = '1-15';
+    else if (s <= 50) select.value = '16-50';
+    else if (s <= 150) select.value = '51-150';
+    else select.value = '151-500';
+  }
+}
+
 function initApp() {
+  const pageType = getPageType();
+  mountSiteShell(pageType);
+
   const themeCtrl = setupThemeToggle();
   const heroCarousel = createHeroCarousel();
   const scrollMascot = createScrollMascot();
 
   const roiCalc = createRoiCalculator({
     onApplyEstimate(snapshot) {
-      attachedRoi = snapshot;
+      saveRoiSnapshot(snapshot);
       renderAttachedRoiBanner();
       const select = document.getElementById('field-teamSize');
       if (select && !select.value) {
@@ -850,7 +1186,7 @@ function initApp() {
 
   const audioPlayer = createAudioPlayer();
 
-  // Wire quick-chat pill to Telegram username if configured later
+  // Wire quick-chat pill to Telegram username
   const quickChatBtn = document.getElementById('quick-chat-btn');
   if (quickChatBtn && SITE_CONFIG.telegram?.assistantUsername) {
     quickChatBtn.href = `https://t.me/${SITE_CONFIG.telegram.assistantUsername.replace(/^@/, '')}`;
@@ -861,10 +1197,20 @@ function initApp() {
   function applyLanguage(lang) {
     activeLang = lang === 'en' ? 'en' : 'fa';
     const t = TRANSLATIONS[activeLang];
+    const brand = BRAND_NAME[activeLang] || BRAND_NAME.fa;
 
     document.documentElement.lang = activeLang;
     document.documentElement.dir = activeLang === 'fa' ? 'rtl' : 'ltr';
-    document.title = t.meta.title;
+
+    if (pageType === 'cases' && t.pages?.cases) {
+      document.title = `${t.nav.cases} | ${brand}`;
+    } else if (pageType === 'pricing' && t.pages?.pricing) {
+      document.title = `${t.nav.pricing} | ${brand}`;
+    } else if (pageType === 'contact' && t.pages?.contact) {
+      document.title = `${t.nav.contact} | ${brand}`;
+    } else if (pageType !== 'service') {
+      document.title = t.meta.title;
+    }
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute('content', t.meta.description);
@@ -894,10 +1240,14 @@ function initApp() {
       btn.setAttribute('aria-pressed', String(isSelected));
     });
 
+    renderDrawerServices(activeLang, pageType === 'service' ? currentServiceId : '');
     themeCtrl.refreshLabel();
     heroCarousel.setSlides(t.hero.carousel, t.hero.carouselControls);
     renderHeroMetrics(t);
+    renderHomeServices(activeLang);
+    renderHomeShortcuts(t);
     renderServices(t);
+    renderServiceDetailPage(activeLang);
     renderPortfolio(t);
     roiCalc.setLanguage(activeLang, t.roi.presets);
     renderComparison(t);
@@ -906,6 +1256,7 @@ function initApp() {
     renderPricing(t);
     renderFaq(t);
     renderFormStatic(t);
+    applyContactPagePrefills();
     scrollMascot.setContent(t.mascot);
     audioPlayer.setLanguage(activeLang);
 
@@ -930,6 +1281,14 @@ function initApp() {
       }
     });
   });
+
+  if (pageType === 'service') {
+    window.addEventListener('popstate', () => {
+      currentServiceId = getRequestedServiceId();
+      renderServiceDetailPage(activeLang);
+      renderDrawerServices(activeLang, currentServiceId);
+    });
+  }
 
   setupNavigation();
   setupConsultationForm();
