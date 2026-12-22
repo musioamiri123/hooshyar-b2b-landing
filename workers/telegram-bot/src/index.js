@@ -152,11 +152,34 @@ async function getOwnerChatId(env) {
   return '';
 }
 
-async function telegramApi(env, method, payload) {
-  if (!env.TELEGRAM_BOT_TOKEN) {
-    throw new Error('TELEGRAM_BOT_TOKEN secret is not configured');
+async function getBotToken(env) {
+  if (env.TELEGRAM_BOT_TOKEN && String(env.TELEGRAM_BOT_TOKEN).trim()) {
+    return String(env.TELEGRAM_BOT_TOKEN).trim();
   }
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+  if (env.BOT_STATE) {
+    const stored = await env.BOT_STATE.get('secret:tg_bot_token');
+    if (stored) return stored.trim();
+  }
+  return '';
+}
+
+async function getWebhookSecret(env) {
+  if (env.TELEGRAM_WEBHOOK_SECRET && String(env.TELEGRAM_WEBHOOK_SECRET).trim()) {
+    return String(env.TELEGRAM_WEBHOOK_SECRET).trim();
+  }
+  if (env.BOT_STATE) {
+    const stored = await env.BOT_STATE.get('secret:tg_webhook_secret');
+    if (stored) return stored.trim();
+  }
+  return '';
+}
+
+async function telegramApi(env, method, payload) {
+  const token = await getBotToken(env);
+  if (!token) {
+    throw new Error('TELEGRAM_BOT_TOKEN is not configured');
+  }
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -304,9 +327,9 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
     );
   }
 
-  const ownerChatId = await getOwnerChatId(env);
-  if (!ownerChatId || !env.TELEGRAM_BOT_TOKEN) {
-    logJson('lead_stored_pending_telegram', { referenceId, hasToken: Boolean(env.TELEGRAM_BOT_TOKEN), hasOwner: Boolean(ownerChatId) });
+  const [ownerChatId, botToken] = await Promise.all([getOwnerChatId(env), getBotToken(env)]);
+  if (!ownerChatId || !botToken) {
+    logJson('lead_stored_pending_telegram', { referenceId, hasToken: Boolean(botToken), hasOwner: Boolean(ownerChatId) });
     return jsonResponse(
       { ok: true, referenceId, channel: 'stored_pending_telegram' },
       200,
@@ -502,14 +525,14 @@ export default {
     }
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const ownerChatId = await getOwnerChatId(env);
+      const [ownerChatId, botToken] = await Promise.all([getOwnerChatId(env), getBotToken(env)]);
       return jsonResponse(
         {
           ok: true,
           service: 'hooshyar-telegram-bot',
           bot: `@${env.BOT_USERNAME || 'hoshyar_helpbot'}`,
           aiModel: env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
-          telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN),
+          telegramConfigured: Boolean(botToken),
           ownerConfigured: Boolean(ownerChatId),
         },
         200,
@@ -522,9 +545,10 @@ export default {
     }
 
     if (url.pathname === '/telegram/webhook' && request.method === 'POST') {
-      if (env.TELEGRAM_WEBHOOK_SECRET) {
+      const expectedSecret = await getWebhookSecret(env);
+      if (expectedSecret) {
         const provided = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
-        const valid = await timingSafeEqualStr(provided, env.TELEGRAM_WEBHOOK_SECRET);
+        const valid = await timingSafeEqualStr(provided, expectedSecret);
         if (!valid) {
           return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
         }
