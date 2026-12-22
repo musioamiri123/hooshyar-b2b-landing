@@ -4,10 +4,10 @@
  *    and delivers formatted lead cards straight to the owner's Telegram chat/group.
  * 2. Powers @hoshyar_helpbot (POST /telegram/webhook) with:
  *    - Interactive Telegram UI synced with all dedicated site pages (service.html?id=..., cases.html, pricing.html, contact.html)
- *    - Built-in Cloudflare Workers AI brain (Gemma 4 26B + Llama 3.3 70B fallback) with KV memory
- *    - Incoming Voice Message understanding (STT via @cf/openai/whisper-large-v3-turbo for Persian & English)
- *    - Hybrid Voice + Text female assistant replies (Persian primary + English) via Gemini 3.8 Flash TTS
- *      (with automatic OpenAI / ElevenLabs support if configured)
+ *    - Incoming Voice Message understanding (STT via Gemini Transcribe 1 primary + Cloudflare Whisper large-v3-turbo fallback)
+ *    - Spelling-accurate Persian/English AI brain (Gemini 3.5 Flash-Lite primary + Cloudflare Gemma 4 26B / Llama 3.3 70B fallback)
+ *    - Selective Persian ezafe & vowel diacritization pre-pass before speech synthesis so Persian pronunciation is natural & error-free
+ *    - Hybrid Voice + Text female assistant replies (Iranian Persian primary + English) via Gemini 3.8 Flash TTS ("Sulafat" warm female voice)
  *    - Automatic lead escalation to the owner chat/group whenever a visitor shares contact info
  */
 
@@ -27,7 +27,7 @@ const DEFAULT_WEBAPP_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing
 
 const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار خانم، صمیمی، باادب و کاربلد مجموعه «هوش‌یار سازمانی» در تلگرام (@hoshyar_helpbot).
 
-مهم: مخاطبان ما ممکن است فنی نباشند (صاحب فروشگاه، مدیر کارخانه، کلینیک یا شرکت پخش). همیشه به زبان خیلی ساده، محاوره‌ای محترمانه و بدون اصطلاحات پیچیده انگلیسی صحبت کن.
+مهم: مخاطبان ما ممکن است فنی نباشند (صاحب فروشگاه، مدیر کارخانه، کلینیک یا شرکت پخش). همیشه به زبان خیلی ساده، محاوره‌ای محترمانه، با املای ۱۰۰٪ صحیح فارسی و بدون اصطلاحات پیچیده انگلیسی صحبت کن.
 
 خدمات هوش‌یار سازمانی (هرکدام صفحه اختصاصی خودش را دارد):
 1. کاهش هزینه و خودکار کردن کارهای تکراری: سفارش‌ها، انبار، حسابداری و گزارش روزانه خودکار انجام می‌شوند تا خطا و هزینه کم شود.
@@ -50,7 +50,8 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 
 قوانین پاسخ‌گویی تو:
 - به همان زبانی که کاربر پیام داده جواب بده (فارسی ایران بسیار طبیعی، روان، بی‌غلط و گرم؛ یا انگلیسی طبیعی و دوستانه).
-- جمله‌بندی‌ات طوری باشد که هم خواندنش لذت‌بخش باشد هم وقتی به صورت صوتی خوانده می‌شود کاملاً طبیعی و انسانی به گوش برسد (از نمادهای شلوغ و ستاره‌های مارک‌داون استفاده نکن).
+- املا و نیم‌فاصله‌ها را کاملاً درست بنویس (مثل «می‌شه»، «براتون»، «کسب‌وکار»).
+- جمله‌بندی‌ات طوری باشد که هم خواندنش لذت‌بخش باشد هم وقتی به صورت صوتی خوانده می‌شود کاملاً طبیعی و انسانی به گوش برسد (از ستاره‌های مارک‌داون ** و نمادهای شلوغ استفاده نکن).
 - پاسخ‌ها کوتاه، شفاف و کاربردی باشند (۳ تا ۵ جمله).
 - هرگز قیمت عددی ثابت از خودت نساز؛ بگو قیمت دقیق متناسب با نیاز کسب‌وکار بعد از یک گپ رایگان ۳۰ دقیقه‌ای شفاف اعلام می‌شود.
 - برای افراد علاقه‌مند، خیلی محترمانه بپرس اسم، نوع کسب‌وکار و شماره تماس‌شان چیست تا برای گپ رایگان هماهنگ شود.
@@ -230,8 +231,21 @@ async function telegramUpload(env, method, formData) {
 }
 
 /* =========================================================
-   Voice STT (Incoming Voice Notes) + Female Persian/EN TTS
+   Helpers for Gemini Interactions REST + Binary Audio
    ========================================================= */
+function extractGeminiInteractionText(payload) {
+  let out = '';
+  for (const step of payload?.steps || []) {
+    if (step?.type !== 'model_output') continue;
+    for (const part of step?.content || []) {
+      if (part?.type === 'text' && part?.text) {
+        out += (out ? ' ' : '') + part.text;
+      }
+    }
+  }
+  return out.trim();
+}
+
 function base64ToUint8Array(base64) {
   const binary = atob(base64);
   const len = binary.length;
@@ -251,9 +265,12 @@ function uint8ArrayToBase64(bytes) {
   return btoa(binary);
 }
 
-async function transcribeTelegramVoice(env, fileId) {
+/* =========================================================
+   1. Incoming Voice Understanding (Gemini Transcribe 1 + Whisper Fallback)
+   ========================================================= */
+async function transcribeTelegramVoice(env, fileId, mimeHint = 'audio/ogg') {
   const token = await getBotToken(env);
-  if (!token || !env.AI) return '';
+  if (!token) return '';
 
   const fileInfo = await telegramApi(env, 'getFile', { file_id: fileId });
   if (!fileInfo?.file_path) return '';
@@ -264,48 +281,158 @@ async function transcribeTelegramVoice(env, fileId) {
   const audioBytes = new Uint8Array(await audioRes.arrayBuffer());
   if (audioBytes.byteLength === 0 || audioBytes.byteLength > 8 * 1024 * 1024) return '';
 
-  try {
-    const base64Audio = uint8ArrayToBase64(audioBytes);
-    const sttResult = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
-      audio: base64Audio,
-    });
-    const text = (sttResult?.text || '').trim();
-    logJson('voice_stt_ok', { bytes: audioBytes.byteLength, chars: text.length });
-    return text;
-  } catch (err) {
-    logJson('voice_stt_error', { error: String(err?.message || err) });
-    return '';
+  const base64Audio = uint8ArrayToBase64(audioBytes);
+  const voiceCfg = await getVoiceProviderConfig(env);
+
+  // Primary STT: Gemini Transcribe 1 (best accuracy on colloquial Iranian Persian & English!)
+  if (voiceCfg.provider === 'gemini') {
+    const cleanMime =
+      mimeHint && /^audio\/(ogg|mpeg|mp3|wav|aac|flac|webm|mp4|m4a)/i.test(mimeHint)
+        ? mimeHint.replace('audio/m4a', 'audio/mp4')
+        : 'audio/ogg';
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': voiceCfg.apiKey,
+        },
+        body: JSON.stringify({
+          model: 'gemini-transcribe-1',
+          input: [{ type: 'audio', data: base64Audio, mime_type: cleanMime }],
+          generation_config: {
+            transcription_config: {
+              mode: 'smart',
+              language_codes: ['fa-IR', 'en-US'],
+              custom_vocabulary: ['هوش‌یار', 'هوش‌آوا', 'اتوماسیون', 'اینستاگرام', 'یوتیوب', 'تلگرام', 'مینی‌اپ'],
+            },
+          },
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const text = extractGeminiInteractionText(payload);
+        if (text) {
+          logJson('voice_stt_ok', { engine: 'gemini-transcribe-1', bytes: audioBytes.byteLength, chars: text.length });
+          return text;
+        }
+      } else {
+        logJson('gemini_stt_http_error', { status: res.status, message: payload?.error?.message || '' });
+      }
+    } catch (err) {
+      logJson('gemini_stt_exception', { error: String(err?.message || err) });
+    }
   }
+
+  // Fallback STT: Cloudflare Workers AI Whisper large-v3-turbo
+  if (env.AI) {
+    try {
+      const sttResult = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
+        audio: base64Audio,
+      });
+      const text = (sttResult?.text || '').trim();
+      if (text) {
+        logJson('voice_stt_ok', { engine: 'whisper-large-v3-turbo', bytes: audioBytes.byteLength, chars: text.length });
+        return text;
+      }
+    } catch (err) {
+      logJson('voice_stt_error', { error: String(err?.message || err) });
+    }
+  }
+
+  return '';
 }
 
-/**
- * Prepares a clean, natural spoken script for TTS (removes URLs, markdown stars, handles & noisy emojis)
- */
-function prepareSpokenScript(text) {
-  return String(text || '')
+/* =========================================================
+   2. Persian Pronunciation & Selective Diacritization Pre-Pass
+   ========================================================= */
+function cleanRawTextForSpeech(text) {
+  const hasUrl = /https?:\/\/\S+/i.test(text || '');
+  let cleaned = String(text || '')
     .replace(/https?:\/\/\S+/gi, '')
     .replace(/@hoshyar_helpbot/gi, 'ربات هوش‌یار')
     .replace(/[*_`~#>]/g, '')
-    .replace(/[•▪▫⚡🛰️🎬🎓🏭📦☕📱🌐🔙🏠🔥🔖👤🏢👥📞💬🤖✨👋🚀💡📊🔊🔇🎙️]/g, '')
+    .replace(/[•▪▫⚡🛰️🎬🎓🏭📦☕📱🌐🔙🏠🔥🔖👤🏢👥📞💬🤖✨👋🚀💡📊🔊🔇🎙️🙏🙌]/g, '')
     .replace(/\n{2,}/g, '. ')
     .replace(/\n/g, '، ')
     .replace(/\s{2,}/g, ' ')
-    .trim()
-    .slice(0, 520);
+    .trim();
+
+  if (hasUrl && PERSIAN_CHAR_RE.test(cleaned) && !cleaned.includes('لینک')) {
+    cleaned += '؛ لینکش رو هم همین پایین براتون گذاشتم.';
+  }
+  return cleaned.slice(0, 520);
 }
 
-async function synthesizeFemaleVoice(env, text) {
-  const spoken = prepareSpokenScript(text);
-  if (spoken.length < 8) return null;
+/**
+ * Uses Gemini 3.5 Flash-Lite to proofread, spell out numbers in Persian words,
+ * and add selective, accurate Persian ezafe (ِ) & short-vowel diacritics ONLY where
+ * pronunciation could be ambiguous—ensuring error-free, human Iranian Persian speech.
+ */
+async function diacritizeForPersianSpeech(apiKey, rawText) {
+  const baseCleaned = cleanRawTextForSpeech(rawText);
+  if (!apiKey || !PERSIAN_CHAR_RE.test(baseCleaned) || baseCleaned.length < 10) {
+    return baseCleaned;
+  }
 
-  const isPersian = PERSIAN_CHAR_RE.test(spoken);
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        model: 'gemini-3.5-flash-lite',
+        system_instruction:
+          'تو ویراستار تخصصی تلفظ فارسی ایران برای تبدیل متن به گفتار (TTS) هستی. فقط و فقط متن آماده خوانش را برگردان و هیچ توضیح اضافه‌ای ننویس.',
+        input:
+          'متن زیر را برای خوانش صوتی بسیار طبیعی، گرم و بی‌غلط با صدای یک خانم ایرانی آماده کن:\n' +
+          '۱) هر غلط املایی یا نگارشی را اصلاح کن.\n' +
+          '۲) فقط روی کسره‌ی اضافه (ـِ) و کلمات دوپهلو یا ممکن‌الخطا (مثل مُدیر، مُشتری، وقتِ، شرکتِ، به‌صرفه، کُلی، پُرکاربرد) اعراب دقیق و صحیح فارسی بگذار (اعراب اضافه و سنگین نگذار).\n' +
+          '۳) اعداد و درصدها را به حروف طبیعی فارسی بنویس (مثلاً ۳۰ دقیقه → سی دقیقه، ۶۰٪ → شصت درصد، ۲۴/۷ → بیست و چهار ساعته).\n' +
+          '۴) اگر کلمه انگلیسی داخل متن بود، یا معادل ساده فارسی بگذار یا تلفظ روان فارسی‌اش را بنویس.\n' +
+          '۵) معنی و صمیمیت متن را دقیقاً حفظ کن و کوتاه و روان نگه دار (حداکثر ۴۸۰ کاراکتر).\n\n' +
+          `متن:\n${baseCleaned}`,
+      }),
+    });
+
+    const payload = await res.json().catch(() => ({}));
+    if (res.ok) {
+      const polished = extractGeminiInteractionText(payload)
+        .replace(/^["«]|["»]$/g, '')
+        .trim();
+      if (polished && polished.length >= 10 && polished.length <= 620) {
+        logJson('persian_diacritize_ok', { inLen: baseCleaned.length, outLen: polished.length });
+        return polished;
+      }
+    }
+  } catch (err) {
+    logJson('persian_diacritize_error', { error: String(err?.message || err) });
+  }
+
+  return baseCleaned;
+}
+
+/* =========================================================
+   3. Natural Female Persian & English Voice Synthesis
+   ========================================================= */
+async function synthesizeFemaleVoice(env, text) {
   const voiceCfg = await getVoiceProviderConfig(env);
   if (voiceCfg.provider === 'none') return null;
 
-  // 1. Primary: Google Gemini 3.8 Flash TTS (native Iranian Persian & English warm female voice!)
+  const isPersian = PERSIAN_CHAR_RE.test(text || '');
+  const spoken =
+    voiceCfg.provider === 'gemini' && isPersian
+      ? await diacritizeForPersianSpeech(voiceCfg.apiKey, text)
+      : cleanRawTextForSpeech(text);
+
+  if (spoken.length < 8) return null;
+
+  // Primary: Google Gemini 3.8 Flash TTS ("Sulafat" warm female voice — native Iranian Persian + English)
   if (voiceCfg.provider === 'gemini') {
     const style = isPersian
-      ? 'Speak in natural, warm, polite, fluent Iranian Persian (modern Tehran accent) as a friendly female business consultant. Pronounce every Persian word accurately with smooth ezafe, natural breathing, and a warm smile—never robotic.'
+      ? 'Speak in completely natural, warm, polite, fluent Iranian Persian (modern Tehran accent) as a friendly female business consultant. Respect every Persian diacritic and ezafe accurately, with gentle warmth, clear enunciation, natural breathing and conversational rhythm—never robotic or stiff.'
       : 'Speak in natural, warm, friendly, confident English as a helpful female business consultant with clear, relaxed pacing.';
 
     const voiceName = env.GEMINI_TTS_VOICE || 'Sulafat';
@@ -328,12 +455,7 @@ async function synthesizeFemaleVoice(env, text) {
                   {
                     type: 'text',
                     text: spoken,
-                    annotations: [
-                      {
-                        type: 'speech_metadata',
-                        style,
-                      },
-                    ],
+                    annotations: [{ type: 'speech_metadata', style }],
                   },
                 ],
               },
@@ -359,7 +481,6 @@ async function synthesizeFemaleVoice(env, text) {
           continue;
         }
 
-        // Extract last audio block from steps[].content[]
         let audioB64 = '';
         let mimeType = 'audio/wav';
         for (const step of payload?.steps || []) {
@@ -390,18 +511,15 @@ async function synthesizeFemaleVoice(env, text) {
     return null;
   }
 
-  // 2. ElevenLabs (optional fallback if user configured ElevenLabs key)
+  // Optional ElevenLabs fallback
   if (voiceCfg.provider === 'elevenlabs') {
-    const voiceId = env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL'; // Sarah — warm female
+    const voiceId = env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL';
     try {
       const res = await fetch(
         `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'xi-api-key': voiceCfg.apiKey,
-          },
+          headers: { 'Content-Type': 'application/json', 'xi-api-key': voiceCfg.apiKey },
           body: JSON.stringify({
             text: spoken,
             model_id: 'eleven_multilingual_v2',
@@ -411,14 +529,7 @@ async function synthesizeFemaleVoice(env, text) {
       );
       if (res.ok) {
         const bytes = new Uint8Array(await res.arrayBuffer());
-        logJson('tts_ok', { provider: 'elevenlabs', bytes: bytes.byteLength, isPersian });
-        return {
-          bytes,
-          mimeType: 'audio/mpeg',
-          filename: 'hooshava-reply.mp3',
-          telegramMethod: 'sendVoice',
-          fieldName: 'voice',
-        };
+        return { bytes, mimeType: 'audio/mpeg', filename: 'hooshava-reply.mp3', telegramMethod: 'sendVoice', fieldName: 'voice' };
       }
     } catch (err) {
       logJson('elevenlabs_tts_error', { error: String(err?.message || err) });
@@ -426,15 +537,12 @@ async function synthesizeFemaleVoice(env, text) {
     return null;
   }
 
-  // 3. OpenAI TTS (optional fallback if user configured OpenAI key)
+  // Optional OpenAI TTS fallback
   if (voiceCfg.provider === 'openai') {
     try {
       const res = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${voiceCfg.apiKey}`,
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${voiceCfg.apiKey}` },
         body: JSON.stringify({
           model: 'gpt-4o-mini-tts',
           voice: env.OPENAI_TTS_VOICE || 'coral',
@@ -447,14 +555,7 @@ async function synthesizeFemaleVoice(env, text) {
       });
       if (res.ok) {
         const bytes = new Uint8Array(await res.arrayBuffer());
-        logJson('tts_ok', { provider: 'openai', bytes: bytes.byteLength, isPersian });
-        return {
-          bytes,
-          mimeType: 'audio/ogg',
-          filename: 'hooshava-reply.ogg',
-          telegramMethod: 'sendVoice',
-          fieldName: 'voice',
-        };
+        return { bytes, mimeType: 'audio/ogg', filename: 'hooshava-reply.ogg', telegramMethod: 'sendVoice', fieldName: 'voice' };
       }
     } catch (err) {
       logJson('openai_tts_error', { error: String(err?.message || err) });
@@ -479,9 +580,7 @@ async function getChatVoicePref(env, chatId) {
 async function setChatVoicePref(env, chatId, pref) {
   if (!env.BOT_STATE) return;
   try {
-    await env.BOT_STATE.put(`voice_pref:${chatId}`, pref, {
-      expirationTtl: VOICE_PREF_TTL_SECONDS,
-    });
+    await env.BOT_STATE.put(`voice_pref:${chatId}`, pref, { expirationTtl: VOICE_PREF_TTL_SECONDS });
   } catch {
     // Ignore KV errors
   }
@@ -493,9 +592,9 @@ function shouldReplyWithVoice({ voicePref, incomingWasVoice, userText, aiReply, 
   if (VOICE_REQUEST_RE.test(userText)) return true;
   if (voicePref === 'always') return aiReply.length >= 20;
 
-  // Default Hybrid mode: warm voice on first AI reply & every 2nd substantive explanation
-  if (turnCount === 1 && aiReply.length >= 55) return true;
-  if (turnCount % 2 === 1 && aiReply.length >= 110) return true;
+  // Default Hybrid mode: warm voice on first AI turn & every 2nd substantive explanation
+  if (turnCount === 1 && aiReply.length >= 50) return true;
+  if (turnCount % 2 === 1 && aiReply.length >= 100) return true;
   return false;
 }
 
@@ -517,7 +616,7 @@ function nextVoicePref(pref) {
 function getMainMenuText() {
   return (
     'سلام رفیق! خوش اومدی به <b>هوش‌یار سازمانی</b> ✨\n' +
-    'من <b>هوش‌آوا</b> هستم؛ دستیار ۲۴ ساعته شما (هم متنی جواب می‌دم، هم صوتی 🎙️).\n\n' +
+    'من <b>هوش‌آوا</b> هستم؛ دستیار ۲۴ ساعته شما (هم متنی جواب می‌دم، هم با صدای طبیعی فارسی و انگلیسی 🎙️).\n\n' +
     'می‌تونی برام <b>پیام متنی یا ویس</b> بفرستی، مینی‌اپ خدمات رو باز کنی، یا مستقیم یکی از بخش‌های زیر رو انتخاب کنی 👇'
   );
 }
@@ -557,11 +656,8 @@ function getSubPanelKeyboard(siteUrl, webappUrl, panelKey) {
     panel_book: { label: '📝 فرم آنلاین مشاوره رایگان', url: `${base}contact.html` },
   };
   const pageLink = panelLinks[panelKey];
-
   const rows = [];
-  if (pageLink) {
-    rows.push([{ text: pageLink.label, url: pageLink.url }]);
-  }
+  if (pageLink) rows.push([{ text: pageLink.label, url: pageLink.url }]);
   rows.push([
     { text: '📱 مشاهده در مینی‌اپ', web_app: { url: webappUrl } },
     { text: '☕ رزرو مشاوره رایگان', callback_data: 'panel_book' },
@@ -643,7 +739,50 @@ const REPLY_BUTTON_TO_PANEL = {
   '☕ رزرو گپ رایگان': 'panel_book',
 };
 
+/* =========================================================
+   4. Error-Free Persian/EN Brain (Gemini 3.5 Flash-Lite Primary + Workers AI Fallback)
+   ========================================================= */
 async function runAiBrain(env, history, userMessage) {
+  const voiceCfg = await getVoiceProviderConfig(env);
+
+  // Primary Brain: Gemini 3.5 Flash-Lite (ultra-clean, zero-typo Iranian Persian & English)
+  if (voiceCfg.provider === 'gemini') {
+    try {
+      const historyBlock = history
+        .slice(-8)
+        .map((m) => `${m.role === 'user' ? 'کاربر' : 'هوش‌آوا'}: ${m.content}`)
+        .join('\n');
+      const fullInput = historyBlock
+        ? `تاریخچه کوتاه گفتگو:\n${historyBlock}\n\nپیام جدید کاربر:\n${userMessage}`
+        : userMessage;
+
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': voiceCfg.apiKey,
+        },
+        body: JSON.stringify({
+          model: 'gemini-3.5-flash-lite',
+          system_instruction: SYSTEM_PROMPT,
+          input: fullInput,
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const text = extractGeminiInteractionText(payload);
+        if (text) {
+          return { text, model: 'gemini-3.5-flash-lite' };
+        }
+      } else {
+        logJson('gemini_brain_http_error', { status: res.status, message: payload?.error?.message || '' });
+      }
+    } catch (err) {
+      logJson('gemini_brain_exception', { error: String(err?.message || err) });
+    }
+  }
+
+  // Fallback Brain: Cloudflare Workers AI (Gemma 4 26B -> Llama 3.3 70B)
   const messages = [
     { role: 'system', content: SYSTEM_PROMPT },
     ...history.slice(-8),
@@ -667,12 +806,10 @@ async function runAiBrain(env, history, userMessage) {
       const result = await env.AI.run(model, {
         messages,
         max_tokens: 460,
-        temperature: 0.55,
+        temperature: 0.5,
       });
       const text = extractReply(result);
-      if (text) {
-        return { text, model };
-      }
+      if (text) return { text, model };
     } catch (err) {
       logJson('workers_ai_error', { model, error: String(err?.message || err) });
     }
@@ -727,12 +864,7 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
 
   const [ownerChatId, botToken] = await Promise.all([getOwnerChatId(env), getBotToken(env)]);
   if (!ownerChatId || !botToken) {
-    logJson('lead_stored_pending_telegram', { referenceId, hasToken: Boolean(botToken), hasOwner: Boolean(ownerChatId) });
-    return jsonResponse(
-      { ok: true, referenceId, channel: 'stored_pending_telegram' },
-      200,
-      corsHeaders,
-    );
+    return jsonResponse({ ok: true, referenceId, channel: 'stored_pending_telegram' }, 200, corsHeaders);
   }
 
   const roiLine = data.roiSnapshot?.monthlySavedHours
@@ -754,7 +886,6 @@ async function handleConsultation(request, env, ctx, corsHeaders) {
       parse_mode: 'HTML',
       text: telegramText,
     });
-    logJson('lead_delivered_telegram', { referenceId });
     return jsonResponse({ ok: true, referenceId, channel: 'telegram' }, 200, corsHeaders);
   } catch (err) {
     logJson('lead_telegram_failed', { referenceId, error: String(err?.message || err) });
@@ -767,7 +898,6 @@ async function handleTelegramUpdate(update, env, ctx) {
   const webappUrl = env.WEBAPP_URL || DEFAULT_WEBAPP_URL;
   const botUsername = (env.BOT_USERNAME || 'hoshyar_helpbot').toLowerCase();
 
-  // 1. Handle Inline Dashboard Navigation & Voice Preference Toggle
   if (update.callback_query) {
     const cb = update.callback_query;
     const chatId = cb.message?.chat?.id;
@@ -781,10 +911,8 @@ async function handleTelegramUpdate(update, env, ctx) {
     if (!chatId) return;
 
     if (key === 'toggle_voice_pref') {
-      const currentPref = await getChatVoicePref(env, chatId);
-      const updatedPref = nextVoicePref(currentPref);
+      const updatedPref = nextVoicePref(await getChatVoicePref(env, chatId));
       await setChatVoicePref(env, chatId, updatedPref);
-
       const nextMarkup = getMainInlineKeyboard(siteUrl, webappUrl, updatedPref);
       if (messageId) {
         try {
@@ -825,7 +953,7 @@ async function handleTelegramUpdate(update, env, ctx) {
         });
         return;
       } catch {
-        // Fallback to sending a fresh message if edit fails
+        // Fallback below
       }
     }
 
@@ -842,10 +970,9 @@ async function handleTelegramUpdate(update, env, ctx) {
   if (!msg || !msg.chat?.id) return;
 
   const chatId = msg.chat.id;
-  const chatType = msg.chat.type || 'private';
-  const isPrivate = chatType === 'private';
+  const isPrivate = (msg.chat.type || 'private') === 'private';
 
-  // Support BOTH text messages AND incoming Telegram voice/audio notes!
+  // Handle BOTH text messages AND incoming Telegram voice/audio notes!
   let rawText = (msg.text || msg.caption || '').trim();
   let incomingWasVoice = false;
 
@@ -857,7 +984,9 @@ async function handleTelegramUpdate(update, env, ctx) {
     ctx.waitUntil(
       telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}),
     );
-    const transcribed = await transcribeTelegramVoice(env, msg.voice?.file_id || msg.audio?.file_id);
+    const fileId = msg.voice?.file_id || msg.audio?.file_id;
+    const mimeHint = msg.voice?.mime_type || msg.audio?.mime_type || 'audio/ogg';
+    const transcribed = await transcribeTelegramVoice(env, fileId, mimeHint);
     if (!transcribed) {
       await telegramApi(env, 'sendMessage', {
         chat_id: chatId,
@@ -900,8 +1029,7 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 
   if (cmd === '/voice') {
-    const currentPref = await getChatVoicePref(env, chatId);
-    const updatedPref = nextVoicePref(currentPref);
+    const updatedPref = nextVoicePref(await getChatVoicePref(env, chatId));
     await setChatVoicePref(env, chatId, updatedPref);
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
@@ -923,9 +1051,7 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 
   if (cmd === '/reset') {
-    if (env.BOT_STATE) {
-      await env.BOT_STATE.delete(`chat:${chatId}`);
-    }
+    if (env.BOT_STATE) await env.BOT_STATE.delete(`chat:${chatId}`);
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
       text: 'حافظه گفت‌وگومون پاک شد ✨ هر سوال جدیدی داری بنویس یا ویس بفرست!',
@@ -945,15 +1071,10 @@ async function handleTelegramUpdate(update, env, ctx) {
   if (cmd === '/setowner') {
     const currentOwner = await getOwnerChatId(env);
     if (currentOwner && String(currentOwner) !== String(chatId)) {
-      await telegramApi(env, 'sendMessage', {
-        chat_id: chatId,
-        text: 'چت مدیریت قبلاً تنظیم شده است.',
-      });
+      await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'چت مدیریت قبلاً تنظیم شده است.' });
       return;
     }
-    if (env.BOT_STATE) {
-      await env.BOT_STATE.put('config:owner_chat_id', String(chatId));
-    }
+    if (env.BOT_STATE) await env.BOT_STATE.put('config:owner_chat_id', String(chatId));
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
       parse_mode: 'HTML',
@@ -964,7 +1085,6 @@ async function handleTelegramUpdate(update, env, ctx) {
     return;
   }
 
-  // Handle Reply Keyboard taps instantly without waiting on LLM
   const mappedPanel = REPLY_BUTTON_TO_PANEL[rawText];
   if (mappedPanel && PANELS[mappedPanel]) {
     await telegramApi(env, 'sendMessage', {
@@ -976,7 +1096,6 @@ async function handleTelegramUpdate(update, env, ctx) {
     return;
   }
 
-  // Free-form conversation -> Workers AI Brain (Gemma 4 26B) + Hybrid Female Persian/EN Voice!
   ctx.waitUntil(
     telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}),
   );
@@ -1060,7 +1179,6 @@ async function handleTelegramUpdate(update, env, ctx) {
     }
   }
 
-  // Always send clean accompanying text (so links/details are skimmable and accessible)
   await telegramApi(env, 'sendMessage', {
     chat_id: chatId,
     text: aiReply,
@@ -1069,7 +1187,6 @@ async function handleTelegramUpdate(update, env, ctx) {
 
   logJson('telegram_reply_dispatched', { chatId, wantVoice, voiceSent });
 
-  // Escalate to owner group whenever visitor shares a phone number or email
   const ownerChatId = await getOwnerChatId(env);
   if (ownerChatId && String(ownerChatId) !== String(chatId) && containsLeadContact(cleanUserText)) {
     const senderName = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
@@ -1109,12 +1226,14 @@ export default {
           service: 'hooshyar-telegram-bot',
           bot: `@${env.BOT_USERNAME || 'hoshyar_helpbot'}`,
           webappUrl: env.WEBAPP_URL || DEFAULT_WEBAPP_URL,
-          aiModel: env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
+          aiModel: voiceCfg.provider === 'gemini' ? 'gemini-3.5-flash-lite' : env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
           telegramConfigured: Boolean(botToken),
           ownerConfigured: Boolean(ownerChatId),
-          voiceSttEnabled: Boolean(env.AI),
+          voiceSttEnabled: Boolean(env.AI || voiceCfg.provider === 'gemini'),
+          voiceSttPrimary: voiceCfg.provider === 'gemini' ? 'gemini-transcribe-1' : 'whisper-large-v3-turbo',
           voiceTtsConfigured: voiceCfg.provider !== 'none',
           voiceProvider: voiceCfg.provider,
+          persianDiacritization: voiceCfg.provider === 'gemini',
         },
         200,
         corsHeaders,
