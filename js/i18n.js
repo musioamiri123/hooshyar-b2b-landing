@@ -21,7 +21,7 @@ export const TRANSLATIONS = {
       themeToLight: 'تغییر به حالت روشن پاستیلی',
     },
     quickContact: {
-      label: 'گپ سریع',
+      label: 'دستیار تلگرام',
     },
     hero: {
       kicker: 'استودیو محتوا، تصویربرداری و سیستم‌سازی هوشمند کسب‌وکار',
@@ -692,7 +692,7 @@ export const TRANSLATIONS = {
       themeToLight: 'Switch to pastel light mode',
     },
     quickContact: {
-      label: 'Quick Chat',
+      label: 'Telegram AI',
     },
     hero: {
       kicker: 'Content Studio, Filming & Smart Business Systemization',

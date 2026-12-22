@@ -18,10 +18,10 @@ export const SITE_CONFIG = Object.freeze({
     defaultVolume: 0.36,
   },
   telegram: {
-    // Set your Telegram assistant username (without @) when ready, e.g. 'hooshyar_assistant'
-    assistantUsername: '',
-    // Optional Cloudflare Worker / webhook endpoint to forward form submissions to Telegram
-    webhookUrl: '',
+    // Live Telegram AI assistant (@hoshyar_helpbot)
+    assistantUsername: 'hoshyar_helpbot',
+    // Live Cloudflare Worker bridging consultation forms to Telegram + powering the AI bot brain
+    webhookUrl: 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/consultation',
   },
   form: {
     // Default backend endpoint (works out-of-the-box on Cloud Run / Node.js)
