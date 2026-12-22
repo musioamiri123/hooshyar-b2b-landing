@@ -675,12 +675,13 @@ export const TRANSLATIONS = {
       ],
     },
     audio: {
-      title: 'موزیک تمرکز Lo-Fi',
+      title: 'موزیک پس‌زمینه',
       play: 'پخش موزیک پس‌زمینه',
       pause: 'توقف موزیک پس‌زمینه',
       volume: 'تنظیم صدا',
       playingFile: 'در حال پخش',
       playingSynth: 'فضای صوتی آرامش‌بخش',
+      tapToStart: 'لمس برای پخش خودکار',
       paused: 'متوقف (کلیک کن)',
     },
     footer: {
@@ -1363,12 +1364,13 @@ export const TRANSLATIONS = {
       ],
     },
     audio: {
-      title: 'Focus Lo-Fi',
-      play: 'Play ambient lo-fi music',
-      pause: 'Pause ambient lo-fi music',
+      title: 'Background Music',
+      play: 'Play background music',
+      pause: 'Pause background music',
       volume: 'Volume',
       playingFile: 'Now Playing',
       playingSynth: 'Ambient Lo-Fi Synth',
+      tapToStart: 'Tap to start music',
       paused: 'Paused (tap to play)',
     },
     footer: {

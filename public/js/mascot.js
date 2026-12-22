@@ -1,8 +1,9 @@
 /**
  * Floating Scroll Companion Robot ("HooshAva") with Neon Placard.
- * Glides smoothly in the outer margin on desktop scroll, pops a neon placard
- * for each section with auto-tuck so content is never permanently covered,
- * re-opens on hover/click, and docks cleanly opposite bottom controls on mobile.
+ * Flies in dynamically on load, glides smoothly along the viewport edge as you scroll
+ * on BOTH desktop and mobile, tilts gently with flight motion, pops a neon placard
+ * for every section with auto-tuck so content is never permanently covered,
+ * and re-opens on tap/hover.
  */
 export function createScrollMascot() {
   const root = document.getElementById('scroll-mascot');
@@ -25,13 +26,13 @@ export function createScrollMascot() {
   let isHovered = false;
   let autoTuckTimer = null;
 
-  // Smooth vertical glide along viewport gutter on desktop (>900px)
-  let currentY = Math.round(window.innerHeight * 0.2);
-  let targetY = currentY;
-  let rafId = null;
-
+  // Smooth vertical glide along viewport edge on both desktop and mobile
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const isDesktop = () => window.innerWidth > 900;
+
+  let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.2 : 0.18));
+  let targetY = currentY;
+  let rafId = null;
 
   function clearAutoTuck() {
     if (autoTuckTimer) {
@@ -45,7 +46,7 @@ export function createScrollMascot() {
     root.classList.toggle('is-placard-open', open && !isMinimized);
   }
 
-  function scheduleAutoTuck(delayMs = 4600) {
+  function scheduleAutoTuck(delayMs = 4400) {
     clearAutoTuck();
     if (isHovered || !isPlacardOpen || isMinimized) return;
     autoTuckTimer = window.setTimeout(() => {
@@ -56,19 +57,27 @@ export function createScrollMascot() {
   }
 
   function computeTargetY() {
-    const docHeight = Math.max(
-      document.documentElement.scrollHeight - window.innerHeight,
-      1,
-    );
+    const vh = window.innerHeight;
+    const docHeight = Math.max(document.documentElement.scrollHeight - vh, 1);
     const progress = Math.min(Math.max(window.scrollY / docHeight, 0), 1);
-    const minY = Math.max(96, Math.round(window.innerHeight * 0.16));
-    const maxY = Math.max(minY + 40, Math.round(window.innerHeight * 0.66));
+
+    if (isDesktop()) {
+      const minY = Math.max(96, Math.round(vh * 0.16));
+      const maxY = Math.max(minY + 40, Math.round(vh * 0.66));
+      return minY + (maxY - minY) * progress;
+    }
+
+    // Mobile: glide smoothly in the safe vertical band well above the bottom play/chat dock
+    const minY = Math.max(82, Math.round(vh * 0.13));
+    const maxY = Math.max(minY + 48, Math.min(Math.round(vh * 0.62), vh - 175));
     return minY + (maxY - minY) * progress;
   }
 
   function animateGlide() {
-    if (!isDesktop() || isMinimized) {
+    if (isMinimized) {
       rafId = null;
+      root.classList.remove('is-flying');
+      root.style.setProperty('--mascot-tilt', '0deg');
       return;
     }
 
@@ -76,17 +85,22 @@ export function createScrollMascot() {
     if (Math.abs(diff) < 0.6 || reducedMotionQuery.matches) {
       currentY = targetY;
       root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
+      root.style.setProperty('--mascot-tilt', '0deg');
+      root.classList.remove('is-flying');
       rafId = null;
       return;
     }
 
-    currentY += diff * 0.12;
+    currentY += diff * 0.13;
+    const tilt = Math.max(-9, Math.min(9, diff * 0.14));
+    root.classList.add('is-flying');
+    root.style.setProperty('--mascot-tilt', `${tilt.toFixed(2)}deg`);
     root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
     rafId = window.requestAnimationFrame(animateGlide);
   }
 
   function syncPosition() {
-    if (!isDesktop() || isMinimized) {
+    if (isMinimized) {
       root.style.transform = '';
       return;
     }
@@ -123,16 +137,12 @@ export function createScrollMascot() {
     currentSection = sectionId;
     renderMessage(false);
     if (!isMinimized) {
-      // On desktop, pop the neon placard on every section entry and auto-tuck after 4.6s
-      // On mobile, only briefly peek if user is not focused in a form field
       const activeTag = document.activeElement?.tagName;
       const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-      if (!isTyping && isDesktop()) {
+      if (!isTyping) {
         setPlacardOpen(true);
         triggerReaction();
-        scheduleAutoTuck(4600);
-      } else if (!isTyping) {
-        triggerReaction();
+        scheduleAutoTuck(isDesktop() ? 4600 : 4200);
       }
     }
   }
@@ -153,7 +163,7 @@ export function createScrollMascot() {
           setSection(topVisible.target.getAttribute('data-mascot-section'));
         }
       },
-      { rootMargin: '-28% 0px -46% 0px', threshold: [0, 0.2, 0.5] },
+      { rootMargin: '-22% 0px -42% 0px', threshold: [0, 0.15, 0.4] },
     );
     trackedSections.forEach((sec) => observer.observe(sec));
   }
@@ -229,19 +239,19 @@ export function createScrollMascot() {
   window.addEventListener('scroll', syncPosition, { passive: true });
   window.addEventListener('resize', () => {
     syncPosition();
-    if (!isDesktop()) {
-      setPlacardOpen(false);
-    }
   });
 
-  // Initial state: brief welcome peek on desktop (auto-tucks cleanly), tucked on mobile
-  if (isDesktop()) {
-    syncPosition();
-    setPlacardOpen(true);
-    scheduleAutoTuck(4200);
-  } else {
-    setPlacardOpen(false);
-  }
+  // Dynamic entrance on BOTH desktop and mobile: fly in + show welcome neon placard
+  currentY = computeTargetY();
+  root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
+  root.classList.add('is-entering');
+  window.setTimeout(() => {
+    root.classList.remove('is-entering');
+  }, 950);
+
+  setPlacardOpen(true);
+  triggerReaction();
+  scheduleAutoTuck(4800);
 
   return {
     setContent(mascotCopy) {

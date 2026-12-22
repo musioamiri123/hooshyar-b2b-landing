@@ -270,12 +270,23 @@ export function createAudioPlayer() {
   const synth = new WebAudioLofiEngine();
   const audioEl = new Audio();
   audioEl.loop = true;
-  audioEl.preload = 'none';
+  audioEl.preload = 'auto';
+  audioEl.playsInline = true;
   audioEl.volume = SITE_CONFIG.audio.defaultVolume;
 
+  const PAUSE_STORAGE_KEY = 'b2b_landing_audio_user_paused';
   let currentLang = SITE_CONFIG.defaultLang;
   let isPlaying = false;
+  let autoplayPending = false;
+  let startInFlight = false;
+  let userPaused = false;
   let mode = 'undecided'; // 'file' | 'synth' | 'undecided'
+
+  try {
+    userPaused = window.sessionStorage.getItem(PAUSE_STORAGE_KEY) === '1';
+  } catch {
+    userPaused = false;
+  }
 
   if (volumeInput) {
     volumeInput.value = String(Math.round(SITE_CONFIG.audio.defaultVolume * 100));
@@ -284,15 +295,18 @@ export function createAudioPlayer() {
   function updateUI() {
     const t = TRANSLATIONS[currentLang].audio;
     playerEl?.classList.toggle('is-playing', isPlaying);
+    playerEl?.classList.toggle('is-autoplay-pending', autoplayPending && !isPlaying);
     toggleBtn?.setAttribute('aria-pressed', String(isPlaying));
     toggleBtn?.setAttribute('aria-label', isPlaying ? t.pause : t.play);
     volumeInput?.setAttribute('aria-label', t.volume);
     if (titleEl) titleEl.textContent = t.title;
     if (statusEl) {
-      if (!isPlaying) {
-        statusEl.textContent = t.paused;
-      } else {
+      if (isPlaying) {
         statusEl.textContent = mode === 'file' ? t.playingFile : t.playingSynth;
+      } else if (autoplayPending) {
+        statusEl.textContent = t.tapToStart || t.paused;
+      } else {
+        statusEl.textContent = t.paused;
       }
     }
   }
@@ -307,34 +321,72 @@ export function createAudioPlayer() {
     }
   }
 
-  async function startPlayback() {
-    const vol = (Number(volumeInput?.value) || 36) / 100;
-    audioEl.volume = vol;
-    synth.setVolume(vol);
+  async function startPlayback({ fromAutoplay = false } = {}) {
+    if (isPlaying || startInFlight) return isPlaying;
+    startInFlight = true;
 
-    if (mode === 'undecided') {
-      const hasFile = await checkFileAvailability();
-      mode = hasFile ? 'file' : 'synth';
-    }
+    try {
+      const vol = (Number(volumeInput?.value) || Math.round(SITE_CONFIG.audio.defaultVolume * 100)) / 100;
+      audioEl.volume = vol;
+      synth.setVolume(vol);
 
-    if (mode === 'file') {
-      try {
-        if (!audioEl.src) {
-          audioEl.src = SITE_CONFIG.audio.src;
-        }
-        await audioEl.play();
-        isPlaying = true;
-        updateUI();
-        return;
-      } catch {
-        // Fallback seamlessly to synthesized lo-fi if MP3 cannot decode
-        mode = 'synth';
+      if (mode === 'undecided') {
+        const hasFile = await checkFileAvailability();
+        mode = hasFile ? 'file' : 'synth';
       }
-    }
 
-    await synth.play();
-    isPlaying = true;
-    updateUI();
+      if (mode === 'file') {
+        try {
+          if (!audioEl.src) {
+            audioEl.src = SITE_CONFIG.audio.src;
+          }
+          await audioEl.play();
+          isPlaying = true;
+          autoplayPending = false;
+          updateUI();
+          return true;
+        } catch (err) {
+          // If blocked by browser autoplay policy, keep file mode and wait for user gesture
+          if (err && err.name === 'NotAllowedError') {
+            autoplayPending = true;
+            updateUI();
+            return false;
+          }
+          // Otherwise fallback seamlessly to synthesized lo-fi if file cannot decode
+          mode = 'synth';
+        }
+      }
+
+      // Web Audio synth path
+      try {
+        synth.initContext();
+        if (synth.ctx.state === 'suspended') {
+          await Promise.race([
+            synth.ctx.resume().catch(() => {}),
+            new Promise((resolve) => window.setTimeout(resolve, fromAutoplay ? 220 : 600)),
+          ]);
+        }
+        if (fromAutoplay && synth.ctx.state !== 'running') {
+          autoplayPending = true;
+          updateUI();
+          return false;
+        }
+        await Promise.race([
+          synth.play(),
+          new Promise((resolve) => window.setTimeout(resolve, 600)),
+        ]);
+        isPlaying = true;
+        autoplayPending = false;
+        updateUI();
+        return true;
+      } catch {
+        autoplayPending = true;
+        updateUI();
+        return false;
+      }
+    } finally {
+      startInFlight = false;
+    }
   }
 
   function stopPlayback() {
@@ -344,14 +396,66 @@ export function createAudioPlayer() {
       synth.pause();
     }
     isPlaying = false;
+    autoplayPending = false;
     updateUI();
+  }
+
+  function removeGestureUnlockListeners() {
+    window.removeEventListener('pointerdown', handleFirstGesture, true);
+    window.removeEventListener('touchstart', handleFirstGesture, true);
+    window.removeEventListener('keydown', handleFirstGesture, true);
+    window.removeEventListener('click', handleFirstGesture, true);
+  }
+
+  async function handleFirstGesture(event) {
+    if (userPaused || isPlaying) {
+      removeGestureUnlockListeners();
+      return;
+    }
+    // Let direct click on the toggle button be handled by its own listener
+    if (toggleBtn && event?.target instanceof Node && toggleBtn.contains(event.target)) {
+      removeGestureUnlockListeners();
+      return;
+    }
+    const started = await startPlayback({ fromAutoplay: false });
+    if (started) {
+      removeGestureUnlockListeners();
+    }
+  }
+
+  function armAutoplay() {
+    if (userPaused) return;
+    startPlayback({ fromAutoplay: true }).then((started) => {
+      if (!started && !userPaused) {
+        autoplayPending = true;
+        updateUI();
+        window.addEventListener('pointerdown', handleFirstGesture, { capture: true, passive: true });
+        window.addEventListener('touchstart', handleFirstGesture, { capture: true, passive: true });
+        window.addEventListener('keydown', handleFirstGesture, { capture: true });
+        window.addEventListener('click', handleFirstGesture, { capture: true, passive: true });
+      }
+    });
   }
 
   toggleBtn?.addEventListener('click', () => {
     if (isPlaying) {
+      userPaused = true;
+      try {
+        window.sessionStorage.setItem(PAUSE_STORAGE_KEY, '1');
+      } catch {
+        // Ignore storage restrictions
+      }
+      removeGestureUnlockListeners();
       stopPlayback();
     } else {
-      startPlayback();
+      userPaused = false;
+      try {
+        window.sessionStorage.removeItem(PAUSE_STORAGE_KEY);
+      } catch {
+        // Ignore storage restrictions
+      }
+      removeGestureUnlockListeners();
+      startPlayback({ fromAutoplay: false });
     }
   });
 
@@ -362,6 +466,7 @@ export function createAudioPlayer() {
   });
 
   updateUI();
+  armAutoplay();
 
   return {
     setLanguage(lang) {

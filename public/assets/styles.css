@@ -2681,6 +2681,22 @@ html[dir='rtl'] .spotlight-arrow svg {
   display: block;
 }
 
+.lofi-player.is-autoplay-pending .lofi-toggle-btn {
+  animation: lofiPulseRing 2s ease-out infinite;
+}
+
+@keyframes lofiPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(56, 242, 200, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(56, 242, 200, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(56, 242, 200, 0);
+  }
+}
+
 .lofi-info {
   display: flex;
   flex-direction: column;
@@ -2753,9 +2769,10 @@ html[dir='rtl'] .spotlight-arrow svg {
    Scrolling Side Robot Mascot + Neon Placard
    ========================================================= */
 .scroll-mascot {
+  --mascot-tilt: 0deg;
   position: fixed;
   top: 0;
-  /* Sits snugly in outer gutter on desktop: left in RTL, right in LTR */
+  /* Glides along the outer gutter: left in RTL, right in LTR */
   left: 0.7rem;
   z-index: 52;
   display: flex;
@@ -2773,30 +2790,39 @@ html[dir='ltr'] .scroll-mascot {
 .mascot-avatar-btn {
   pointer-events: auto;
   position: relative;
-  width: 56px;
-  height: 64px;
+  width: 62px;
+  height: 70px;
   border: none;
   background: transparent;
   padding: 0;
   cursor: pointer;
   flex-shrink: 0;
-  filter: drop-shadow(0 10px 18px rgba(20, 62, 60, 0.22));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 10px 18px rgba(20, 62, 60, 0.24)) drop-shadow(0 0 12px rgba(56, 242, 200, 0.24));
+  transform: rotate(var(--mascot-tilt));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
 }
 
 .mascot-avatar-btn:hover {
-  transform: scale(1.08);
+  transform: scale(1.08) rotate(var(--mascot-tilt));
+}
+
+.scroll-mascot.is-flying .mascot-avatar-btn {
+  filter: drop-shadow(0 14px 22px rgba(20, 62, 60, 0.3)) drop-shadow(0 0 18px rgba(56, 242, 200, 0.45));
+}
+
+.scroll-mascot.is-entering .mascot-avatar-btn {
+  animation: mascotFlyIn 880ms cubic-bezier(0.18, 0.9, 0.28, 1.15) both;
 }
 
 .mascot-svg {
   width: 100%;
   height: 100%;
-  animation: mascotBob 3.1s ease-in-out infinite;
+  animation: mascotBob 2.9s ease-in-out infinite;
   transform-origin: center;
 }
 
 .scroll-mascot.is-reacting .mascot-svg {
-  animation: mascotReact 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mascotReact 540ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mascot-eye {
@@ -2809,15 +2835,30 @@ html[dir='ltr'] .scroll-mascot {
   animation: mascotGlowPulse 2.2s ease-in-out infinite;
 }
 
+@keyframes mascotFlyIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-46px, -32px, 0) scale(0.55) rotate(-18deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(6px, 4px, 0) scale(1.08) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
 @keyframes mascotBob {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(-2.5deg); }
 }
 
 @keyframes mascotReact {
   0% { transform: translateY(0) scale(1); }
-  35% { transform: translateY(-9px) scale(1.08) rotate(5deg); }
-  70% { transform: translateY(-2px) scale(0.98) rotate(-3deg); }
+  35% { transform: translateY(-10px) scale(1.1) rotate(6deg); }
+  70% { transform: translateY(-2px) scale(0.97) rotate(-3deg); }
   100% { transform: translateY(0) scale(1); }
 }
 
@@ -2838,7 +2879,7 @@ html[dir='ltr'] .scroll-mascot {
   position: absolute;
   top: 50%;
   left: calc(100% + 10px);
-  width: 244px;
+  width: 248px;
   padding: 0.78rem 0.92rem 0.84rem;
   border-radius: 18px;
   background: var(--neon-surface);
@@ -2884,7 +2925,7 @@ html[dir='ltr'] .mascot-placard {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--neon-mint);
   text-shadow: 0 0 10px rgba(56, 242, 200, 0.55);
@@ -2902,15 +2943,15 @@ html[dir='ltr'] .mascot-placard {
 .mascot-placard-actions {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.28rem;
 }
 
 .mascot-mini-btn {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
-  border: 1px solid rgba(56, 242, 200, 0.35);
-  background: rgba(56, 242, 200, 0.1);
+  border: 1px solid rgba(56, 242, 200, 0.38);
+  background: rgba(56, 242, 200, 0.12);
   color: #d6fff3;
   display: grid;
   place-items: center;
@@ -2925,12 +2966,12 @@ html[dir='ltr'] .mascot-placard {
 
 .mascot-placard-text {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: 0.81rem;
+  line-height: 1.62;
   color: #ecfff9;
 }
 
-/* Minimized Mascot State (sits cleanly opposite floating-dock-end) */
+/* Minimized Mascot State (desktop only; sits cleanly opposite floating-dock-end) */
 .scroll-mascot.is-minimized {
   top: auto;
   bottom: 1.15rem;
@@ -2945,8 +2986,8 @@ html[dir='ltr'] .mascot-placard {
 }
 
 .scroll-mascot.is-minimized .mascot-avatar-btn {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 999px;
   background: var(--neon-surface);
   border: 1.5px solid rgba(56, 242, 200, 0.72);
@@ -2999,42 +3040,41 @@ html[dir='ltr'] .mascot-placard {
 }
 
 @media (max-width: 900px) {
-  /* Opposite bottom corner from .floating-dock-end (bottom-RIGHT in RTL, bottom-LEFT in LTR) */
-  .scroll-mascot,
-  html[dir='ltr'] .scroll-mascot {
-    top: auto;
-    bottom: 0.9rem;
-    left: auto;
+  /* Keep flying scroll companion active and prominent on mobile! */
+  .scroll-mascot {
+    top: 0;
+    left: 0.38rem;
     right: auto;
-    inset-inline-start: 0.85rem;
-    transform: none !important;
+    bottom: auto;
+  }
+
+  html[dir='ltr'] .scroll-mascot {
+    left: auto;
+    right: 0.38rem;
   }
 
   .mascot-avatar-btn {
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
-    background: var(--neon-surface);
-    border: 1.5px solid rgba(56, 242, 200, 0.75);
-    box-shadow: 0 0 14px rgba(56, 242, 200, 0.3), var(--shadow-subtle);
-    padding: 4px;
+    width: 64px;
+    height: 72px;
+    filter: drop-shadow(0 10px 18px rgba(10, 38, 38, 0.32)) drop-shadow(0 0 16px rgba(56, 242, 200, 0.36));
   }
 
-  /* Expand UPWARD on mobile so it never touches the bottom-end Lo-Fi/Chat dock */
-  .mascot-placard,
-  html[dir='ltr'] .mascot-placard {
-    top: auto;
-    bottom: calc(100% + 10px);
-    left: auto;
+  .mascot-placard {
+    left: calc(100% + 8px);
     right: auto;
-    inset-inline-start: 0;
-    width: min(260px, calc(100vw - 1.7rem));
-    transform: translate3d(0, 8px, 0) scale(0.95);
+    width: min(236px, calc(100vw - 5.4rem));
+    padding: 0.72rem 0.85rem 0.78rem;
+    border-radius: 16px;
   }
 
-  .scroll-mascot.is-placard-open .mascot-placard,
-  html[dir='ltr'] .scroll-mascot.is-placard-open .mascot-placard {
-    transform: translate3d(0, 0, 0) scale(1);
+  html[dir='ltr'] .mascot-placard {
+    left: auto;
+    right: calc(100% + 8px);
+  }
+
+  .mascot-placard-text {
+    font-size: 0.79rem;
+    line-height: 1.58;
   }
 }
 
@@ -3084,32 +3124,68 @@ html[dir='ltr'] .mascot-placard {
     aspect-ratio: 4 / 3;
   }
 
+  /* Generous, thumb-friendly bottom dock on mobile */
   .floating-dock-end {
-    bottom: 0.9rem;
-    inset-inline-end: 0.85rem;
-    gap: 0.45rem;
+    bottom: 0.85rem;
+    inset-inline: 0.8rem;
+    justify-content: space-between;
+    gap: 0.6rem;
   }
 
-  .lofi-info,
   .lofi-volume-wrap {
     display: none;
   }
 
   .lofi-player {
-    padding: 0.35rem;
-    height: 44px;
-    width: 44px;
-    justify-content: center;
+    height: 54px;
+    padding: 0.42rem 0.85rem 0.42rem 0.55rem;
+    gap: 0.6rem;
+    flex: 1 1 auto;
+    max-width: 215px;
   }
 
-  .quick-chat-btn {
-    height: 44px;
-    padding: 0 0.82rem;
+  html[dir='ltr'] .lofi-player {
+    padding: 0.42rem 0.55rem 0.42rem 0.85rem;
+  }
+
+  .lofi-toggle-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .lofi-toggle-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .lofi-info {
+    display: flex;
+    min-width: 0;
+  }
+
+  .lofi-title {
     font-size: 0.8rem;
   }
 
+  .lofi-status {
+    font-size: 0.7rem;
+  }
+
+  .quick-chat-btn {
+    height: 54px;
+    padding: 0 1.15rem;
+    font-size: 0.88rem;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .quick-chat-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .site-footer {
-    padding-bottom: 5.8rem;
+    padding-bottom: 6.4rem;
   }
 }
 
