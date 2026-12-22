@@ -2,10 +2,14 @@ import { BRAND_NAME, SITE_CONFIG } from './config.js';
 import { TRANSLATIONS, formatNumber } from './i18n.js';
 import { createRoiCalculator } from './roi-calculator.js';
 import { createAudioPlayer } from './audio-player.js';
+import { createHeroCarousel } from './carousel.js';
+import { createScrollMascot } from './mascot.js';
 
 let activeLang = SITE_CONFIG.defaultLang;
+let activeTheme = SITE_CONFIG.defaultTheme;
 let activeScenarioId = 'support';
 let activeTrackId = 'ops';
+let openFaqIndex = 0;
 let attachedRoi = null;
 
 function getInitialLang() {
@@ -18,46 +22,186 @@ function getInitialLang() {
   return SITE_CONFIG.defaultLang;
 }
 
+function getInitialTheme() {
+  try {
+    const saved = window.localStorage.getItem(SITE_CONFIG.themeStorageKey);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return SITE_CONFIG.defaultTheme;
+}
+
 function getByPath(obj, path) {
   return path.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), obj);
 }
 
 const CHECK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`;
 
+const ARROW_SVG = `<svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>`;
+
+const SERVICE_ICONS = {
+  media: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="5" width="22" height="15" rx="4" />
+    <polygon class="anim-pulse" points="12 9.5 18 12.5 12 15.5 12 9.5" fill="currentColor" stroke="none" />
+    <line x1="9" y1="24" x2="19" y2="24" />
+    <circle class="anim-float" cx="22.5" cy="5.5" r="2.2" fill="#5ecba5" stroke="none" />
+  </svg>`,
+  camera: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 10a3 3 0 0 1 3-3h2.2l1.6-2.4h6.4L18.8 7H21a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V10z" />
+    <circle class="anim-pulse" cx="14" cy="15" r="4.2" />
+    <circle cx="20.2" cy="10.4" r="1.1" fill="currentColor" stroke="none" />
+  </svg>`,
+  spark: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="anim-float" d="M14 3l2.4 6.6L23 12l-6.6 2.4L14 21l-2.4-6.6L5 12l6.6-2.4L14 3z" />
+    <circle class="anim-pulse" cx="22" cy="21" r="2" fill="#5ecba5" stroke="none" />
+    <circle class="anim-pulse" cx="6" cy="6" r="1.4" fill="currentColor" stroke="none" />
+  </svg>`,
+  orbit: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="14" cy="14" r="4" />
+    <ellipse cx="14" cy="14" rx="11" ry="5.5" transform="rotate(-24 14 14)" />
+    <g class="anim-spin-slow">
+      <circle cx="23.5" cy="10" r="2.1" fill="#5ecba5" stroke="none" />
+    </g>
+  </svg>`,
+  flow: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3" y="4" width="8" height="7" rx="2.2" />
+    <rect x="17" y="4" width="8" height="7" rx="2.2" />
+    <rect x="10" y="17" width="8" height="7" rx="2.2" />
+    <path class="anim-wave" stroke-dasharray="3 2" d="M7 11v2.5A2.5 2.5 0 0 0 9.5 16h9a2.5 2.5 0 0 0 2.5-2.5V11M14 16v1" />
+  </svg>`,
+  academy: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="anim-float" d="M14 4L3 9.5 14 15l11-5.5L14 4z" />
+    <path d="M7 12.2v6.3c0 1.8 3.1 3.5 7 3.5s7-1.7 7-3.5v-6.3" />
+    <line x1="25" y1="10" x2="25" y2="17.5" />
+  </svg>`,
+};
+
+function prefillInterestAndScroll(interestTitle) {
+  const challengeField = document.getElementById('field-challenge');
+  const consultationEl = document.getElementById('consultation');
+  if (challengeField && interestTitle) {
+    const prefix =
+      activeLang === 'fa'
+        ? `سلام! درباره «${interestTitle}» دوست دارم بیشتر صحبت کنیم: `
+        : `Hi! I'd love to discuss "${interestTitle}": `;
+    if (!challengeField.value.trim()) {
+      challengeField.value = prefix;
+    }
+  }
+  consultationEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => {
+    document.getElementById('field-managerName')?.focus({ preventScroll: true });
+  }, 450);
+}
+
 function renderHeroMetrics(t) {
   const container = document.getElementById('hero-metrics');
-  if (container) {
-    container.innerHTML = t.hero.metrics
-      .map(
-        (m) => `
-        <div class="hero-metric">
-          <span class="hero-metric-value">${m.value}</span>
-          <span class="hero-metric-label">${m.label}</span>
-        </div>`,
-      )
-      .join('');
-  }
+  if (!container) return;
+  container.innerHTML = t.hero.metrics
+    .map(
+      (m) => `
+      <div class="hero-metric">
+        <span class="hero-metric-value">${m.value}</span>
+        <span class="hero-metric-label">${m.label}</span>
+      </div>`,
+    )
+    .join('');
+}
 
-  const rowsEl = document.getElementById('hero-board-rows');
-  if (rowsEl) {
-    rowsEl.innerHTML = t.hero.boardRows
-      .map(
-        (r) => `
-        <div class="board-row">
-          <div class="board-row-top">
-            <div class="board-row-main">
-              <span class="board-row-name">${r.name}</span>
-              <span class="board-row-status">${r.status}</span>
+function renderServices(t) {
+  const grid = document.getElementById('services-grid');
+  if (!grid || !t.services) return;
+
+  grid.innerHTML = t.services.items
+    .map(
+      (item) => `
+      <article class="service-card" data-service-id="${item.id}">
+        <div class="service-card-top">
+          <div class="service-icon-box" aria-hidden="true">
+            ${SERVICE_ICONS[item.icon] || SERVICE_ICONS.spark}
+          </div>
+          <span class="service-tag">${item.tag}</span>
+        </div>
+        <h3>${item.title}</h3>
+        <p>${item.desc}</p>
+        <ul class="service-features">
+          ${item.features
+            .map(
+              (f) => `
+            <li>
+              <span class="service-check">${CHECK_SVG}</span>
+              <span>${f}</span>
+            </li>`,
+            )
+            .join('')}
+        </ul>
+        <button type="button" class="service-cta-link" data-prefill-service="${item.title}">
+          <span>${item.cta}</span>
+          ${ARROW_SVG}
+        </button>
+      </article>`,
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-prefill-service]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      prefillInterestAndScroll(btn.getAttribute('data-prefill-service'));
+    });
+  });
+}
+
+function renderPortfolio(t) {
+  const grid = document.getElementById('portfolio-grid');
+  if (!grid || !t.portfolio) return;
+
+  grid.innerHTML = t.portfolio.items
+    .map(
+      (item) => `
+      <article class="case-card surface-panel" data-case-id="${item.id}">
+        <div class="case-media">
+          <img
+            src="./assets/images/${item.image}.jpg"
+            alt="${item.alt}"
+            width="1344"
+            height="756"
+            decoding="async"
+          />
+          <span class="case-industry-badge">${item.industry}</span>
+        </div>
+
+        <div class="case-body">
+          <div class="case-head">
+            <h3>${item.company}</h3>
+            <p class="case-scope">${item.scope}</p>
+          </div>
+
+          <div class="case-metrics">
+            ${item.metrics
+              .map(
+                (m) => `
+              <div class="case-metric">
+                <strong>${m.value}</strong>
+                <span>${m.label}</span>
+              </div>`,
+              )
+              .join('')}
+          </div>
+
+          <div class="case-quote">
+            <blockquote>${item.quote}</blockquote>
+            <div class="case-author">
+              <span class="case-author-avatar" aria-hidden="true">${item.initials}</span>
+              <div class="case-author-meta">
+                <strong>${item.author}</strong>
+                <span>${item.role}</span>
+              </div>
             </div>
-            <span class="board-row-delta">${r.delta}</span>
           </div>
-          <div class="board-row-bar" aria-hidden="true">
-            <span style="width: ${r.pct || 75}%"></span>
-          </div>
-        </div>`,
-      )
-      .join('');
-  }
+        </div>
+      </article>`,
+    )
+    .join('');
 }
 
 function renderComparison(t) {
@@ -270,6 +414,93 @@ function renderAcademy(t) {
   `;
 }
 
+function renderPricing(t) {
+  const grid = document.getElementById('pricing-grid');
+  if (!grid || !t.pricing) return;
+
+  grid.innerHTML = t.pricing.items
+    .map(
+      (tier) => `
+      <article class="pricing-card ${tier.featured ? 'is-featured' : ''}">
+        <div class="pricing-top">
+          <span class="pricing-tier-badge">${tier.badge}</span>
+        </div>
+        <h3>${tier.title}</h3>
+        <p class="pricing-desc">${tier.desc}</p>
+        <div class="pricing-value">
+          <strong>${tier.price}</strong>
+          <span>${tier.priceNote}</span>
+        </div>
+        <ul class="pricing-features">
+          ${tier.features
+            .map(
+              (f) => `
+            <li>
+              <span class="service-check">${CHECK_SVG}</span>
+              <span>${f}</span>
+            </li>`,
+            )
+            .join('')}
+        </ul>
+        <button
+          type="button"
+          class="btn ${tier.featured ? 'btn-primary' : 'btn-ghost'} btn-md btn-full"
+          data-prefill-tier="${tier.title}"
+        >
+          <span>${tier.cta}</span>
+          ${ARROW_SVG}
+        </button>
+      </article>`,
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-prefill-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      prefillInterestAndScroll(btn.getAttribute('data-prefill-tier'));
+    });
+  });
+}
+
+function renderFaq(t) {
+  const list = document.getElementById('faq-list');
+  if (!list || !t.faq) return;
+
+  list.innerHTML = t.faq.items
+    .map((item, idx) => {
+      const isOpen = idx === openFaqIndex;
+      return `
+        <article class="faq-item ${isOpen ? 'is-open' : ''}">
+          <button
+            type="button"
+            class="faq-trigger"
+            id="faq-trigger-${idx}"
+            aria-expanded="${isOpen}"
+            aria-controls="faq-panel-${idx}"
+            data-faq-idx="${idx}"
+          >
+            <span>${item.q}</span>
+            <span class="faq-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+          </button>
+          <div class="faq-answer" id="faq-panel-${idx}" role="region" aria-labelledby="faq-trigger-${idx}" ${isOpen ? '' : 'hidden'}>
+            <p>${item.a}</p>
+          </div>
+        </article>`;
+    })
+    .join('');
+
+  list.querySelectorAll('.faq-trigger').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-faq-idx'));
+      openFaqIndex = openFaqIndex === idx ? -1 : idx;
+      renderFaq(TRANSLATIONS[activeLang]);
+    });
+  });
+}
+
 function renderFormStatic(t) {
   const guaranteesEl = document.getElementById('form-guarantees');
   if (guaranteesEl) {
@@ -343,6 +574,41 @@ function updateBrandText(lang) {
   });
 }
 
+function setupThemeToggle() {
+  const btn = document.getElementById('theme-toggle-btn');
+
+  function applyTheme(theme) {
+    activeTheme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', activeTheme === 'dark' ? '#0b1416' : '#f0eee9');
+    }
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(activeTheme === 'dark'));
+      const tNav = TRANSLATIONS[activeLang]?.nav;
+      if (tNav) {
+        btn.setAttribute(
+          'aria-label',
+          activeTheme === 'dark' ? tNav.themeToLight : tNav.themeToDark,
+        );
+      }
+    }
+    try {
+      window.localStorage.setItem(SITE_CONFIG.themeStorageKey, activeTheme);
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  btn?.addEventListener('click', () => {
+    applyTheme(activeTheme === 'dark' ? 'light' : 'dark');
+  });
+
+  applyTheme(getInitialTheme());
+  return { refreshLabel: () => applyTheme(activeTheme) };
+}
+
 function setupScrollReveal() {
   const items = document.querySelectorAll('.reveal');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -359,7 +625,7 @@ function setupScrollReveal() {
         }
       });
     },
-    { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
+    { threshold: 0.06, rootMargin: '0px 0px -28px 0px' },
   );
 
   items.forEach((el) => observer.observe(el));
@@ -453,7 +719,10 @@ function setupConsultationForm() {
     submitBtn.disabled = true;
     submitBtn.textContent = tForm.submitting;
 
-    const targetUrl = SITE_CONFIG.form.directWebhookUrl || SITE_CONFIG.form.endpoint;
+    const targetUrl =
+      SITE_CONFIG.telegram?.webhookUrl ||
+      SITE_CONFIG.form.directWebhookUrl ||
+      SITE_CONFIG.form.endpoint;
 
     try {
       const response = await fetch(targetUrl, {
@@ -510,7 +779,6 @@ function setupNavigation() {
   window.addEventListener('scroll', syncScrollHeader, { passive: true });
   syncScrollHeader();
 
-  // Lightweight scroll-spy for desktop navigation links
   const navLinks = Array.from(document.querySelectorAll('.main-nav a[data-nav-section]'));
   const sections = navLinks
     .map((link) => document.getElementById(link.dataset.navSection))
@@ -561,11 +829,14 @@ function setupNavigation() {
 }
 
 function initApp() {
+  const themeCtrl = setupThemeToggle();
+  const heroCarousel = createHeroCarousel();
+  const scrollMascot = createScrollMascot();
+
   const roiCalc = createRoiCalculator({
     onApplyEstimate(snapshot) {
       attachedRoi = snapshot;
       renderAttachedRoiBanner();
-      // Auto-select matching team size range in form if still blank
       const select = document.getElementById('field-teamSize');
       if (select && !select.value) {
         const s = snapshot.staff;
@@ -578,6 +849,14 @@ function initApp() {
   });
 
   const audioPlayer = createAudioPlayer();
+
+  // Wire quick-chat pill to Telegram username if configured later
+  const quickChatBtn = document.getElementById('quick-chat-btn');
+  if (quickChatBtn && SITE_CONFIG.telegram?.assistantUsername) {
+    quickChatBtn.href = `https://t.me/${SITE_CONFIG.telegram.assistantUsername.replace(/^@/, '')}`;
+    quickChatBtn.target = '_blank';
+    quickChatBtn.rel = 'noopener noreferrer';
+  }
 
   function applyLanguage(lang) {
     activeLang = lang === 'en' ? 'en' : 'fa';
@@ -609,22 +888,27 @@ function initApp() {
       menuBtn.setAttribute('aria-label', t.nav.menuToggle);
     }
 
-    // Update language switchers (header & footer)
     document.querySelectorAll('[data-lang-option]').forEach((btn) => {
       const isSelected = btn.getAttribute('data-lang-option') === activeLang;
       btn.classList.toggle('is-active', isSelected);
       btn.setAttribute('aria-pressed', String(isSelected));
     });
 
+    themeCtrl.refreshLabel();
+    heroCarousel.setSlides(t.hero.carousel, t.hero.carouselControls);
     renderHeroMetrics(t);
+    renderServices(t);
+    renderPortfolio(t);
     roiCalc.setLanguage(activeLang, t.roi.presets);
     renderComparison(t);
     renderProcess(t);
     renderAcademy(t);
+    renderPricing(t);
+    renderFaq(t);
     renderFormStatic(t);
+    scrollMascot.setContent(t.mascot);
     audioPlayer.setLanguage(activeLang);
 
-    // Clear stale validation or global error text when switching language
     document.querySelectorAll('#consultation-form .field-error').forEach((el) => {
       el.textContent = '';
     });
