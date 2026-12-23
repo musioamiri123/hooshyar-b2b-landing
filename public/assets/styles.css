@@ -2846,13 +2846,14 @@ html[dir='rtl'] .spotlight-arrow svg {
   user-select: none;
   -webkit-user-select: none;
   flex-shrink: 0;
+  will-change: transform, filter;
   filter: drop-shadow(0 10px 18px rgba(20, 62, 60, 0.24)) drop-shadow(0 0 12px rgba(56, 242, 200, 0.24));
   transform: rotate(var(--mascot-tilt));
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+  transition: filter 220ms ease;
 }
 
 .mascot-avatar-btn:hover {
-  transform: scale(1.08) rotate(var(--mascot-tilt));
+  transform: scale(1.07) rotate(var(--mascot-tilt));
 }
 
 .scroll-mascot.is-dragging .mascot-avatar-btn,
@@ -2862,8 +2863,7 @@ html[dir='rtl'] .spotlight-arrow svg {
 
 .scroll-mascot.is-dragging .mascot-avatar-btn {
   transform: scale(1.1) rotate(var(--mascot-tilt));
-  transition: filter 160ms ease;
-  filter: drop-shadow(0 18px 28px rgba(10, 42, 42, 0.36)) drop-shadow(0 0 22px rgba(56, 242, 200, 0.58));
+  filter: drop-shadow(0 18px 28px rgba(10, 42, 42, 0.34)) drop-shadow(0 0 24px rgba(56, 242, 200, 0.62));
 }
 
 .scroll-mascot.is-dragging .mascot-svg {
@@ -2871,7 +2871,7 @@ html[dir='rtl'] .spotlight-arrow svg {
 }
 
 .scroll-mascot.is-flying .mascot-avatar-btn {
-  filter: drop-shadow(0 14px 22px rgba(20, 62, 60, 0.3)) drop-shadow(0 0 18px rgba(56, 242, 200, 0.45));
+  filter: drop-shadow(0 16px 24px rgba(20, 62, 60, 0.3)) drop-shadow(0 0 20px rgba(56, 242, 200, 0.5));
 }
 
 .scroll-mascot.is-entering .mascot-avatar-btn {
