@@ -42,16 +42,23 @@ export function createScrollMascot() {
   let phaseTimer = null;
   let flipTimer = null;
 
-  // Free-drag & position state
+  // Free-drag & silky spring/inertia physics state
   let hasCustomPosition = false;
   let isDragging = false;
+  let isGliding = false;
   let suppressNextClick = false;
   let dragPointerId = null;
   let dragStartClientX = 0;
   let dragStartClientY = 0;
   let dragOriginX = 0;
   let dragOriginY = 0;
-  let lastDragClientX = 0;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+  let lastPointerTs = 0;
+  let velX = 0;
+  let velY = 0;
+  let currentTilt = 0;
+  let lastFrameTs = 0;
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const isDesktop = () => window.innerWidth > 900;
@@ -63,6 +70,7 @@ export function createScrollMascot() {
 
   let currentX = 12;
   let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.58 : 0.62));
+  let targetX = currentX;
   let targetY = currentY;
   let rafId = null;
 
@@ -125,7 +133,8 @@ export function createScrollMascot() {
   }
 
   function renderTransform() {
-    root.style.transform = `translate3d(${Math.round(currentX)}px, ${Math.round(currentY)}px, 0)`;
+    root.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+    root.style.setProperty('--mascot-tilt', `${currentTilt.toFixed(2)}deg`);
     updatePlacardOrientation();
   }
 
@@ -159,6 +168,7 @@ export function createScrollMascot() {
       );
       currentX = clamped.x;
       currentY = clamped.y;
+      targetX = currentX;
       targetY = currentY;
       hasCustomPosition = true;
       return true;
@@ -303,47 +313,153 @@ export function createScrollMascot() {
     return startY + (topSafeY - startY) * Math.sin(progress * Math.PI * 0.85);
   }
 
-  function animateGlide() {
-    if (isDragging || hasCustomPosition) {
-      rafId = null;
-      root.classList.remove('is-flying');
-      if (!isDragging) root.style.setProperty('--mascot-tilt', '0deg');
-      return;
+  function ensurePhysicsLoop() {
+    if (!rafId) {
+      lastFrameTs = performance.now();
+      rafId = window.requestAnimationFrame(stepPhysics);
     }
+  }
 
-    const diff = targetY - currentY;
-    if (Math.abs(diff) < 0.6 || reducedMotionQuery.matches) {
+  function stepPhysics(now) {
+    const dt = Math.min(Math.max((now - lastFrameTs) / 1000, 0.001), 0.05);
+    lastFrameTs = now;
+
+    if (reducedMotionQuery.matches) {
+      currentX = targetX;
       currentY = targetY;
-      renderTransform();
-      root.style.setProperty('--mascot-tilt', '0deg');
+      currentTilt = 0;
+      isGliding = false;
       root.classList.remove('is-flying');
+      renderTransform();
       rafId = null;
       return;
     }
 
-    currentY += diff * 0.13;
-    const tilt = Math.max(-9, Math.min(9, diff * 0.14));
+    // 1. Active Drag: silky spring-follow toward pointer target with organic banking tilt
+    if (isDragging) {
+      const follow = 1 - Math.exp(-24 * dt);
+      const prevX = currentX;
+      currentX += (targetX - currentX) * follow;
+      currentY += (targetY - currentY) * follow;
+
+      const instantVx = (currentX - prevX) / dt;
+      const desiredTilt = Math.max(-16, Math.min(16, instantVx * 0.016));
+      currentTilt += (desiredTilt - currentTilt) * (1 - Math.exp(-16 * dt));
+
+      renderTransform();
+      rafId = window.requestAnimationFrame(stepPhysics);
+      return;
+    }
+
+    // 2. Post-Release Inertia Glide: weightless float with smooth air friction & gentle edge cushion
+    if (isGliding) {
+      const friction = Math.exp(-6.2 * dt);
+      velX *= friction;
+      velY *= friction;
+
+      let nextX = currentX + velX * dt;
+      let nextY = currentY + velY * dt;
+      const b = getBounds();
+
+      if (nextX < b.minX) {
+        nextX = b.minX;
+        velX = Math.abs(velX) * 0.28;
+      } else if (nextX > b.maxX) {
+        nextX = b.maxX;
+        velX = -Math.abs(velX) * 0.28;
+      }
+
+      if (nextY < b.minY) {
+        nextY = b.minY;
+        velY = Math.abs(velY) * 0.28;
+      } else if (nextY > b.maxY) {
+        nextY = b.maxY;
+        velY = -Math.abs(velY) * 0.28;
+      }
+
+      currentX = nextX;
+      currentY = nextY;
+      targetX = currentX;
+      targetY = currentY;
+
+      const desiredTilt = Math.max(-14, Math.min(14, velX * 0.014));
+      currentTilt += (desiredTilt - currentTilt) * (1 - Math.exp(-12 * dt));
+      root.classList.add('is-flying');
+      renderTransform();
+
+      if (Math.hypot(velX, velY) < 12 && Math.abs(currentTilt) < 0.25) {
+        velX = 0;
+        velY = 0;
+        currentTilt = 0;
+        isGliding = false;
+        root.classList.remove('is-flying');
+        renderTransform();
+        saveCustomPosition();
+        rafId = null;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(stepPhysics);
+      return;
+    }
+
+    // 3. Default Scroll Companion Glide (when user hasn't manually positioned the robot yet)
+    if (hasCustomPosition) {
+      const ease = 1 - Math.exp(-14 * dt);
+      currentX += (targetX - currentX) * ease;
+      currentY += (targetY - currentY) * ease;
+      currentTilt += (0 - currentTilt) * ease;
+      renderTransform();
+
+      if (Math.hypot(targetX - currentX, targetY - currentY) < 0.4 && Math.abs(currentTilt) < 0.2) {
+        currentX = targetX;
+        currentY = targetY;
+        currentTilt = 0;
+        root.classList.remove('is-flying');
+        renderTransform();
+        rafId = null;
+        return;
+      }
+      rafId = window.requestAnimationFrame(stepPhysics);
+      return;
+    }
+
+    const scrollEase = 1 - Math.exp(-9.5 * dt);
+    const diffX = targetX - currentX;
+    const diffY = targetY - currentY;
+
+    if (Math.abs(diffX) < 0.4 && Math.abs(diffY) < 0.4 && Math.abs(currentTilt) < 0.2) {
+      currentX = targetX;
+      currentY = targetY;
+      currentTilt = 0;
+      root.classList.remove('is-flying');
+      renderTransform();
+      rafId = null;
+      return;
+    }
+
+    currentX += diffX * scrollEase;
+    currentY += diffY * scrollEase;
+    const desiredTilt = Math.max(-9, Math.min(9, diffY * 0.12));
+    currentTilt += (desiredTilt - currentTilt) * (1 - Math.exp(-10 * dt));
     root.classList.add('is-flying');
-    root.style.setProperty('--mascot-tilt', `${tilt.toFixed(2)}deg`);
     renderTransform();
-    rafId = window.requestAnimationFrame(animateGlide);
+    rafId = window.requestAnimationFrame(stepPhysics);
   }
 
   function syncPosition() {
     if (isDragging) return;
     if (hasCustomPosition) {
-      const clamped = clampPosition(currentX, currentY);
-      currentX = clamped.x;
-      currentY = clamped.y;
-      renderTransform();
+      const clamped = clampPosition(targetX, targetY);
+      targetX = clamped.x;
+      targetY = clamped.y;
+      ensurePhysicsLoop();
       return;
     }
 
-    currentX = getDefaultX();
+    targetX = getDefaultX();
     targetY = computeTargetY();
-    if (!rafId) {
-      rafId = window.requestAnimationFrame(animateGlide);
-    }
+    ensurePhysicsLoop();
   }
 
   function triggerReaction() {
@@ -353,12 +469,10 @@ export function createScrollMascot() {
   }
 
   // =========================================================
-  // Free 2D Drag-and-Drop (Mouse + Mobile Touch via Pointer Events)
+  // Silky Free 2D Drag-and-Drop + Inertia Glide (Mouse & Touch)
   // =========================================================
   function beginDragTracking(event) {
-    // Only primary mouse button or touch/pen
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    // Allow clicking buttons or links inside the placard without starting a drag
     if (event.target instanceof Element && event.target.closest('.mascot-mini-btn, .mascot-placard-link')) {
       return;
     }
@@ -366,28 +480,30 @@ export function createScrollMascot() {
     dragPointerId = event.pointerId;
     dragStartClientX = event.clientX;
     dragStartClientY = event.clientY;
-    lastDragClientX = event.clientX;
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+    lastPointerTs = performance.now();
     dragOriginX = currentX;
     dragOriginY = currentY;
+    velX = 0;
+    velY = 0;
     isDragging = false;
   }
 
   function handlePointerMove(event) {
     if (dragPointerId === null || event.pointerId !== dragPointerId) return;
 
+    const now = performance.now();
     const dx = event.clientX - dragStartClientX;
     const dy = event.clientY - dragStartClientY;
 
     if (!isDragging) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
       isDragging = true;
+      isGliding = false;
       hasCustomPosition = true;
       suppressNextClick = true;
       clearCycleTimer();
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
       root.classList.add('is-dragging');
       root.classList.remove('is-entering', 'is-flying');
       try {
@@ -395,18 +511,23 @@ export function createScrollMascot() {
       } catch {
         // Ignore if capture is unavailable on this element
       }
+      ensurePhysicsLoop();
     }
 
-    const vx = event.clientX - lastDragClientX;
-    lastDragClientX = event.clientX;
-    const dragTilt = Math.max(-14, Math.min(14, vx * 0.9));
-    root.style.setProperty('--mascot-tilt', `${dragTilt.toFixed(1)}deg`);
+    const dtMs = Math.max(now - lastPointerTs, 4);
+    const sampleVx = ((event.clientX - lastPointerX) / dtMs) * 1000;
+    const sampleVy = ((event.clientY - lastPointerY) / dtMs) * 1000;
+    // Exponential moving average for ultra-smooth velocity estimation
+    velX = velX * 0.55 + Math.max(-1400, Math.min(1400, sampleVx)) * 0.45;
+    velY = velY * 0.55 + Math.max(-1400, Math.min(1400, sampleVy)) * 0.45;
+    lastPointerX = event.clientX;
+    lastPointerY = event.clientY;
+    lastPointerTs = now;
 
     const clamped = clampPosition(dragOriginX + dx, dragOriginY + dy);
-    currentX = clamped.x;
-    currentY = clamped.y;
-    targetY = currentY;
-    renderTransform();
+    targetX = clamped.x;
+    targetY = clamped.y;
+    ensurePhysicsLoop();
   }
 
   function finishDrag(event) {
@@ -425,13 +546,31 @@ export function createScrollMascot() {
 
     if (wasDragging) {
       root.classList.remove('is-dragging');
-      root.style.setProperty('--mascot-tilt', '0deg');
-      saveCustomPosition();
+
+      // If pointer paused before release, bleed off stale velocity
+      if (performance.now() - lastPointerTs > 90) {
+        velX = 0;
+        velY = 0;
+      }
+
+      if (!reducedMotionQuery.matches && Math.hypot(velX, velY) > 65) {
+        // Gentle inertia glide in the direction of the user's throw
+        velX *= 0.62;
+        velY *= 0.62;
+        isGliding = true;
+        ensurePhysicsLoop();
+      } else {
+        velX = 0;
+        velY = 0;
+        isGliding = false;
+        ensurePhysicsLoop();
+        saveCustomPosition();
+      }
+
       triggerReaction();
       if (!isMinimized && !isTypingFocus) {
         startCycle(4800);
       }
-      // Reset click guard cleanly on next tick in case click does not fire (e.g. pointerup outside)
       window.setTimeout(() => {
         suppressNextClick = false;
       }, 60);
@@ -445,6 +584,14 @@ export function createScrollMascot() {
     }
     beginDragTracking(e);
   });
+  // Prevent accidental mobile page scroll while dragging the robot
+  root.addEventListener(
+    'touchmove',
+    (e) => {
+      if (isDragging) e.preventDefault();
+    },
+    { passive: false },
+  );
   window.addEventListener('pointermove', handlePointerMove, { passive: true });
   window.addEventListener('pointerup', finishDrag);
   window.addEventListener('pointercancel', finishDrag);
@@ -543,10 +690,11 @@ export function createScrollMascot() {
     clearCycleTimer();
     setPlacardOpen(false);
     root.classList.add('is-minimized');
-    // Keep the minimized bubble right where the user dragged it (or clamp neatly)
     const clamped = clampPosition(currentX, currentY);
     currentX = clamped.x;
     currentY = clamped.y;
+    targetX = currentX;
+    targetY = currentY;
     renderTransform();
   });
 
@@ -585,6 +733,7 @@ export function createScrollMascot() {
   if (!restored) {
     currentX = getDefaultX();
     currentY = computeTargetY();
+    targetX = currentX;
     targetY = currentY;
   }
   renderTransform();
@@ -609,6 +758,7 @@ export function createScrollMascot() {
       // Refresh default side when switching FA (RTL) <-> EN (LTR) if user hasn't dragged manually
       if (!hasCustomPosition) {
         currentX = getDefaultX();
+        targetX = currentX;
         renderTransform();
       } else {
         updatePlacardOrientation();
