@@ -1,11 +1,9 @@
 /**
- * Floating Scroll Companion Robot ("HooshAva") with Always-Active Cycling Neon Placards.
- * - Flies in dynamically on load and holds up a neon placard immediately.
- * - Automatically cycles through helpful, plain-language placards every 5.2 seconds
- *   regardless of scrolling (never sitting empty for long!).
- * - Still glides along with page scroll on both mobile and desktop and reacts
- *   immediately when entering a new section.
- * - Temporarily tucks only when the user is typing in a form field or manually hides it.
+ * Floating Draggable Companion Robot ("HooshAva") with Cycling Neon Placards.
+ * - Users can freely grab & drag the robot anywhere across the viewport (mouse & mobile touch).
+ * - Automatically flips the neon placard side (left/right & vertical alignment) so it never clips off-screen.
+ * - Remembers the user's dragged position across pages during the session.
+ * - Before dragging, glides smoothly along the outer gutter on scroll; tapping cycles tips.
  */
 export function createScrollMascot() {
   const root = document.getElementById('scroll-mascot');
@@ -30,6 +28,9 @@ export function createScrollMascot() {
     placardEl.appendChild(actionLink);
   }
 
+  const POS_STORAGE_KEY = 'hooshyar_mascot_free_pos_v1';
+  const DRAG_THRESHOLD_PX = 6;
+
   let copy = null;
   let deck = [];
   let deckIndex = 0;
@@ -41,16 +42,130 @@ export function createScrollMascot() {
   let phaseTimer = null;
   let flipTimer = null;
 
+  // Free-drag & position state
+  let hasCustomPosition = false;
+  let isDragging = false;
+  let suppressNextClick = false;
+  let dragPointerId = null;
+  let dragStartClientX = 0;
+  let dragStartClientY = 0;
+  let dragOriginX = 0;
+  let dragOriginY = 0;
+  let lastDragClientX = 0;
+
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const isDesktop = () => window.innerWidth > 900;
+  const isRtl = () => document.documentElement.dir !== 'ltr';
 
   // Rhythmic peek-and-rest timings: clearly readable, then fades out so main text is unobstructed, then returns with next tip
   const getShowDurationMs = () => (isDesktop() ? 5200 : 4500);
   const getRestDurationMs = () => (isDesktop() ? 2600 : 3800);
 
+  let currentX = 12;
   let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.58 : 0.62));
   let targetY = currentY;
   let rafId = null;
+
+  function getAvatarMetrics() {
+    const rect = avatarBtn.getBoundingClientRect();
+    return {
+      w: rect.width || (isDesktop() ? 62 : 54),
+      h: rect.height || (isDesktop() ? 70 : 62),
+    };
+  }
+
+  function getBounds() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const { w, h } = getAvatarMetrics();
+    const padX = isDesktop() ? 10 : 6;
+    const padTop = isDesktop() ? 76 : 64;
+    const padBottom = isDesktop() ? 16 : 14;
+    return {
+      minX: padX,
+      maxX: Math.max(padX, vw - w - padX),
+      minY: padTop,
+      maxY: Math.max(padTop, vh - h - padBottom),
+      w,
+      h,
+      vw,
+      vh,
+    };
+  }
+
+  function getDefaultX() {
+    const b = getBounds();
+    const gutter = isDesktop() ? 12 : 6;
+    return isRtl() ? gutter : Math.max(b.minX, b.vw - b.w - gutter);
+  }
+
+  function clampPosition(x, y) {
+    const b = getBounds();
+    return {
+      x: Math.min(Math.max(x, b.minX), b.maxX),
+      y: Math.min(Math.max(y, b.minY), b.maxY),
+    };
+  }
+
+  function updatePlacardOrientation() {
+    const b = getBounds();
+    const centerX = currentX + b.w / 2;
+    const centerY = currentY + b.h / 2;
+
+    // Place placard toward the wider side of the screen so it never clips off-edge
+    root.dataset.placardSide = centerX > b.vw / 2 ? 'left' : 'right';
+
+    if (centerY < 165) {
+      root.dataset.placardValign = 'top';
+    } else if (centerY > b.vh - 165) {
+      root.dataset.placardValign = 'bottom';
+    } else {
+      root.dataset.placardValign = 'middle';
+    }
+  }
+
+  function renderTransform() {
+    root.style.transform = `translate3d(${Math.round(currentX)}px, ${Math.round(currentY)}px, 0)`;
+    updatePlacardOrientation();
+  }
+
+  function saveCustomPosition() {
+    try {
+      const b = getBounds();
+      const rx = b.maxX > b.minX ? (currentX - b.minX) / (b.maxX - b.minX) : 0;
+      const ry = b.maxY > b.minY ? (currentY - b.minY) / (b.maxY - b.minY) : 0.5;
+      window.sessionStorage.setItem(
+        POS_STORAGE_KEY,
+        JSON.stringify({
+          rx: Number(rx.toFixed(4)),
+          ry: Number(ry.toFixed(4)),
+        }),
+      );
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }
+
+  function loadSavedPosition() {
+    try {
+      const raw = window.sessionStorage.getItem(POS_STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed?.rx !== 'number' || typeof parsed?.ry !== 'number') return false;
+      const b = getBounds();
+      const clamped = clampPosition(
+        b.minX + parsed.rx * (b.maxX - b.minX),
+        b.minY + parsed.ry * (b.maxY - b.minY),
+      );
+      currentX = clamped.x;
+      currentY = clamped.y;
+      targetY = currentY;
+      hasCustomPosition = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function clearCycleTimer() {
     if (phaseTimer) {
@@ -143,9 +258,9 @@ export function createScrollMascot() {
 
   function scheduleRestThenReturn() {
     clearCycleTimer();
-    if (isMinimized || document.hidden) return;
+    if (isMinimized || document.hidden || isDragging) return;
     phaseTimer = window.setTimeout(() => {
-      if (isHovered || isMinimized || isTypingFocus || document.hidden) {
+      if (isHovered || isMinimized || isTypingFocus || document.hidden || isDragging) {
         scheduleHidePhase();
         return;
       }
@@ -156,10 +271,10 @@ export function createScrollMascot() {
 
   function scheduleHidePhase(customShowMs) {
     clearCycleTimer();
-    if (isMinimized || document.hidden) return;
+    if (isMinimized || document.hidden || isDragging) return;
     const waitMs = typeof customShowMs === 'number' ? customShowMs : getShowDurationMs();
     phaseTimer = window.setTimeout(() => {
-      if (isHovered || isMinimized || isTypingFocus || document.hidden) {
+      if (isHovered || isMinimized || isTypingFocus || document.hidden || isDragging) {
         scheduleHidePhase(2200);
         return;
       }
@@ -178,30 +293,28 @@ export function createScrollMascot() {
     const progress = Math.min(Math.max(window.scrollY / docHeight, 0), 1);
 
     if (isDesktop()) {
-      // Start comfortably below hero H1 (~58% vh) and glide smoothly across mid viewport on scroll
       const startY = Math.min(Math.round(vh * 0.58), vh - 190);
       const endY = Math.max(120, Math.round(vh * 0.22));
       return startY + (endY - startY) * Math.sin(progress * Math.PI * 0.85);
     }
 
-    // Mobile: start cleanly below hero H1 & above bottom dock, glide gently with scroll
     const startY = Math.min(Math.round(vh * 0.62), vh - 195);
     const topSafeY = Math.max(118, Math.round(vh * 0.22));
     return startY + (topSafeY - startY) * Math.sin(progress * Math.PI * 0.85);
   }
 
   function animateGlide() {
-    if (isMinimized) {
+    if (isDragging || hasCustomPosition) {
       rafId = null;
       root.classList.remove('is-flying');
-      root.style.setProperty('--mascot-tilt', '0deg');
+      if (!isDragging) root.style.setProperty('--mascot-tilt', '0deg');
       return;
     }
 
     const diff = targetY - currentY;
     if (Math.abs(diff) < 0.6 || reducedMotionQuery.matches) {
       currentY = targetY;
-      root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
+      renderTransform();
       root.style.setProperty('--mascot-tilt', '0deg');
       root.classList.remove('is-flying');
       rafId = null;
@@ -212,15 +325,21 @@ export function createScrollMascot() {
     const tilt = Math.max(-9, Math.min(9, diff * 0.14));
     root.classList.add('is-flying');
     root.style.setProperty('--mascot-tilt', `${tilt.toFixed(2)}deg`);
-    root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
+    renderTransform();
     rafId = window.requestAnimationFrame(animateGlide);
   }
 
   function syncPosition() {
-    if (isMinimized) {
-      root.style.transform = '';
+    if (isDragging) return;
+    if (hasCustomPosition) {
+      const clamped = clampPosition(currentX, currentY);
+      currentX = clamped.x;
+      currentY = clamped.y;
+      renderTransform();
       return;
     }
+
+    currentX = getDefaultX();
     targetY = computeTargetY();
     if (!rafId) {
       rafId = window.requestAnimationFrame(animateGlide);
@@ -233,10 +352,107 @@ export function createScrollMascot() {
     root.classList.add('is-reacting');
   }
 
+  // =========================================================
+  // Free 2D Drag-and-Drop (Mouse + Mobile Touch via Pointer Events)
+  // =========================================================
+  function beginDragTracking(event) {
+    // Only primary mouse button or touch/pen
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // Allow clicking buttons or links inside the placard without starting a drag
+    if (event.target instanceof Element && event.target.closest('.mascot-mini-btn, .mascot-placard-link')) {
+      return;
+    }
+
+    dragPointerId = event.pointerId;
+    dragStartClientX = event.clientX;
+    dragStartClientY = event.clientY;
+    lastDragClientX = event.clientX;
+    dragOriginX = currentX;
+    dragOriginY = currentY;
+    isDragging = false;
+  }
+
+  function handlePointerMove(event) {
+    if (dragPointerId === null || event.pointerId !== dragPointerId) return;
+
+    const dx = event.clientX - dragStartClientX;
+    const dy = event.clientY - dragStartClientY;
+
+    if (!isDragging) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      isDragging = true;
+      hasCustomPosition = true;
+      suppressNextClick = true;
+      clearCycleTimer();
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      root.classList.add('is-dragging');
+      root.classList.remove('is-entering', 'is-flying');
+      try {
+        avatarBtn.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if capture is unavailable on this element
+      }
+    }
+
+    const vx = event.clientX - lastDragClientX;
+    lastDragClientX = event.clientX;
+    const dragTilt = Math.max(-14, Math.min(14, vx * 0.9));
+    root.style.setProperty('--mascot-tilt', `${dragTilt.toFixed(1)}deg`);
+
+    const clamped = clampPosition(dragOriginX + dx, dragOriginY + dy);
+    currentX = clamped.x;
+    currentY = clamped.y;
+    targetY = currentY;
+    renderTransform();
+  }
+
+  function finishDrag(event) {
+    if (dragPointerId === null || event.pointerId !== dragPointerId) return;
+    const wasDragging = isDragging;
+    dragPointerId = null;
+    isDragging = false;
+
+    try {
+      if (avatarBtn.hasPointerCapture(event.pointerId)) {
+        avatarBtn.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore release errors
+    }
+
+    if (wasDragging) {
+      root.classList.remove('is-dragging');
+      root.style.setProperty('--mascot-tilt', '0deg');
+      saveCustomPosition();
+      triggerReaction();
+      if (!isMinimized && !isTypingFocus) {
+        startCycle(4800);
+      }
+      // Reset click guard cleanly on next tick in case click does not fire (e.g. pointerup outside)
+      window.setTimeout(() => {
+        suppressNextClick = false;
+      }, 60);
+    }
+  }
+
+  avatarBtn.addEventListener('pointerdown', beginDragTracking);
+  placardEl.addEventListener('pointerdown', (e) => {
+    if (!isMinimized && !isTypingFocus) {
+      startCycle(5800);
+    }
+    beginDragTracking(e);
+  });
+  window.addEventListener('pointermove', handlePointerMove, { passive: true });
+  window.addEventListener('pointerup', finishDrag);
+  window.addEventListener('pointercancel', finishDrag);
+
   function setSection(sectionId) {
     if (!sectionId || sectionId === currentSection) return;
     currentSection = sectionId;
-    if (isMinimized || isTypingFocus || !copy) return;
+    if (isMinimized || isTypingFocus || isDragging || !copy) return;
 
     const sectionCard = copy.sections?.[sectionId];
     if (sectionCard) {
@@ -253,7 +469,6 @@ export function createScrollMascot() {
         },
         true,
       );
-      // Restart interval so the user gets full reading time before next auto-switch
       startCycle();
     }
   }
@@ -279,25 +494,27 @@ export function createScrollMascot() {
     trackedSections.forEach((sec) => observer.observe(sec));
   }
 
-  // Hover pauses auto-fade on desktop; touching placard on mobile gives extra reading time
+  // Hover pauses auto-fade on desktop
   root.addEventListener('mouseenter', () => {
-    if (!isDesktop() || isMinimized) return;
+    if (!isDesktop() || isMinimized || isDragging) return;
     isHovered = true;
     setPlacardOpen(true);
   });
 
   root.addEventListener('mouseleave', () => {
-    if (!isDesktop() || isMinimized) return;
+    if (!isDesktop() || isMinimized || isDragging) return;
     isHovered = false;
     startCycle(2600);
   });
 
-  placardEl.addEventListener('pointerdown', () => {
-    if (isMinimized || isTypingFocus) return;
-    startCycle(5800);
-  });
+  avatarBtn.addEventListener('click', (e) => {
+    if (suppressNextClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressNextClick = false;
+      return;
+    }
 
-  avatarBtn.addEventListener('click', () => {
     if (isMinimized) {
       isMinimized = false;
       root.classList.remove('is-minimized');
@@ -309,13 +526,8 @@ export function createScrollMascot() {
       return;
     }
 
-    if (!isPlacardOpen) {
-      showNextPlacard();
-      startCycle();
-    } else {
-      showNextPlacard();
-      startCycle();
-    }
+    showNextPlacard();
+    startCycle();
   });
 
   nextBtn?.addEventListener('click', (e) => {
@@ -331,7 +543,11 @@ export function createScrollMascot() {
     clearCycleTimer();
     setPlacardOpen(false);
     root.classList.add('is-minimized');
-    root.style.transform = '';
+    // Keep the minimized bubble right where the user dragged it (or clamp neatly)
+    const clamped = clampPosition(currentX, currentY);
+    currentX = clamped.x;
+    currentY = clamped.y;
+    renderTransform();
   });
 
   // Pause placard only while user is actively typing in form inputs
@@ -364,13 +580,21 @@ export function createScrollMascot() {
   window.addEventListener('scroll', syncPosition, { passive: true });
   window.addEventListener('resize', syncPosition);
 
-  // Dynamic fly-in entrance on load + immediate placard
-  currentY = computeTargetY();
-  root.style.transform = `translate3d(0, ${Math.round(currentY)}px, 0)`;
-  root.classList.add('is-entering');
-  window.setTimeout(() => {
-    root.classList.remove('is-entering');
-  }, 950);
+  // Restore user-dragged position if present; otherwise fly in at default outer gutter
+  const restored = loadSavedPosition();
+  if (!restored) {
+    currentX = getDefaultX();
+    currentY = computeTargetY();
+    targetY = currentY;
+  }
+  renderTransform();
+
+  if (!restored) {
+    root.classList.add('is-entering');
+    window.setTimeout(() => {
+      root.classList.remove('is-entering');
+    }, 950);
+  }
 
   setPlacardOpen(true);
   triggerReaction();
@@ -381,6 +605,14 @@ export function createScrollMascot() {
       if (!copy) return;
       deck = buildDeck();
       if (deckIndex >= deck.length) deckIndex = 0;
+
+      // Refresh default side when switching FA (RTL) <-> EN (LTR) if user hasn't dragged manually
+      if (!hasCustomPosition) {
+        currentX = getDefaultX();
+        renderTransform();
+      } else {
+        updatePlacardOrientation();
+      }
 
       avatarBtn.setAttribute('aria-label', copy.toggleLabel || copy.name);
       if (nextBtn && copy.nextTipLabel) {
