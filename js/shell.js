@@ -1,5 +1,35 @@
-import { BRAND_NAME } from './config.js';
+import { BRAND_NAME, SITE_CONFIG } from './config.js';
 import { SERVICE_ORDER, SERVICES_DETAIL } from './services-data.js';
+
+const CF_ANALYTICS_TOKEN = 'd7f28c5b3fc64f3d9cc4ddb882f5e691';
+
+function initSiteAnalytics(activePage) {
+  const host = window.location.hostname || '';
+  const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '';
+  if (isLocal) return;
+
+  if (!document.querySelector('script[data-cf-beacon]')) {
+    const script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_ANALYTICS_TOKEN }));
+    document.head.appendChild(script);
+  }
+
+  const workerBase = (SITE_CONFIG.telegram?.webhookUrl || '').replace(/\/api\/consultation$/, '');
+  if (workerBase) {
+    const pageKey =
+      activePage === 'service'
+        ? `service:${new URLSearchParams(window.location.search).get('id') || 'automation'}`
+        : activePage || 'home';
+    fetch(`${workerBase}/api/track`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page: pageKey }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+}
 
 const BRAND_LOGO_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
   <rect x="3" y="3" width="7.5" height="7.5" rx="2.4" fill="currentColor" />
@@ -13,6 +43,7 @@ const BRAND_LOGO_SVG = `<svg width="22" height="22" viewBox="0 0 24 24" fill="no
  * Flying Robot Mascot, and Floating Audio/Telegram Controls across all pages.
  */
 export function mountSiteShell(activePage = 'home') {
+  initSiteAnalytics(activePage);
   const topSlot = document.getElementById('site-shell-top');
   const bottomSlot = document.getElementById('site-shell-bottom');
 
@@ -35,6 +66,7 @@ export function mountSiteShell(activePage = 'home') {
           <nav class="main-nav" aria-label="Main navigation">
             <a href="./index.html" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
             <a href="./service.html?id=automation" class="${activePage === 'service' ? 'is-active' : ''}" data-i18n="nav.services">خدمات ما</a>
+            <a href="./live-demo.html" class="nav-live-pill ${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
             <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
             <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
           </nav>
@@ -95,6 +127,7 @@ export function mountSiteShell(activePage = 'home') {
                 <p class="drawer-group-title" data-i18n="nav.drawerMoreGroup">بخش‌های سایت</p>
                 <div class="drawer-links">
                   <a href="./index.html" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+                  <a href="./live-demo.html" class="${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
                   <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
                   <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
                   <a href="./contact.html" class="${activePage === 'contact' ? 'is-active' : ''}" data-i18n="nav.contact">مشاوره رایگان</a>
@@ -127,6 +160,7 @@ export function mountSiteShell(activePage = 'home') {
             <nav class="footer-nav" aria-label="Footer navigation">
               <a href="./index.html" data-i18n="nav.home">خانه</a>
               <a href="./service.html?id=automation" data-i18n="nav.services">خدمات ما</a>
+              <a href="./live-demo.html" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
               <a href="./cases.html" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
               <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
               <a href="./contact.html" data-i18n="nav.contact">مشاوره رایگان</a>
