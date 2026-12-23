@@ -6,6 +6,7 @@ import { createRoiCalculator } from './roi-calculator.js';
 import { createAudioPlayer } from './audio-player.js';
 import { createHeroCarousel } from './carousel.js';
 import { createScrollMascot } from './mascot.js';
+import { initLiveRobotDemo } from './live-robot-3d.js';
 
 const ROI_STORAGE_KEY = 'b2b_landing_roi_snapshot';
 
@@ -1168,6 +1169,7 @@ function initApp() {
   const themeCtrl = setupThemeToggle();
   const heroCarousel = createHeroCarousel();
   const scrollMascot = createScrollMascot();
+  const liveRobotDemo = pageType === 'live-demo' ? initLiveRobotDemo() : null;
 
   const roiCalc = createRoiCalculator({
     onApplyEstimate(snapshot) {
@@ -1208,6 +1210,8 @@ function initApp() {
       document.title = `${t.nav.pricing} | ${brand}`;
     } else if (pageType === 'contact' && t.pages?.contact) {
       document.title = `${t.nav.contact} | ${brand}`;
+    } else if (pageType === 'live-demo' && t.liveDemo?.pageTitle) {
+      document.title = `${t.liveDemo.pageTitle} | ${brand}`;
     } else if (pageType !== 'service') {
       document.title = t.meta.title;
     }
@@ -1259,6 +1263,7 @@ function initApp() {
     applyContactPagePrefills();
     scrollMascot.setContent(t.mascot);
     audioPlayer.setLanguage(activeLang);
+    liveRobotDemo?.setLanguage(activeLang);
 
     document.querySelectorAll('#consultation-form .field-error').forEach((el) => {
       el.textContent = '';

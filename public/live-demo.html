@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>گفت‌وگوی زنده با ربات سه‌بعدی هوش‌آوا | هوش‌یار سازمانی</title>
+    <meta
+      name="description"
+      content="تجربه زنده صحبت کردن صوتی با ربات سه‌بعدی هوش‌آوا به فارسی و انگلیسی — نسخه تست رایگان (به‌زودی ویژه اعضای VIP)."
+    />
+    <meta name="theme-color" content="#f0eee9" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preload" href="./assets/fonts/Aviny.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/Estedad-FD-VF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body data-page="live-demo">
+    <div id="site-shell-top"></div>
+
+    <main id="top">
+      <section class="live-demo-section" data-mascot-section="top">
+        <div class="container">
+          <div class="live-demo-header reveal">
+            <div class="live-vip-badge" data-i18n="liveDemo.vipBadge">
+              ✨ نسخه تست رایگان · به‌زودی ویژه اعضای VIP سایت
+            </div>
+            <h1 data-i18n="liveDemo.title">با ربات سه‌بعدی هوش‌آوا لایو صحبت کن</h1>
+            <p class="hero-subtitle" data-i18n="liveDemo.subtitle">
+              این دقیقاً نمونه‌ی واقعی از دستیار صوتی هوشمندی هست که برای کسب‌وکار شما می‌سازیم؛ دکمه شروع رو بزن، صداش رو بشنو و هر سوالی داری زنده بپرس!
+            </p>
+          </div>
+
+          <div class="live-demo-grid reveal">
+            <!-- 3D Holographic Robot Stage -->
+            <div class="live-stage-card surface-panel">
+              <div class="live-status-pill" id="live-status-pill" data-state="idle">
+                آماده گفت‌وگوی زنده · دکمه شروع را بزنید
+              </div>
+
+              <div class="robot-3d-wrap">
+                <canvas
+                  id="robot-3d-canvas"
+                  class="robot-3d-canvas"
+                  aria-label="3D Talking AI Robot HooshAva"
+                ></canvas>
+              </div>
+
+              <div class="live-stage-controls">
+                <button type="button" class="btn btn-primary btn-lg live-start-btn" id="live-start-btn">
+                  <span data-i18n="liveDemo.startBtn">🎙️ شروع گفت‌وگوی زنده با هوش‌آوا</span>
+                </button>
+
+                <button type="button" class="btn btn-primary btn-lg live-mic-btn" id="live-mic-btn" hidden>
+                  <span id="live-mic-label">بزن و صحبت کن 🎙️</span>
+                </button>
+
+                <p class="live-quota-note" id="live-quota-note" data-i18n="liveDemo.quotaHint">
+                  نسخه تست رایگان: تا ۵ نوبت گفت‌وگوی صوتی زنده در روز · برای استفاده کامل وارد تلگرام شوید.
+                </p>
+              </div>
+            </div>
+
+            <!-- Live Conversation Log + Quick Questions + Telegram / Consultation CTAs -->
+            <div class="live-chat-card surface-panel">
+              <div class="live-chat-head">
+                <h2 data-i18n="liveDemo.chatHeading">گفت‌وگوی زنده و متن پاسخ‌ها</h2>
+                <a
+                  href="https://t.me/hoshyar_helpbot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ghost btn-sm"
+                >
+                  <span data-i18n="liveDemo.openTelegram">ورود به ربات تلگرام ↗</span>
+                </a>
+              </div>
+
+              <div class="live-chat-log" id="live-chat-log" aria-live="polite"></div>
+
+              <div class="live-quick-chips" id="live-quick-chips"></div>
+
+              <form class="live-text-form" id="live-text-form">
+                <input
+                  type="text"
+                  id="live-text-input"
+                  class="live-text-input"
+                  autocomplete="off"
+                  data-i18n-placeholder="liveDemo.inputPlaceholder"
+                  placeholder="یا سوالتون رو اینجا بنویسید تا با صدا جواب بده..."
+                />
+                <button type="submit" class="btn btn-primary btn-sm" data-i18n="liveDemo.sendBtn">ارسال</button>
+              </form>
+
+              <div class="live-bottom-banner">
+                <p data-i18n="liveDemo.ctaText">
+                  دوست دارید همچین دستیار صوتی و پنل مدیریتی تلگرام برای کسب‌وکار خودتون بسازیم؟ (شروع از ۱۸ میلیون تومان)
+                </p>
+                <a href="./contact.html?service=ساخت%20ربات%20هوشمند%20و%20پنل%20مدیریتی%20تلگرام" class="btn btn-primary btn-md" data-i18n="liveDemo.ctaBtn">
+                  پر کردن فرم مشاوره رایگان
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="site-shell-bottom"></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
