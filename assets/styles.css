@@ -2816,25 +2816,21 @@ html[dir='rtl'] .spotlight-arrow svg {
 }
 
 /* =========================================================
-   Scrolling Side Robot Mascot + Neon Placard
+   Scrolling & Freely Draggable Robot Mascot + Neon Placard
    ========================================================= */
 .scroll-mascot {
   --mascot-tilt: 0deg;
   position: fixed;
   top: 0;
-  /* Glides along the outer gutter: left in RTL, right in LTR */
-  left: 0.7rem;
-  z-index: 52;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  z-index: 56;
   display: flex;
   align-items: center;
   pointer-events: none;
   will-change: transform;
-  transform: translate3d(0, 18vh, 0);
-}
-
-html[dir='ltr'] .scroll-mascot {
-  left: auto;
-  right: 0.7rem;
+  transform: translate3d(12px, 18vh, 0);
 }
 
 .mascot-avatar-btn {
@@ -2845,7 +2841,10 @@ html[dir='ltr'] .scroll-mascot {
   border: none;
   background: transparent;
   padding: 0;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   flex-shrink: 0;
   filter: drop-shadow(0 10px 18px rgba(20, 62, 60, 0.24)) drop-shadow(0 0 12px rgba(56, 242, 200, 0.24));
   transform: rotate(var(--mascot-tilt));
@@ -2854,6 +2853,21 @@ html[dir='ltr'] .scroll-mascot {
 
 .mascot-avatar-btn:hover {
   transform: scale(1.08) rotate(var(--mascot-tilt));
+}
+
+.scroll-mascot.is-dragging .mascot-avatar-btn,
+.scroll-mascot.is-dragging .mascot-placard {
+  cursor: grabbing;
+}
+
+.scroll-mascot.is-dragging .mascot-avatar-btn {
+  transform: scale(1.1) rotate(var(--mascot-tilt));
+  transition: filter 160ms ease;
+  filter: drop-shadow(0 18px 28px rgba(10, 42, 42, 0.36)) drop-shadow(0 0 22px rgba(56, 242, 200, 0.58));
+}
+
+.scroll-mascot.is-dragging .mascot-svg {
+  animation: none;
 }
 
 .scroll-mascot.is-flying .mascot-avatar-btn {
@@ -2869,6 +2883,7 @@ html[dir='ltr'] .scroll-mascot {
   height: 100%;
   animation: mascotBob 2.9s ease-in-out infinite;
   transform-origin: center;
+  pointer-events: none;
 }
 
 .scroll-mascot.is-reacting .mascot-svg {
@@ -2922,13 +2937,15 @@ html[dir='ltr'] .scroll-mascot {
   50% { opacity: 1; }
 }
 
-/* Neon Placard Bubble (absolutely positioned next to robot, auto-tucks cleanly) */
+/* Neon Placard Bubble (auto-flips left/right & top/middle/bottom based on robot position) */
 .mascot-placard {
+  --placard-y: -50%;
   pointer-events: none;
   visibility: hidden;
   position: absolute;
   top: 50%;
   left: calc(100% + 10px);
+  right: auto;
   width: 248px;
   padding: 0.78rem 0.92rem 0.84rem;
   border-radius: 18px;
@@ -2937,30 +2954,45 @@ html[dir='ltr'] .scroll-mascot {
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   border: 1.5px solid rgba(56, 242, 200, 0.82);
   color: #ebfff9;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   box-shadow:
     0 0 18px rgba(56, 242, 200, 0.34),
     0 0 38px rgba(92, 230, 255, 0.18),
     0 16px 32px rgba(5, 18, 19, 0.36),
     inset 0 0 14px rgba(56, 242, 200, 0.14);
   opacity: 0;
-  transform: translate3d(-8px, -50%, 0) scale(0.94);
+  transform: translate3d(-8px, var(--placard-y), 0) scale(0.94);
   transition:
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 260ms ease;
 }
 
-html[dir='ltr'] .mascot-placard {
+.scroll-mascot[data-placard-side='left'] .mascot-placard {
   left: auto;
   right: calc(100% + 10px);
-  transform: translate3d(8px, -50%, 0) scale(0.94);
+  transform: translate3d(8px, var(--placard-y), 0) scale(0.94);
+}
+
+.scroll-mascot[data-placard-valign='top'] .mascot-placard {
+  top: 0;
+  --placard-y: 0%;
+}
+
+.scroll-mascot[data-placard-valign='bottom'] .mascot-placard {
+  top: auto;
+  bottom: 0;
+  --placard-y: 0%;
 }
 
 .scroll-mascot.is-placard-open .mascot-placard {
   pointer-events: auto;
   visibility: visible;
   opacity: 1;
-  transform: translate3d(0, -50%, 0) scale(1);
+  transform: translate3d(0, var(--placard-y), 0) scale(1);
 }
 
 .mascot-placard-head {
@@ -3021,16 +3053,7 @@ html[dir='ltr'] .mascot-placard {
   color: #ecfff9;
 }
 
-/* Minimized Mascot State (desktop only; sits cleanly opposite floating-dock-end) */
-.scroll-mascot.is-minimized {
-  top: auto;
-  bottom: 1.15rem;
-  left: auto;
-  right: auto;
-  inset-inline-start: 1.15rem;
-  transform: none !important;
-}
-
+/* Minimized Mascot State (stays freely draggable anywhere!) */
 .scroll-mascot.is-minimized .mascot-placard {
   display: none;
 }
@@ -3090,19 +3113,7 @@ html[dir='ltr'] .mascot-placard {
 }
 
 @media (max-width: 900px) {
-  /* Slim, lively flying robot with compact neon placard that never feels bulky on mobile */
-  .scroll-mascot {
-    top: 0;
-    left: 0.3rem;
-    right: auto;
-    bottom: auto;
-  }
-
-  html[dir='ltr'] .scroll-mascot {
-    left: auto;
-    right: 0.3rem;
-  }
-
+  /* Slim, freely draggable flying robot with compact neon placard on mobile */
   .mascot-avatar-btn {
     width: 54px;
     height: 62px;
@@ -3127,7 +3138,7 @@ html[dir='ltr'] .mascot-placard {
       visibility 340ms ease;
   }
 
-  html[dir='ltr'] .mascot-placard {
+  .scroll-mascot[data-placard-side='left'] .mascot-placard {
     left: auto;
     right: calc(100% + 6px);
   }
