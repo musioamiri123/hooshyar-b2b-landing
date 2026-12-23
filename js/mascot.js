@@ -38,21 +38,24 @@ export function createScrollMascot() {
   let isPlacardOpen = true;
   let isHovered = false;
   let isTypingFocus = false;
-  let cycleTimer = null;
+  let phaseTimer = null;
   let flipTimer = null;
 
-  const CYCLE_INTERVAL_MS = 5200;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const isDesktop = () => window.innerWidth > 900;
 
-  let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.2 : 0.16));
+  // Rhythmic peek-and-rest timings: clearly readable, then fades out so main text is unobstructed, then returns with next tip
+  const getShowDurationMs = () => (isDesktop() ? 5200 : 4500);
+  const getRestDurationMs = () => (isDesktop() ? 2600 : 3800);
+
+  let currentY = Math.round(window.innerHeight * (isDesktop() ? 0.58 : 0.62));
   let targetY = currentY;
   let rafId = null;
 
   function clearCycleTimer() {
-    if (cycleTimer) {
-      window.clearInterval(cycleTimer);
-      cycleTimer = null;
+    if (phaseTimer) {
+      window.clearTimeout(phaseTimer);
+      phaseTimer = null;
     }
   }
 
@@ -128,18 +131,45 @@ export function createScrollMascot() {
   function showNextPlacard() {
     if (!deck.length || isMinimized || isTypingFocus) return;
     deckIndex = (deckIndex + 1) % deck.length;
-    setPlacardOpen(true);
-    applyCard(deck[deckIndex], true);
+    const wasOpen = isPlacardOpen;
+    if (!wasOpen) {
+      applyCard(deck[deckIndex], false);
+      setPlacardOpen(true);
+      triggerReaction();
+    } else {
+      applyCard(deck[deckIndex], true);
+    }
   }
 
-  function startCycle() {
+  function scheduleRestThenReturn() {
     clearCycleTimer();
     if (isMinimized || document.hidden) return;
-    cycleTimer = window.setInterval(() => {
-      if (!isHovered && !isMinimized && !isTypingFocus && !document.hidden) {
-        showNextPlacard();
+    phaseTimer = window.setTimeout(() => {
+      if (isHovered || isMinimized || isTypingFocus || document.hidden) {
+        scheduleHidePhase();
+        return;
       }
-    }, CYCLE_INTERVAL_MS);
+      showNextPlacard();
+      scheduleHidePhase();
+    }, getRestDurationMs());
+  }
+
+  function scheduleHidePhase(customShowMs) {
+    clearCycleTimer();
+    if (isMinimized || document.hidden) return;
+    const waitMs = typeof customShowMs === 'number' ? customShowMs : getShowDurationMs();
+    phaseTimer = window.setTimeout(() => {
+      if (isHovered || isMinimized || isTypingFocus || document.hidden) {
+        scheduleHidePhase(2200);
+        return;
+      }
+      setPlacardOpen(false);
+      scheduleRestThenReturn();
+    }, waitMs);
+  }
+
+  function startCycle(customShowMs) {
+    scheduleHidePhase(customShowMs);
   }
 
   function computeTargetY() {
@@ -249,7 +279,7 @@ export function createScrollMascot() {
     trackedSections.forEach((sec) => observer.observe(sec));
   }
 
-  // Hover pauses auto-cycling so user can comfortably read or click links
+  // Hover pauses auto-fade on desktop; touching placard on mobile gives extra reading time
   root.addEventListener('mouseenter', () => {
     if (!isDesktop() || isMinimized) return;
     isHovered = true;
@@ -259,6 +289,12 @@ export function createScrollMascot() {
   root.addEventListener('mouseleave', () => {
     if (!isDesktop() || isMinimized) return;
     isHovered = false;
+    startCycle(2600);
+  });
+
+  placardEl.addEventListener('pointerdown', () => {
+    if (isMinimized || isTypingFocus) return;
+    startCycle(5800);
   });
 
   avatarBtn.addEventListener('click', () => {
@@ -274,8 +310,7 @@ export function createScrollMascot() {
     }
 
     if (!isPlacardOpen) {
-      setPlacardOpen(true);
-      triggerReaction();
+      showNextPlacard();
       startCycle();
     } else {
       showNextPlacard();

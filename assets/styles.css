@@ -3090,41 +3090,77 @@ html[dir='ltr'] .mascot-placard {
 }
 
 @media (max-width: 900px) {
-  /* Keep flying scroll companion active and prominent on mobile! */
+  /* Slim, lively flying robot with compact neon placard that never feels bulky on mobile */
   .scroll-mascot {
     top: 0;
-    left: 0.38rem;
+    left: 0.3rem;
     right: auto;
     bottom: auto;
   }
 
   html[dir='ltr'] .scroll-mascot {
     left: auto;
-    right: 0.38rem;
+    right: 0.3rem;
   }
 
   .mascot-avatar-btn {
-    width: 64px;
-    height: 72px;
-    filter: drop-shadow(0 10px 18px rgba(10, 38, 38, 0.32)) drop-shadow(0 0 16px rgba(56, 242, 200, 0.36));
+    width: 54px;
+    height: 62px;
+    filter: drop-shadow(0 8px 14px rgba(10, 38, 38, 0.28)) drop-shadow(0 0 14px rgba(56, 242, 200, 0.34));
   }
 
   .mascot-placard {
-    left: calc(100% + 8px);
+    left: calc(100% + 6px);
     right: auto;
-    width: min(236px, calc(100vw - 5.4rem));
-    padding: 0.72rem 0.85rem 0.78rem;
-    border-radius: 16px;
+    width: min(198px, calc(100vw - 4.9rem));
+    padding: 0.54rem 0.68rem 0.58rem;
+    border-radius: 14px;
+    background: rgba(10, 31, 32, 0.88);
+    border-width: 1.25px;
+    box-shadow:
+      0 0 14px rgba(56, 242, 200, 0.26),
+      0 10px 22px rgba(5, 18, 19, 0.32),
+      inset 0 0 10px rgba(56, 242, 200, 0.12);
+    transition:
+      opacity 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 340ms ease;
   }
 
   html[dir='ltr'] .mascot-placard {
     left: auto;
-    right: calc(100% + 8px);
+    right: calc(100% + 6px);
+  }
+
+  .mascot-placard-head {
+    margin-bottom: 0.24rem;
+    gap: 0.35rem;
+  }
+
+  .mascot-placard-tag {
+    font-size: 0.68rem;
+    gap: 0.3rem;
+  }
+
+  .mascot-placard-tag::before {
+    width: 6px;
+    height: 6px;
+  }
+
+  .mascot-mini-btn {
+    width: 20px;
+    height: 20px;
   }
 
   .mascot-placard-text {
-    font-size: 0.79rem;
-    line-height: 1.58;
+    font-size: 0.74rem;
+    line-height: 1.5;
+  }
+
+  .mascot-placard-link {
+    margin-top: 0.36rem;
+    padding: 0.2rem 0.54rem;
+    font-size: 0.69rem;
   }
 }
 
