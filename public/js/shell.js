@@ -164,6 +164,9 @@ export function mountSiteShell(activePage = 'home') {
               <a href="./cases.html" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
               <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
               <a href="./contact.html" data-i18n="nav.contact">مشاوره رایگان</a>
+              <a href="https://www.youtube.com/@mostafa.amirii" target="_blank" rel="noopener noreferrer me">YouTube</a>
+              <a href="https://www.instagram.com/musioamiri" target="_blank" rel="noopener noreferrer me">Instagram</a>
+              <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener noreferrer me">Telegram AI</a>
             </nav>
           </div>
 

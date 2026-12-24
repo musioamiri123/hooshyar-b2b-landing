@@ -14,6 +14,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_VOICE_BODY_BYTES = 2.5 * 1024 * 1024;
 const MAX_HISTORY_TURNS = 10;
 const HISTORY_TTL_SECONDS = 60 * 60 * 24;
+const CHAT_ARCHIVE_TTL_SECONDS = 60 * 60 * 24 * 30;
 const LEAD_TTL_SECONDS = 60 * 60 * 24 * 90;
 const VOICE_PREF_TTL_SECONDS = 60 * 60 * 24 * 60;
 const GREETING_CACHE_TTL_SECONDS = 60 * 60 * 24;
@@ -26,6 +27,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /(?:\+?\d[\d\s\-().]{7,20}\d|09\d{9})/;
 const PERSIAN_CHAR_RE = /[\u0600-\u06FF]/;
 const VOICE_REQUEST_RE = /(ویس|وویس|صوتی|صدا|با صدا|حرف بزن|صحبت کن|بگو برام|voice|audio|speak)/i;
+const BUYING_INTENT_RE = /(قیمت|تعرفه|هزینه|میلیون|سفارش|مشاوره|قرارداد|شروع|همکاری|پکیج|برام بساز|می‌خوام|میخوام|شماره|تماس|price|cost|quote|package|hire|book)/i;
 
 const DEFAULT_SITE_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/';
 const DEFAULT_WEBAPP_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/tg-app/';
@@ -38,9 +40,13 @@ const CRM_STATUS_META = {
   won: { emoji: '✅', label: 'تبدیل به مشتری شد' },
 };
 
-const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار خانم، صمیمی، باادب و کاربلد مجموعه «هوش‌یار سازمانی» در تلگرام (@hoshyar_helpbot) و وب‌سایت.
+const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار خانم، صمیمی، باادب و کاربلد مجموعه «هوش‌یار سازمانی» به مدیریت مصطفی امیری (Mostafa Amiri) در تلگرام (@hoshyar_helpbot) و وب‌سایت.
 
 مهم: مخاطبان ما ممکن است فنی نباشند (صاحب فروشگاه، مدیر کارخانه، کلینیک یا شرکت پخش). همیشه به زبان خیلی ساده، محاوره‌ای محترمانه، با املای ۱۰۰٪ صحیح فارسی و بدون اصطلاحات پیچیده انگلیسی صحبت کن.
+
+درباره بنیان‌گذار و کانال‌های آموزشی مصطفی امیری:
+- یوتیوب مصطفی امیری (آموزش کاربردی هوش مصنوعی، ایجنت‌های خودمختار، پرامپت‌نویسی، Google AI Studio، تدوین ویدیو و تولید محتوا، تحلیل بازار با هوش مصنوعی و بررسی گجت‌های روز مثل آیفون و عینک هوشمند Ray-Ban Meta): https://www.youtube.com/@mostafa.amirii
+- اینستاگرام مصطفی امیری: https://www.instagram.com/musioamiri
 
 خدمات هوش‌یار سازمانی:
 1. کاهش هزینه و خودکار کردن کارهای تکراری (سفارش، انبار، حسابداری، گزارش روزانه): https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=automation
@@ -329,6 +335,173 @@ async function saveLeadRecord(env, lead) {
   } catch {
     // Non-fatal index update
   }
+}
+
+async function saveChatArchiveTurn(env, { chatId, senderName, senderUser, userText, aiReply, incomingWasVoice }) {
+  if (!env.BOT_STATE) return null;
+  const key = `chatlog:${chatId}`;
+  const now = new Date().toISOString();
+  let record = {
+    chatId: String(chatId),
+    name: senderName || 'کاربر تلگرام',
+    username: senderUser || '',
+    updatedAt: now,
+    messageCount: 0,
+    lastUserMsg: '',
+    messages: [],
+  };
+  try {
+    const existing = await env.BOT_STATE.get(key, 'json');
+    if (existing && Array.isArray(existing.messages)) {
+      record = { ...record, ...existing };
+    }
+  } catch {}
+
+  record.name = senderName || record.name;
+  record.username = senderUser || record.username;
+  record.updatedAt = now;
+  record.messageCount = (record.messageCount || 0) + 1;
+  record.lastUserMsg = `${incomingWasVoice ? '[ویس] ' : ''}${userText}`.slice(0, 180);
+  record.messages = [
+    ...(record.messages || []),
+    { role: 'user', text: `${incomingWasVoice ? '[ویس] ' : ''}${userText}`.slice(0, 700), at: now },
+    { role: 'assistant', text: aiReply.slice(0, 700), at: now },
+  ].slice(-30);
+
+  await env.BOT_STATE.put(key, JSON.stringify(record), { expirationTtl: CHAT_ARCHIVE_TTL_SECONDS });
+
+  try {
+    const recent = (await env.BOT_STATE.get('chats:recent', 'json')) || [];
+    const filtered = recent.filter((id) => String(id) !== String(chatId));
+    filtered.unshift(String(chatId));
+    await env.BOT_STATE.put('chats:recent', JSON.stringify(filtered.slice(0, 40)), {
+      expirationTtl: CHAT_ARCHIVE_TTL_SECONDS,
+    });
+  } catch {}
+
+  return record;
+}
+
+async function handleOwnerChatsList(env, chatId) {
+  if (!env.BOT_STATE) {
+    await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'حافظه چت‌ها فعال نیست.' });
+    return;
+  }
+  const recentIds = (await env.BOT_STATE.get('chats:recent', 'json')) || [];
+  if (!recentIds.length) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      text: '💬 هنوز مکالمه‌ای از کاربران در آرشیو ۳۰ روزه ثبت نشده است.',
+    });
+    return;
+  }
+
+  const logs = await Promise.all(
+    recentIds.slice(0, 10).map((id) => env.BOT_STATE.get(`chatlog:${id}`, 'json').catch(() => null)),
+  );
+  const validLogs = logs.filter(Boolean);
+  if (!validLogs.length) {
+    await telegramApi(env, 'sendMessage', { chat_id: chatId, text: '💬 آرشیو مکالمه‌ها خالی است.' });
+    return;
+  }
+
+  const lines = validLogs.map((c, idx) => {
+    const who = `${escapeHtml(c.name)}${c.username ? ` (${escapeHtml(c.username)})` : ''}`;
+    const snippet = escapeHtml((c.lastUserMsg || '').slice(0, 75));
+    return `${idx + 1}. <b>${who}</b> · ${c.messageCount || 1} پیام\n   <code>/chat ${escapeHtml(c.chatId)}</code> — «${snippet}»`;
+  });
+
+  const inlineButtons = validLogs.slice(0, 6).map((c) => [
+    {
+      text: `📄 خواندن چت ${String(c.name || c.chatId).slice(0, 26)}`,
+      callback_data: `chatview:${c.chatId}`,
+    },
+  ]);
+
+  await telegramApi(env, 'sendMessage', {
+    chat_id: chatId,
+    parse_mode: 'HTML',
+    text: `💬 <b>آخرین مکالمه‌های کاربران با ربات (آرشیو ۳۰ روزه)</b>\n\n${lines.join('\n\n')}\n\n👇 روی هر دکمه بزنید تا متن کامل گفت‌وگو نمایش داده شود:`,
+    reply_markup: { inline_keyboard: inlineButtons },
+  });
+}
+
+async function handleOwnerChatTranscript(env, ownerChatId, targetChatId) {
+  if (!env.BOT_STATE || !targetChatId) return;
+  const record = await env.BOT_STATE.get(`chatlog:${targetChatId}`, 'json').catch(() => null);
+  if (!record || !Array.isArray(record.messages) || !record.messages.length) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: ownerChatId,
+      text: `مکالمه‌ای برای شناسه ${targetChatId} پیدا نشد.`,
+    });
+    return;
+  }
+
+  const who = `${escapeHtml(record.name)}${record.username ? ` (${escapeHtml(record.username)})` : ''}`;
+  const transcript = record.messages
+    .slice(-14)
+    .map((m) => `${m.role === 'user' ? '👤 <b>کاربر:</b>' : '🤖 <b>هوش‌آوا:</b>'} ${escapeHtml(m.text)}`)
+    .join('\n\n');
+
+  const fullText = `📄 <b>متن گفت‌وگوی ${who}</b>\n🆔 <code>${escapeHtml(record.chatId)}</code> · مجموع پیام‌ها: ${record.messageCount || record.messages.length}\n\n${transcript}`;
+  await telegramApi(env, 'sendMessage', {
+    chat_id: ownerChatId,
+    parse_mode: 'HTML',
+    text: fullText.slice(0, 3950),
+  });
+}
+
+async function summarizeAndNotifyOwner(env, ownerChatId, record) {
+  if (!env.BOT_STATE || !ownerChatId || !record) return;
+  const throttleKey = `chatsum:${record.chatId}`;
+  const recentlySent = await env.BOT_STATE.get(throttleKey);
+  if (recentlySent) return;
+
+  await env.BOT_STATE.put(throttleKey, '1', { expirationTtl: 600 });
+
+  const recentConvo = (record.messages || [])
+    .slice(-8)
+    .map((m) => `${m.role === 'user' ? 'کاربر' : 'ربات'}: ${m.text}`)
+    .join('\n');
+
+  let summary = '';
+  try {
+    const voiceCfg = await getVoiceProviderConfig(env);
+    if (voiceCfg.provider === 'gemini') {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': voiceCfg.apiKey },
+        body: JSON.stringify({
+          model: 'gemini-3.5-flash-lite',
+          input: `این مکالمه مشتری با ربات فروش ما را در ۲ تا ۳ خط خیلی خلاصه و کاربردی برای مدیر فروش به فارسی خلاصه کن (نیاز اصلی کاربر، نتیجه گفت‌وگو و پیشنهاد پیگیری):\n\n${recentConvo}`,
+          generation_config: { temperature: 0.2, max_output_tokens: 180 },
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.ok) summary = extractGeminiInteractionText(payload);
+    }
+  } catch {}
+
+  if (!summary) {
+    summary = `آخرین پیام کاربر: «${record.lastUserMsg}»`;
+  }
+
+  const who = `${escapeHtml(record.name)}${record.username ? ` (${escapeHtml(record.username)})` : ''}`;
+  await telegramApi(env, 'sendMessage', {
+    chat_id: ownerChatId,
+    parse_mode: 'HTML',
+    text: [
+      '💬 <b>خلاصه مکالمه فعال با ربات</b>',
+      '',
+      `👤 <b>کاربر:</b> ${who}`,
+      `🔢 <b>تعداد پیام‌ها:</b> ${record.messageCount || 1}`,
+      '',
+      `🧠 <b>نتیجه و خلاصه:</b>\n${escapeHtml(summary)}`,
+    ].join('\n'),
+    reply_markup: {
+      inline_keyboard: [[{ text: '📄 مشاهده متن کامل گفت‌وگو', callback_data: `chatview:${record.chatId}` }]],
+    },
+  });
 }
 
 /* =========================================================
@@ -1046,6 +1219,18 @@ async function handleTelegramUpdate(update, env, ctx) {
       return;
     }
 
+    if (key.startsWith('chatview:')) {
+      const ownerChatId = await getOwnerChatId(env);
+      if (!ownerChatId || String(ownerChatId) !== String(chatId)) {
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'فقط برای گروه مدیریت فعال است.' }).catch(() => {}));
+        return;
+      }
+      const targetId = key.slice('chatview:'.length).trim();
+      ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'در حال نمایش متن گفت‌وگو...' }).catch(() => {}));
+      await handleOwnerChatTranscript(env, chatId, targetId);
+      return;
+    }
+
     ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}));
     if (!chatId) return;
 
@@ -1113,15 +1298,24 @@ async function handleTelegramUpdate(update, env, ctx) {
 
   const cmd = lower.split(/\s+/)[0].replace(`@${botUsername}`, '');
 
-  // Owner CRM commands
-  if (cmd === '/leads' || cmd === '/stats') {
+  // Owner CRM & Chat Archive commands
+  if (cmd === '/leads' || cmd === '/stats' || cmd === '/chats' || cmd === '/chat') {
     const ownerChatId = await getOwnerChatId(env);
     if (!ownerChatId || String(ownerChatId) !== String(chatId)) {
       await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'این دستور مخصوص گروه مدیریت است.' });
       return;
     }
     if (cmd === '/leads') await handleOwnerLeadsReport(env, chatId);
-    else await handleOwnerStatsReport(env, chatId);
+    else if (cmd === '/stats') await handleOwnerStatsReport(env, chatId);
+    else if (cmd === '/chats') await handleOwnerChatsList(env, chatId);
+    else {
+      const targetId = rawText.split(/\s+/)[1]?.trim();
+      if (!targetId) {
+        await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'برای دیدن متن یک چت بنویسید: /chat <شناسه> یا ابتدا /chats را بزنید.' });
+      } else {
+        await handleOwnerChatTranscript(env, chatId, targetId);
+      }
+    }
     return;
   }
 
@@ -1181,7 +1375,7 @@ async function handleTelegramUpdate(update, env, ctx) {
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
       parse_mode: 'HTML',
-      text: '✅ <b>این چت به‌عنوان پنل مدیریت و Mini-CRM ثبت شد!</b>\nاز دستورهای <code>/leads</code> و <code>/stats</code> برای گزارش زنده استفاده کنین.',
+      text: '✅ <b>این چت به‌عنوان پنل مدیریت و Mini-CRM ثبت شد!</b>\nاز دستورهای <code>/leads</code>، <code>/chats</code> و <code>/stats</code> برای گزارش زنده استفاده کنین.',
     });
     return;
   }
@@ -1266,34 +1460,53 @@ async function handleTelegramUpdate(update, env, ctx) {
   await telegramApi(env, 'sendMessage', { chat_id: chatId, text: aiReply, reply_markup: replyMarkup });
   logJson('telegram_reply_dispatched', { chatId, wantVoice, voiceSent });
 
-  // Escalate to owner Mini-CRM whenever visitor shares phone or email
+  // Archive conversation for 30 days & notify owner on contact info OR buying intent / multi-turn progress
   const ownerChatId = await getOwnerChatId(env);
-  if (ownerChatId && String(ownerChatId) !== String(chatId) && containsLeadContact(cleanUserText)) {
-    const senderName = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
-    const senderUser = msg.from?.username ? `@${msg.from.username}` : `ID: ${msg.from?.id || chatId}`;
-    const referenceId = `TG-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-    const lead = {
-      referenceId,
-      createdAt: new Date().toISOString(),
-      source: 'telegram_chat',
-      status: 'new',
-      managerName: senderName,
-      companyName: senderUser,
-      teamSize: 'ارسال در چت تلگرام',
-      contact: cleanUserText.match(PHONE_RE)?.[0] || cleanUserText.match(EMAIL_RE)?.[0] || senderUser,
-      challenge: `${incomingWasVoice ? '[از روی ویس] ' : ''}${cleanUserText}`,
-      lang: PERSIAN_CHAR_RE.test(cleanUserText) ? 'fa' : 'en',
-    };
-    ctx.waitUntil(saveLeadRecord(env, lead));
-    ctx.waitUntil(recordSiteStat(env, 'lead'));
-    ctx.waitUntil(
-      telegramApi(env, 'sendMessage', {
-        chat_id: ownerChatId,
-        parse_mode: 'HTML',
-        text: buildCrmLeadCardText(lead),
-        reply_markup: buildCrmInlineKeyboard(referenceId, 'new'),
-      }).catch(() => {}),
-    );
+  const isOwnerGroup = ownerChatId && String(ownerChatId) === String(chatId);
+  const senderName = [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
+  const senderUser = msg.from?.username ? `@${msg.from.username}` : `ID: ${msg.from?.id || chatId}`;
+
+  if (!isOwnerGroup) {
+    const archivedRecord = await saveChatArchiveTurn(env, {
+      chatId,
+      senderName,
+      senderUser,
+      userText: cleanUserText,
+      aiReply,
+      incomingWasVoice,
+    });
+
+    if (ownerChatId && containsLeadContact(cleanUserText)) {
+      const referenceId = `TG-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+      const lead = {
+        referenceId,
+        createdAt: new Date().toISOString(),
+        source: 'telegram_chat',
+        status: 'new',
+        managerName: senderName,
+        companyName: senderUser,
+        teamSize: 'ارسال در چت تلگرام',
+        contact: cleanUserText.match(PHONE_RE)?.[0] || cleanUserText.match(EMAIL_RE)?.[0] || senderUser,
+        challenge: `${incomingWasVoice ? '[از روی ویس] ' : ''}${cleanUserText}`,
+        lang: PERSIAN_CHAR_RE.test(cleanUserText) ? 'fa' : 'en',
+      };
+      ctx.waitUntil(saveLeadRecord(env, lead));
+      ctx.waitUntil(recordSiteStat(env, 'lead'));
+      ctx.waitUntil(
+        telegramApi(env, 'sendMessage', {
+          chat_id: ownerChatId,
+          parse_mode: 'HTML',
+          text: buildCrmLeadCardText(lead),
+          reply_markup: buildCrmInlineKeyboard(referenceId, 'new'),
+        }).catch(() => {}),
+      );
+    } else if (
+      ownerChatId &&
+      archivedRecord &&
+      (BUYING_INTENT_RE.test(cleanUserText) || (archivedRecord.messageCount >= 3 && archivedRecord.messageCount % 3 === 0))
+    ) {
+      ctx.waitUntil(summarizeAndNotifyOwner(env, ownerChatId, archivedRecord).catch(() => {}));
+    }
   }
 }
 
