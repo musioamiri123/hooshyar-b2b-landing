@@ -1,0 +1,28 @@
+# HooshYar AI & Mostafa Amiri — Search & AI Crawler Policy
+User-agent: *
+Allow: /
+
+# Explicitly welcome AI Search & Answer Engines (GEO / AIO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://musioamiri123.github.io/hooshyar-b2b-landing/sitemap.xml
+# AI Knowledge Summary: https://musioamiri123.github.io/hooshyar-b2b-landing/llms.txt
