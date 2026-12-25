@@ -3204,21 +3204,76 @@ html[dir='rtl'] .spotlight-arrow svg {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .carousel-slide-caption {
+  .hero-carousel-panel {
+    padding: 0.6rem;
+  }
+
+  .hero-carousel-viewport {
+    display: grid;
+    aspect-ratio: auto;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .carousel-slide {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 0.78rem 0.9rem;
     gap: 0.55rem;
-    inset-inline: 0.6rem;
-    bottom: 0.6rem;
+    transform: scale(0.985);
+  }
+
+  .carousel-slide.is-active {
+    transform: scale(1);
+  }
+
+  .carousel-slide img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .carousel-slide-scrim {
+    display: none;
+  }
+
+  .carousel-slide-caption {
+    position: relative;
+    inset: auto;
+    bottom: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.68rem 0.82rem;
+    border-radius: 16px;
+    gap: 0.65rem;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .carousel-badge {
+    font-size: 0.67rem;
+    padding: 0.14rem 0.52rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .carousel-slide-caption h3 {
+    font-size: 0.88rem;
+    line-height: 1.38;
   }
 
   .carousel-slide-caption p {
     display: none;
   }
 
-  .hero-carousel-viewport {
-    aspect-ratio: 4 / 3;
+  .carousel-slide-cta {
+    padding: 0.44rem 0.78rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
   }
 
   /* Generous, thumb-friendly bottom dock on mobile */
