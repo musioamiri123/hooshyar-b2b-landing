@@ -1,10 +1,6 @@
-name: Publish Daily AI Articles (10 AM & 10 PM Tehran)
+name: On-Demand AI Article Publisher (Telegram & Manual)
 
 on:
-  schedule:
-    # 06:30 UTC = 10:00 AM Asia/Tehran (+03:30)
-    # 18:30 UTC = 10:00 PM Asia/Tehran (+03:30)
-    - cron: '30 6,18 * * *'
   workflow_dispatch:
     inputs:
       slot:
