@@ -49,6 +49,7 @@ jobs:
       - name: Generate & publish fresh Persian AI article + cover artwork
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BLOG_IMAGE_SECRET: ${{ secrets.BLOG_IMAGE_SECRET }}
           POST_SLOT: ${{ inputs.slot || '' }}
         run: node scripts/auto-generate-post.mjs
 

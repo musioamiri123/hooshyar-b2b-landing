@@ -40,15 +40,13 @@ function optimizeCoverImage(sourcePath, slug) {
   const jpgOut = path.join(BLOG_IMG_DIR, `${slug}.jpg`);
 
   const pyScript = `
-from PIL import Image
+from PIL import Image, ImageOps
 import sys
 src, webp_out, jpg_out = sys.argv[1], sys.argv[2], sys.argv[3]
 im = Image.open(src).convert('RGB')
-im_web = im.copy()
-im_web.thumbnail((1400, 788), Image.Resampling.LANCZOS)
+im_web = ImageOps.fit(im, (1400, 788), Image.Resampling.LANCZOS)
 im_web.save(webp_out, 'WEBP', quality=84, method=6)
-im_og = im.copy()
-im_og.thumbnail((1200, 675), Image.Resampling.LANCZOS)
+im_og = ImageOps.fit(im, (1200, 675), Image.Resampling.LANCZOS)
 im_og.save(jpg_out, 'JPEG', quality=84, optimize=True)
 `;
   execFileSync('python3', ['-c', pyScript, sourcePath, webpOut, jpgOut], { stdio: 'inherit' });

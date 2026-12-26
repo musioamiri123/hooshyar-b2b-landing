@@ -147,7 +147,35 @@ ${existingTitles || '(هنوز مقاله‌ای نیست)'}
   throw lastErr || new Error('All Gemini text models failed');
 }
 
+const CF_COVER_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/generate-cover';
+const BLOG_IMAGE_SECRET = (process.env.BLOG_IMAGE_SECRET || '').trim();
+
 async function generateCoverImage(imagePrompt, slug) {
+  // 1. Try Cloudflare Workers AI Flux-1-Schnell first (free daily neurons, bespoke high-res artwork)
+  if (BLOG_IMAGE_SECRET) {
+    try {
+      const res = await fetch(CF_COVER_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Blog-Secret': BLOG_IMAGE_SECRET,
+        },
+        body: JSON.stringify({ prompt: imagePrompt }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.ok && data?.imageBase64) {
+        const tmpImg = path.join(os.tmpdir(), `${slug}.jpg`);
+        fs.writeFileSync(tmpImg, Buffer.from(data.imageBase64, 'base64'));
+        console.log('Generated bespoke AI cover via Cloudflare Flux-1-Schnell');
+        return tmpImg;
+      }
+      console.warn('Cloudflare Flux cover failed:', res.status, data?.error || '');
+    } catch (err) {
+      console.warn('Cloudflare Flux cover exception:', err.message);
+    }
+  }
+
+  // 2. Try Gemini image models (if key has paid tier image quota)
   const models = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-lite-image'];
   for (const model of models) {
     try {
@@ -168,7 +196,8 @@ async function generateCoverImage(imagePrompt, slug) {
       console.warn(`Image model ${model} failed:`, err.message);
     }
   }
-  // Safe futuristic fallback cover if image model quota is exhausted
+
+  // 3. Last-resort futuristic fallback cover
   const fallback = FALLBACK_COVERS[Math.floor(Math.random() * FALLBACK_COVERS.length)];
   console.warn(`Falling back to futuristic cover: ${fallback}`);
   return fallback;

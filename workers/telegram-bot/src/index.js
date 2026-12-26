@@ -1570,6 +1570,33 @@ export default {
       return jsonResponse({ ok: true }, 200, corsHeaders);
     }
 
+    if (url.pathname === '/api/generate-cover' && request.method === 'POST') {
+      const expected = await getSecretFromEnvOrKv(env, 'BLOG_IMAGE_SECRET', 'secret:blog_image_key');
+      const provided = request.headers.get('X-Blog-Secret') || '';
+      if (!expected || !(await timingSafeEqualStr(provided, expected))) {
+        return jsonResponse({ ok: false, error: 'unauthorized' }, 401, corsHeaders);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ ok: false, error: 'invalid_json' }, 400, corsHeaders);
+      }
+      const prompt = sanitizeText(body?.prompt, 1200);
+      if (!prompt) return jsonResponse({ ok: false, error: 'missing_prompt' }, 400, corsHeaders);
+      try {
+        const out = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', {
+          prompt,
+          steps: 6,
+        });
+        if (!out?.image) return jsonResponse({ ok: false, error: 'empty_image' }, 502, corsHeaders);
+        return jsonResponse({ ok: true, imageBase64: out.image, mimeType: 'image/jpeg' }, 200, corsHeaders);
+      } catch (err) {
+        logJson('flux_cover_error', { error: String(err?.message || err) });
+        return jsonResponse({ ok: false, error: 'ai_generation_failed' }, 502, corsHeaders);
+      }
+    }
+
     if (url.pathname === '/telegram/webhook' && request.method === 'POST') {
       const expectedSecret = await getWebhookSecret(env);
       if (expectedSecret) {
