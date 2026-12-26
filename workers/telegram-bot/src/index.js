@@ -61,10 +61,12 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - برای سایر پکیج‌ها (رشد هوشمند و تحول کارخانه/سازمان) و برآورد دقیق متناسب با نیاز کسب‌وکار، حتماً کاربر را با لحن صمیمی تشویق کن فرم مشاوره رایگان ۳۰ دقیقه‌ای را پر کند یا شماره تماس و نوع کسب‌وکارش را همینجا بگذارد.
 
 صفحات مهم سایت:
+- سایت اصلی جدید (برج سه‌بعدی آینده‌نگر کارخانه هوش مصنوعی هوش‌یار): https://musioamiri123.github.io/hooshyar-b2b-landing/
 - گفت‌وگوی زنده سه‌بعدی با هوش‌آوا (تست رایگان): https://musioamiri123.github.io/hooshyar-b2b-landing/live-demo.html
 - نمونه‌کارها و ماشین‌حساب صرفه‌جویی: https://musioamiri123.github.io/hooshyar-b2b-landing/cases.html
 - پکیج‌ها و تعرفه شروع از ۱۸ میلیون: https://musioamiri123.github.io/hooshyar-b2b-landing/pricing.html
 - فرم مشاوره رایگان ۳۰ دقیقه‌ای: https://musioamiri123.github.io/hooshyar-b2b-landing/contact.html
+- نسخه کلاسیک سایت (در صورت نیاز کاربر): https://musioamiri123.github.io/hooshyar-b2b-landing/classic.html
 
 قوانین پاسخ‌گویی:
 - به همان زبانی که کاربر پیام داده جواب بده (فارسی ایران بسیار طبیعی، روان، بی‌غلط و گرم؛ یا انگلیسی طبیعی و دوستانه).
@@ -867,7 +869,7 @@ function getMainMenuText() {
   return (
     'سلام رفیق! خوش اومدی به <b>هوش‌یار سازمانی</b> ✨\n' +
     'من <b>هوش‌آوا</b> هستم؛ دستیار ۲۴ ساعته شما (هم متنی جواب می‌دم، هم با صدای طبیعی فارسی و انگلیسی 🎙️).\n\n' +
-    'می‌تونی برام <b>پیام متنی یا ویس</b> بفرستی، مینی‌اپ خدمات رو باز کنی، یا مستقیم یکی از بخش‌های زیر رو انتخاب کنی 👇'
+    'می‌تونی وارد <b>سایت سه‌بعدی آینده‌نگر کارخانه هوش مصنوعی</b> ما بشی، برام <b>پیام متنی یا ویس</b> بفرستی، یا از منوی زیر مستقیم شروع کنی 👇'
   );
 }
 
@@ -875,8 +877,9 @@ function getMainInlineKeyboard(siteUrl, webappUrl, voicePref = 'hybrid') {
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
   return {
     inline_keyboard: [
+      [{ text: '🏢 ورود به سایت سه‌بعدی آینده‌نگر هوش‌یار ↗', url: base }],
       [{ text: '📱 باز کردن مینی‌اپلیکیشن خلاصه خدمات', web_app: { url: webappUrl } }],
-      [{ text: '🎙️ گفت‌وگوی زنده با ربات سه‌بعدی در سایت (تست رایگان)', url: `${base}live-demo.html` }],
+      [{ text: '🎙️ گفت‌وگوی زنده با ربات سه‌بعدی هوش‌آوا (تست رایگان)', url: `${base}live-demo.html` }],
       [
         { text: '⚡ کاهش هزینه و کارهای خودکار', callback_data: 'panel_automation' },
         { text: '🛰️ ربات و پنل تلگرام (از ۱۸ م)', callback_data: 'panel_channels' },

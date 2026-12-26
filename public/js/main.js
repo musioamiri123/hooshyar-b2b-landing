@@ -230,7 +230,7 @@ function renderServiceDetailPage(lang) {
       </div>
       <div class="service-hero-body">
         <div class="service-hero-top-row">
-          <a href="./index.html" class="service-back-link">${ui.backHome}</a>
+          <a href="./" class="service-back-link">${ui.backHome}</a>
           <span class="section-kicker">${svc.bannerKicker}</span>
         </div>
         <h1>${svc.bannerTitle}</h1>

@@ -58,13 +58,13 @@ export function mountSiteShell(activePage = 'home') {
 
       <header class="site-header" id="site-header">
         <div class="container header-inner">
-          <a href="./index.html" class="brand" aria-label="Home">
+          <a href="./" class="brand" aria-label="Home">
             <span class="brand-mark" aria-hidden="true">${BRAND_LOGO_SVG}</span>
             <span class="brand-name" data-brand-name>${BRAND_NAME.fa}</span>
           </a>
 
           <nav class="main-nav" aria-label="Main navigation">
-            <a href="./index.html" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+            <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه ۳D</a>
             <a href="./service.html?id=automation" class="${activePage === 'service' ? 'is-active' : ''}" data-i18n="nav.services">خدمات ما</a>
             <a href="./live-demo.html" class="nav-live-pill ${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
             <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
@@ -126,11 +126,12 @@ export function mountSiteShell(activePage = 'home') {
               <div class="drawer-group">
                 <p class="drawer-group-title" data-i18n="nav.drawerMoreGroup">بخش‌های سایت</p>
                 <div class="drawer-links">
-                  <a href="./index.html" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+                  <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه ۳D</a>
                   <a href="./live-demo.html" class="${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
                   <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
                   <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
                   <a href="./contact.html" class="${activePage === 'contact' ? 'is-active' : ''}" data-i18n="nav.contact">مشاوره رایگان</a>
+                  <a href="./classic.html">نسخه کلاسیک سایت</a>
                 </div>
                 <div class="mobile-nav-cta-wrap">
                   <a href="./contact.html" class="btn btn-primary btn-md btn-full" data-i18n="nav.cta">مشاوره رایگان</a>
@@ -150,7 +151,7 @@ export function mountSiteShell(activePage = 'home') {
         <div class="container">
           <div class="footer-top">
             <div class="footer-brand">
-              <a href="./index.html" class="brand" aria-label="Home">
+              <a href="./" class="brand" aria-label="Home">
                 <span class="brand-mark brand-mark-sm" aria-hidden="true">${BRAND_LOGO_SVG}</span>
                 <span class="brand-name" data-brand-name>${BRAND_NAME.fa}</span>
               </a>
@@ -158,12 +159,13 @@ export function mountSiteShell(activePage = 'home') {
             </div>
 
             <nav class="footer-nav" aria-label="Footer navigation">
-              <a href="./index.html" data-i18n="nav.home">خانه</a>
+              <a href="./" data-i18n="nav.home">خانه ۳D</a>
               <a href="./service.html?id=automation" data-i18n="nav.services">خدمات ما</a>
               <a href="./live-demo.html" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
               <a href="./cases.html" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
               <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
               <a href="./contact.html" data-i18n="nav.contact">مشاوره رایگان</a>
+              <a href="./classic.html">نسخه کلاسیک</a>
               <a href="https://www.youtube.com/@mostafa.amirii" target="_blank" rel="noopener noreferrer me">YouTube</a>
               <a href="https://www.instagram.com/musioamiri" target="_blank" rel="noopener noreferrer me">Instagram</a>
               <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener noreferrer me">Telegram AI</a>
