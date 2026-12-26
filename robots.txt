@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://musioamiri123.github.io/hooshyar-b2b-landing/sitemap.xml
