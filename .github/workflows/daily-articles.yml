@@ -1,0 +1,77 @@
+name: Publish Daily AI Articles (10 AM & 10 PM Tehran)
+
+on:
+  schedule:
+    # 06:30 UTC = 10:00 AM Asia/Tehran (+03:30)
+    # 18:30 UTC = 10:00 PM Asia/Tehran (+03:30)
+    - cron: '30 6,18 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Article focus slot (auto / morning / evening)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-articles-pages
+  cancel-in-progress: false
+
+jobs:
+  generate-and-commit:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python Pillow for WebP/JPG cover optimization
+        run: python3 -m pip install --quiet pillow
+
+      - name: Generate & publish fresh Persian AI article + cover artwork
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          POST_SLOT: ${{ inputs.slot || '' }}
+        run: node scripts/auto-generate-post.mjs
+
+      - name: Commit & push new article to main
+        run: |
+          git config user.name "HooshYar AI Publisher"
+          git config user.email "bot@hooshyar-ai.local"
+          git add public/
+          if git diff --cached --quiet; then
+            echo "No new article changes to commit."
+            exit 0
+          fi
+          git commit -m "content: publish scheduled daily AI article ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git push origin main
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload updated public directory
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './public'
+
+      - name: Deploy updated site to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
