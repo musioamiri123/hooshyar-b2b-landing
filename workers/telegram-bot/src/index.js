@@ -62,6 +62,7 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 
 صفحات مهم سایت:
 - سایت اصلی جدید (برج سه‌بعدی آینده‌نگر کارخانه هوش مصنوعی هوش‌یار): https://musioamiri123.github.io/hooshyar-b2b-landing/
+- مجله و مقاله‌های روزانه (هر روز ۲ پست تازه درباره AI، اتوماسیون و موضوعات یوتیوب/اینستاگرام): https://musioamiri123.github.io/hooshyar-b2b-landing/blog.html
 - گفت‌وگوی زنده سه‌بعدی با هوش‌آوا (تست رایگان): https://musioamiri123.github.io/hooshyar-b2b-landing/live-demo.html
 - نمونه‌کارها و ماشین‌حساب صرفه‌جویی: https://musioamiri123.github.io/hooshyar-b2b-landing/cases.html
 - پکیج‌ها و تعرفه شروع از ۱۸ میلیون: https://musioamiri123.github.io/hooshyar-b2b-landing/pricing.html
@@ -878,6 +879,7 @@ function getMainInlineKeyboard(siteUrl, webappUrl, voicePref = 'hybrid') {
   return {
     inline_keyboard: [
       [{ text: '🏢 ورود به سایت سه‌بعدی آینده‌نگر هوش‌یار ↗', url: base }],
+      [{ text: '📰 مجله و مقاله‌های روزانه (۱۰ صبح و ۱۰ شب) ↗', url: `${base}blog.html` }],
       [{ text: '📱 باز کردن مینی‌اپلیکیشن خلاصه خدمات', web_app: { url: webappUrl } }],
       [{ text: '🎙️ گفت‌وگوی زنده با ربات سه‌بعدی هوش‌آوا (تست رایگان)', url: `${base}live-demo.html` }],
       [

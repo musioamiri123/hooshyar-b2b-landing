@@ -31,6 +31,7 @@
 
 ## دموهای زنده و راه‌های ارتباطی (Live Demos & Contact)
 - **برج سه‌بعدی آینده‌نگر هوش‌یار (دفتر فرماندهی تا کارخانه ربات‌ها):** https://musioamiri123.github.io/hooshyar-b2b-landing/
+- **مجله و مقاله‌های روزانه (انتشار ۲ پست جدید هر روز ساعت ۱۰ صبح و ۱۰ شب درباره AI، اتوماسیون، یوتیوب و اینستاگرام):** https://musioamiri123.github.io/hooshyar-b2b-landing/blog.html
 - **گفت‌وگوی زنده با ربات صوتی سه‌بعدی هوش‌آوا (تست رایگان، به‌زودی ویژه اعضای VIP):** https://musioamiri123.github.io/hooshyar-b2b-landing/live-demo.html
 - **ماشین‌حساب صرفه‌جویی و نمونه‌کارها:** https://musioamiri123.github.io/hooshyar-b2b-landing/cases.html
 - **رزرو مشاوره رایگان ۳۰ دقیقه‌ای:** https://musioamiri123.github.io/hooshyar-b2b-landing/contact.html

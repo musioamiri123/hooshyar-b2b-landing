@@ -22,6 +22,7 @@ const COPY = {
       hq: 'دفتر فرماندهی',
       factory: 'کارخانه ربات‌ها',
       core: 'هسته کوانتومی',
+      blog: 'مقاله‌ها',
     },
     sound: {
       off: 'موزیک: خاموش',
@@ -49,6 +50,7 @@ const COPY = {
       m3Lbl: 'عملکرد بی‌وقفه ایجنت‌های AI',
       formCta: 'پر کردن فرم مشاوره رایگان',
       tgCta: 'ربات تلگرام @hoshyar_helpbot ↗',
+      blogCta: 'مجله و مقاله‌های روزانه ↗',
       pricingCta: 'تعرفه‌ها و پکیج‌ها ↗',
       casesCta: 'نمونه‌کار و ماشین‌حساب ↗',
       classicCta: 'نسخه کلاسیک سایت ↗',
@@ -143,6 +145,7 @@ const COPY = {
       hq: 'Command HQ',
       factory: 'Robot Floors',
       core: 'Quantum Core',
+      blog: 'Articles',
     },
     sound: {
       off: 'Music: Off',
@@ -170,6 +173,7 @@ const COPY = {
       m3Lbl: 'Non-Stop Autonomous AI Agents',
       formCta: 'Book Free Consultation',
       tgCta: 'Telegram Bot @hoshyar_helpbot ↗',
+      blogCta: 'Daily AI Articles ↗',
       pricingCta: 'Pricing & Packages ↗',
       casesCta: 'Cases & ROI Calculator ↗',
       classicCta: 'Classic Website ↗',
@@ -282,7 +286,7 @@ const hudElevMeters = document.getElementById('hud-elev-meters');
 const railBeam = document.getElementById('rail-beam');
 const railButtonsWrap = document.getElementById('rail-buttons');
 const scrollHint = document.getElementById('scroll-hint');
-const chapterBtns = Array.from(document.querySelectorAll('.hud-chapter-btn'));
+const chapterBtns = Array.from(document.querySelectorAll('button.hud-chapter-btn[data-floor-jump]'));
 
 const soundToggle = document.getElementById('sound-toggle');
 const soundLabel = document.getElementById('sound-label');

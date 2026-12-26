@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "from-simple-chat-to-autonomous-ai-agents",
+    "title": "از چت ساده تا ایجنت‌های خودمختار AI: ۵ مهارت عملی برای مدیران و تولیدکنندگان محتوا",
+    "excerpt": "دوران پرسیدن سوال‌های ساده از چت‌بات‌ها تمام شده است. بر اساس تجربه‌های آموزشی کانال یوتیوب و اینستاگرام مصطفی امیری، ببینید چطور ایجنت‌های هوش مصنوعی، پرامپت‌نویسی درست و ابزارهای Google AI Studio سرعت کار شما را چند برابر می‌کنند.",
+    "category": "تولید محتوا و یوتیوب",
+    "persianDate": "۵ دی ۱۴۰۵",
+    "publishedAt": "2026-12-26T22:00:00+03:30",
+    "readMinutes": 5,
+    "tags": [
+      "ایجنت هوش مصنوعی",
+      "پرامپت‌نویسی",
+      "Google AI Studio",
+      "یوتیوب مصطفی امیری",
+      "تولید محتوا"
+    ],
+    "image": "assets/blog/from-simple-chat-to-autonomous-ai-agents.webp",
+    "ogImage": "assets/blog/from-simple-chat-to-autonomous-ai-agents.jpg"
+  },
+  {
+    "slug": "telegram-ai-bot-cost-reduction",
+    "title": "چطور یک ربات پاسخ‌گوی هوشمند تلگرام هزینه‌های پشتیبانی کسب‌وکار را تا ۶۰٪ کم می‌کند؟",
+    "excerpt": "بسیاری از کسب‌وکارها هر روز ده‌ها مشتری را فقط به خاطر پاسخ دیرهنگام در دایرکت و تلگرام از دست می‌دهند. ببینید چطور یک سیستم اتوماسیون و پنل مدیریتی تلگرام (شروع از ۱۸ میلیون تومان) ۲۴ ساعته فروش و پشتیبانی شما را خودکار می‌کند.",
+    "category": "ربات و پنل تلگرام",
+    "persianDate": "۵ دی ۱۴۰۵",
+    "publishedAt": "2026-12-26T10:00:00+03:30",
+    "readMinutes": 4,
+    "tags": [
+      "اتوماسیون تلگرام",
+      "کاهش هزینه",
+      "پنل مدیریتی",
+      "ربات هوشمند",
+      "هوش‌یار سازمانی"
+    ],
+    "image": "assets/blog/telegram-ai-bot-cost-reduction.webp",
+    "ogImage": "assets/blog/telegram-ai-bot-cost-reduction.jpg"
+  }
+]
