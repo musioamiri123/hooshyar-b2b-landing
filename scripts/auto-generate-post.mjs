@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * HooshYar AI — Autonomous Daily Article & Cover Artwork Generator
- * Runs on GitHub Actions twice daily (10:00 AM & 10:00 PM Asia/Tehran)
- * Uses Gemini Interactions API (gemini-helium / gemini-3.5-flash-lite + gemini-nano-banana-2.1)
- * and pipes into scripts/publish-post.mjs for WebP/JPG optimization, SEO HTML, JSON, and sitemap sync.
+ * HooshYar AI — Autonomous & On-Demand Daily Article & Cover Artwork Generator
+ * Supports:
+ * - Scheduled 10:00 AM (morning business) & 10:00 PM (evening creator/YouTube) Tehran runs
+ * - On-demand custom topic / 1-line idea / URL source dispatched straight from Mostafa's Telegram group
+ * Uses Gemini Interactions API for Persian text + Free Cloudflare Flux-1-Schnell for bespoke cover art.
  */
 
 import fs from 'node:fs';
@@ -16,6 +17,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const DATA_FILE = path.join(ROOT, 'public', 'data', 'posts.json');
+const META_OUT_FILE = path.join(os.tmpdir(), 'published-post-meta.json');
+const SITE_BASE = 'https://musioamiri123.github.io/hooshyar-b2b-landing';
+
 const FALLBACK_COVERS = [
   path.join(ROOT, 'public', 'assets', 'scenes', 'fl00-hq.webp'),
   path.join(ROOT, 'public', 'assets', 'scenes', 'fl01-agents.webp'),
@@ -31,6 +35,8 @@ if (!API_KEY) {
   process.exit(1);
 }
 
+const CF_COVER_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/generate-cover';
+const BLOG_IMAGE_SECRET = (process.env.BLOG_IMAGE_SECRET || '').trim();
 const INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
 function extractTextFromInteraction(payload) {
@@ -84,24 +90,64 @@ function getTehranNow() {
     year: 'numeric',
     timeZone: 'Asia/Tehran',
   }).format(now);
-  // Format ISO with +03:30 offset
   const tehranMs = now.getTime() + 3.5 * 60 * 60 * 1000;
   const iso = new Date(tehranMs).toISOString().replace('Z', '+03:30');
   return { tehranHour, persianDate, iso };
 }
 
-async function generateArticleJson(existingPosts, slot) {
+/**
+ * If Mostafa pastes a reference URL inside his Telegram custom topic,
+ * safely fetch a clean text excerpt from that URL to ground the article.
+ */
+async function fetchSourceContextIfPresent(customTopic) {
+  const urlMatch = String(customTopic || '').match(/https?:\/\/[^\s<>"']+/i);
+  if (!urlMatch) return '';
+  const url = urlMatch[0];
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'HooshYarAI-EditorialBot/1.0' },
+    });
+    clearTimeout(timer);
+    if (!res.ok) return '';
+    const html = await res.text();
+    const stripped = html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 4500);
+    return stripped ? `\n\nمتن استخراج‌شده از لینک منبع (${url}):\n${stripped}` : '';
+  } catch (err) {
+    console.warn('Source URL fetch skipped:', err.message);
+    return '';
+  }
+}
+
+async function generateArticleJson(existingPosts, slot, customTopic) {
   const existingTitles = existingPosts.map((p) => `- ${p.slug}: ${p.title}`).join('\n');
-  const slotGuidance =
-    slot === 'morning'
-      ? `نوبت صبح (تمرکز روی کسب‌وکار و خدمات هوش‌یار سازمانی): یک موضوع کاملاً جدید و کاربردی درباره کاهش هزینه‌های کسب‌وکار با هوش مصنوعی، ساخت ربات و پنل مدیریتی تلگرام (شروع از ۱۸ میلیون تومان)، پاسخ‌گویی صوتی و متنی ۲۴ ساعته (هوش‌آوا ۳D)، خودکارسازی سفارش‌ها و انبار و گزارش روزانه، آموزش ۲۵ دقیقه‌ای پرسنل یا تولید محتوای صنعتی انتخاب کن.`
-      : `نوبت شب (تمرکز روی محتوای یوتیوب @mostafa.amirii و اینستاگرام @musioamiri مصطفی امیری): یک موضوع کاملاً جدید و جذاب درباره ایجنت‌های خودمختار AI، اصول پرامپت‌نویسی ساده فارسی، ابزارهای Google AI Studio (پادکست، ویدیو، کدنویسی)، تحلیل بازار با TradingView AI، فیلم‌برداری و تدوین ویدیو با موبایل/آیفون، بررسی گجت‌های روز (عینک هوشمند Ray-Ban Meta، آیفون، جایگزین‌های رایگان ادوبی) یا روندهای جدید هوش مصنوعی انتخاب کن.`;
+  let slotGuidance = '';
+
+  if (customTopic) {
+    const sourceText = await fetchSourceContextIfPresent(customTopic);
+    slotGuidance = `دستور مستقیم و اختصاصی مصطفی امیری از پنل تلگرام (اولویت ۱۰۰٪ با همین موضوع/منبع است):
+«${customTopic}»${sourceText}
+
+یک مقاله جذاب، خواندنی، دقیق و کاربردی دقیقاً بر اساس همین موضوع یا منبع بالا بنویس و در پایان به‌شکل طبیعی به خدمات هوش‌یار سازمانی، ربات تلگرام @hoshyar_helpbot یا یوتیوب @mostafa.amirii ارتباطش بده.`;
+  } else if (slot === 'morning') {
+    slotGuidance = `نوبت صبح (تمرکز روی کسب‌وکار و خدمات هوش‌یار سازمانی): یک موضوع کاملاً جدید و کاربردی درباره کاهش هزینه‌های کسب‌وکار با هوش مصنوعی، ساخت ربات و پنل مدیریتی تلگرام (شروع از ۱۸ میلیون تومان)، پاسخ‌گویی صوتی و متنی ۲۴ ساعته (هوش‌آوا ۳D)، خودکارسازی سفارش‌ها و انبار و گزارش روزانه، آموزش ۲۵ دقیقه‌ای پرسنل یا تولید محتوای صنعتی انتخاب کن.`;
+  } else {
+    slotGuidance = `نوبت شب (تمرکز روی محتوای یوتیوب @mostafa.amirii و اینستاگرام @musioamiri مصطفی امیری): یک موضوع کاملاً جدید و جذاب درباره ایجنت‌های خودمختار AI، اصول پرامپت‌نویسی ساده فارسی، ابزارهای Google AI Studio (پادکست، ویدیو، کدنویسی)، تحلیل بازار با TradingView AI، فیلم‌برداری و تدوین ویدیو با موبایل/آیفون، بررسی گجت‌های روز (عینک هوشمند Ray-Ban Meta، آیفون، جایگزین‌های رایگان ادوبی) یا روندهای جدید هوش مصنوعی انتخاب کن.`;
+  }
 
   const prompt = `تو نویسنده ارشد محتوای فارسی وب‌سایت «هوش‌یار سازمانی» (بنیان‌گذار: مصطفی امیری | یوتیوب: @mostafa.amirii | اینستاگرام: @musioamiri | ربات تلگرام: @hoshyar_helpbot) هستی.
 
 ${slotGuidance}
 
-مقاله‌های قبلاً منتشرشده (موضوع و slug تکراری ننویس):
+مقاله‌های قبلاً منتشرشده (slug تکراری ننویس):
 ${existingTitles || '(هنوز مقاله‌ای نیست)'}
 
 فقط و فقط یک آبجکت JSON معتبر (بدون هیچ متن اضافه یا کدبلاک مارک‌داون) با دقیقاً این فیلدها برگردان:
@@ -147,11 +193,7 @@ ${existingTitles || '(هنوز مقاله‌ای نیست)'}
   throw lastErr || new Error('All Gemini text models failed');
 }
 
-const CF_COVER_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/generate-cover';
-const BLOG_IMAGE_SECRET = (process.env.BLOG_IMAGE_SECRET || '').trim();
-
 async function generateCoverImage(imagePrompt, slug) {
-  // 1. Try Cloudflare Workers AI Flux-1-Schnell first (free daily neurons, bespoke high-res artwork)
   if (BLOG_IMAGE_SECRET) {
     try {
       const res = await fetch(CF_COVER_URL, {
@@ -175,7 +217,6 @@ async function generateCoverImage(imagePrompt, slug) {
     }
   }
 
-  // 2. Try Gemini image models (if key has paid tier image quota)
   const models = ['gemini-nano-banana-2.1', 'gemini-3.1-flash-lite-image'];
   for (const model of models) {
     try {
@@ -197,7 +238,6 @@ async function generateCoverImage(imagePrompt, slug) {
     }
   }
 
-  // 3. Last-resort futuristic fallback cover
   const fallback = FALLBACK_COVERS[Math.floor(Math.random() * FALLBACK_COVERS.length)];
   console.warn(`Falling back to futuristic cover: ${fallback}`);
   return fallback;
@@ -214,13 +254,19 @@ async function main() {
   }
 
   const { tehranHour, persianDate, iso } = getTehranNow();
+  const customTopic = (process.env.CUSTOM_TOPIC || '').trim();
   const forcedSlot = (process.env.POST_SLOT || '').toLowerCase();
-  const slot = forcedSlot === 'morning' || forcedSlot === 'evening' ? forcedSlot : tehranHour < 16 ? 'morning' : 'evening';
+  const slot = customTopic
+    ? 'custom'
+    : forcedSlot === 'morning' || forcedSlot === 'evening'
+      ? forcedSlot
+      : tehranHour < 16
+        ? 'morning'
+        : 'evening';
 
   console.log(`Generating ${slot} post for ${persianDate} (${iso})...`);
-  const draft = await generateArticleJson(existing, slot);
+  const draft = await generateArticleJson(existing, slot, customTopic);
 
-  // Guarantee unique slug
   let baseSlug = String(draft.slug || `hooshyar-post-${Date.now()}`)
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-')
@@ -229,7 +275,7 @@ async function main() {
   const existingSlugs = new Set(existing.map((p) => p.slug));
   let slug = baseSlug;
   if (existingSlugs.has(slug)) {
-    slug = `${baseSlug}-${iso.slice(0, 10)}`;
+    slug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
   }
 
   const coverPath = await generateCoverImage(
@@ -257,6 +303,21 @@ async function main() {
   fs.writeFileSync(tmpJson, JSON.stringify(postPayload, null, 2), 'utf8');
 
   execFileSync('node', [path.join(ROOT, 'scripts', 'publish-post.mjs'), tmpJson], { stdio: 'inherit' });
+
+  // Export metadata for post-deploy Telegram owner notification
+  fs.writeFileSync(
+    META_OUT_FILE,
+    JSON.stringify({
+      slug,
+      title: postPayload.title,
+      category: postPayload.category,
+      persianDate,
+      slot,
+      url: `${SITE_BASE}/posts/${encodeURIComponent(slug)}.html`,
+      blogUrl: `${SITE_BASE}/blog.html`,
+    }),
+    'utf8'
+  );
 }
 
 main().catch((err) => {

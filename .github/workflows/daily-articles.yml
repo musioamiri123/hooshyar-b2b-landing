@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Article focus slot (auto / morning / evening)'
+        description: 'Article focus slot (auto / morning / evening / custom)'
         required: false
         default: 'auto'
         type: choice
@@ -16,6 +16,12 @@ on:
           - auto
           - morning
           - evening
+          - custom
+      custom_topic:
+        description: 'Optional custom idea, one-liner, or reference URL from Telegram admin'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -51,6 +57,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BLOG_IMAGE_SECRET: ${{ secrets.BLOG_IMAGE_SECRET }}
           POST_SLOT: ${{ inputs.slot || '' }}
+          CUSTOM_TOPIC: ${{ inputs.custom_topic || '' }}
         run: node scripts/auto-generate-post.mjs
 
       - name: Commit & push new article to main
@@ -62,7 +69,7 @@ jobs:
             echo "No new article changes to commit."
             exit 0
           fi
-          git commit -m "content: publish scheduled daily AI article ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git commit -m "content: publish daily AI article ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           git push origin main
 
       - name: Setup GitHub Pages
@@ -76,3 +83,15 @@ jobs:
       - name: Deploy updated site to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Notify owner Telegram group with live published URL
+        if: success()
+        env:
+          BLOG_IMAGE_SECRET: ${{ secrets.BLOG_IMAGE_SECRET }}
+        run: |
+          if [ -f /tmp/published-post-meta.json ] && [ -n "$BLOG_IMAGE_SECRET" ]; then
+            curl -sS -X POST "https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/notify-post-published" \
+              -H "Content-Type: application/json" \
+              -H "X-Blog-Secret: $BLOG_IMAGE_SECRET" \
+              --data-binary @/tmp/published-post-meta.json || true
+          fi

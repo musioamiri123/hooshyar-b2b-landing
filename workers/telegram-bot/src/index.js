@@ -186,6 +186,7 @@ async function getSecretFromEnvOrKv(env, envKey, kvKey) {
 async function getOwnerChatId(env) { return getSecretFromEnvOrKv(env, 'OWNER_CHAT_ID', 'config:owner_chat_id'); }
 async function getBotToken(env) { return getSecretFromEnvOrKv(env, 'TELEGRAM_BOT_TOKEN', 'secret:tg_bot_token'); }
 async function getWebhookSecret(env) { return getSecretFromEnvOrKv(env, 'TELEGRAM_WEBHOOK_SECRET', 'secret:tg_webhook_secret'); }
+async function getGhDispatchToken(env) { return getSecretFromEnvOrKv(env, 'GH_DISPATCH_TOKEN', 'secret:gh_dispatch_token'); }
 
 async function getVoiceProviderConfig(env) {
   const [geminiKey, elevenKey, openaiKey] = await Promise.all([
@@ -1236,6 +1237,46 @@ async function handleTelegramUpdate(update, env, ctx) {
       return;
     }
 
+    if (key.startsWith('admin:')) {
+      const ownerChatId = await getOwnerChatId(env);
+      if (!ownerChatId || String(ownerChatId) !== String(chatId)) {
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'این بخش مخصوص پنل شخصی مدیر است.' }).catch(() => {}));
+        return;
+      }
+      const action = key.slice('admin:'.length);
+      ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}));
+
+      if (action === 'menu') {
+        await sendOwnerAdminPanel(env, chatId, siteUrl);
+      } else if (action === 'post_custom') {
+        if (env.BOT_STATE) {
+          await env.BOT_STATE.put(`admin:awaiting_post:${chatId}`, '1', { expirationTtl: 600 });
+        }
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text:
+            '✍️ <b>ساخت پست اختصاصی با موضوع یا منبع شما</b>\n\n' +
+            'موضوع، یک خط ایده، یا لینک منبعی که تو ذهنتونه رو همینجا <b>بنویسید یا ویس بفرستید</b> 🎙️\n' +
+            'به‌محض ارسال، مقاله کامل + عکس آینده‌نگر اختصاصی ساخته و مستقیم روی سایت منتشر می‌شه و لینکش همینجا میاد ✨',
+          reply_markup: { inline_keyboard: [[{ text: '❌ انصراف', callback_data: 'admin:cancel_post' }]] },
+        });
+      } else if (action === 'cancel_post') {
+        if (env.BOT_STATE) await env.BOT_STATE.delete(`admin:awaiting_post:${chatId}`);
+        await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'ساخت پست جدید لغو شد.' });
+      } else if (action === 'post_morning' || action === 'post_evening') {
+        const slot = action === 'post_morning' ? 'morning' : 'evening';
+        await handleOwnerDispatchPost(env, chatId, { slot, customTopic: '' });
+      } else if (action === 'stats') {
+        await handleOwnerStatsReport(env, chatId);
+      } else if (action === 'leads') {
+        await handleOwnerLeadsReport(env, chatId);
+      } else if (action === 'chats') {
+        await handleOwnerChatsList(env, chatId);
+      }
+      return;
+    }
+
     ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}));
     if (!chatId) return;
 
@@ -1275,12 +1316,16 @@ async function handleTelegramUpdate(update, env, ctx) {
   const chatId = msg.chat.id;
   const isPrivate = (msg.chat.type || 'private') === 'private';
 
+  const ownerChatIdEarly = await getOwnerChatId(env);
+  const isOwnerChat = Boolean(ownerChatIdEarly && String(ownerChatIdEarly) === String(chatId));
+  const awaitingCustomPost = isOwnerChat && env.BOT_STATE ? Boolean(await env.BOT_STATE.get(`admin:awaiting_post:${chatId}`)) : false;
+
   let rawText = (msg.text || msg.caption || '').trim();
   let incomingWasVoice = false;
 
   if (!rawText && (msg.voice?.file_id || msg.audio?.file_id)) {
     const isReplyToBot = msg.reply_to_message?.from?.username?.toLowerCase() === botUsername;
-    if (!isPrivate && !isReplyToBot) return;
+    if (!isPrivate && !isReplyToBot && !awaitingCustomPost) return;
     incomingWasVoice = true;
     ctx.waitUntil(telegramApi(env, 'sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}));
     const transcribed = await transcribeTelegramVoice(env, msg.voice?.file_id || msg.audio?.file_id, msg.voice?.mime_type || msg.audio?.mime_type || 'audio/ogg');
@@ -1294,6 +1339,13 @@ async function handleTelegramUpdate(update, env, ctx) {
   if (!rawText) return;
   const lower = rawText.toLowerCase();
 
+  // If owner group is waiting for a custom post idea/source (text OR voice), dispatch right away!
+  if (awaitingCustomPost && !rawText.startsWith('/')) {
+    if (env.BOT_STATE) await env.BOT_STATE.delete(`admin:awaiting_post:${chatId}`);
+    await handleOwnerDispatchPost(env, chatId, { slot: 'custom', customTopic: rawText });
+    return;
+  }
+
   if (!isPrivate && !incomingWasVoice) {
     const isCommand = rawText.startsWith('/');
     const isMentioned = lower.includes(`@${botUsername}`);
@@ -1303,10 +1355,38 @@ async function handleTelegramUpdate(update, env, ctx) {
 
   const cmd = lower.split(/\s+/)[0].replace(`@${botUsername}`, '');
 
+  // Owner Admin Panel & Instant Post Publisher commands (/admin, /panel, /post)
+  if (cmd === '/admin' || cmd === '/panel' || cmd === '/post') {
+    if (!isOwnerChat) {
+      await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'این بخش مخصوص پنل شخصی مدیریت است.' });
+      return;
+    }
+    if (cmd === '/admin' || cmd === '/panel') {
+      await sendOwnerAdminPanel(env, chatId, siteUrl);
+      return;
+    }
+    const inlineTopic = rawText.replace(/^\/post(?:@\S+)?/i, '').trim();
+    if (!inlineTopic) {
+      if (env.BOT_STATE) {
+        await env.BOT_STATE.put(`admin:awaiting_post:${chatId}`, '1', { expirationTtl: 600 });
+      }
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text:
+          '✍️ <b>موضوع، یک خط ایده، یا لینک منبع پست جدید رو بفرست</b> (متنی یا <b>ویس</b> 🎙️)\n\n' +
+          '💡 همچنین می‌تونی مستقیم یک‌خطی بنویسی:\n<code>/post بررسی کاربرد عینک Ray-Ban Meta در تولید محتوا</code>',
+        reply_markup: { inline_keyboard: [[{ text: '❌ انصراف', callback_data: 'admin:cancel_post' }]] },
+      });
+    } else {
+      await handleOwnerDispatchPost(env, chatId, { slot: 'custom', customTopic: inlineTopic });
+    }
+    return;
+  }
+
   // Owner CRM & Chat Archive commands
   if (cmd === '/leads' || cmd === '/stats' || cmd === '/chats' || cmd === '/chat') {
-    const ownerChatId = await getOwnerChatId(env);
-    if (!ownerChatId || String(ownerChatId) !== String(chatId)) {
+    if (!isOwnerChat) {
       await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'این دستور مخصوص گروه مدیریت است.' });
       return;
     }
@@ -1325,6 +1405,10 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 
   if (cmd === '/start' || cmd === '/help' || cmd === '/menu') {
+    if (isOwnerChat) {
+      await sendOwnerAdminPanel(env, chatId, siteUrl);
+      return;
+    }
     const voicePref = await getChatVoicePref(env, chatId);
     if (isPrivate) {
       await telegramApi(env, 'sendMessage', {
@@ -1515,6 +1599,91 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 }
 
+async function sendOwnerAdminPanel(env, chatId, siteUrl) {
+  const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
+  await telegramApi(env, 'sendMessage', {
+    chat_id: chatId,
+    parse_mode: 'HTML',
+    text:
+      '🛠️ <b>پنل فرماندهی شخصی مصطفی امیری (هوش‌یار سازمانی)</b>\n\n' +
+      'از اینجا می‌تونی با یک کلیک یا یک خط دستور <code>/post موضوع یا لینک</code> (یا حتی ویس!) بلافاصله مقاله جدید با عکس اختصاصی روی سایت منتشر کنی، یا آمار و سرنخ‌ها رو ببینی 👇',
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: '📝 ساخت پست جدید با موضوع یا منبع دلخواه', callback_data: 'admin:post_custom' }],
+        [
+          { text: '⚡ پست فوری (کسب‌وکار)', callback_data: 'admin:post_morning' },
+          { text: '🎬 پست فوری (یوتیوب/اینستا)', callback_data: 'admin:post_evening' },
+        ],
+        [
+          { text: '📊 آمار امروز', callback_data: 'admin:stats' },
+          { text: '📋 سرنخ‌ها', callback_data: 'admin:leads' },
+          { text: '💬 چت‌ها', callback_data: 'admin:chats' },
+        ],
+        [{ text: '📰 مشاهده مجله سایت ↗', url: `${base}blog.html` }],
+      ],
+    },
+  });
+}
+
+async function handleOwnerDispatchPost(env, chatId, { slot = 'custom', customTopic = '' }) {
+  const ghToken = await getGhDispatchToken(env);
+  if (!ghToken) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text:
+        '⚠️ <b>توکن اتصال گیت‌هاب هنوز ثبت نشده است.</b>\n' +
+        'برای فعال شدن انتشار فوری از تلگرام، کلید دسترسی Actions گیت‌هاب را ثبت کنید تا دستور شما مستقیم اجرا شود.',
+    });
+    return;
+  }
+
+  const cleanTopic = sanitizeText(customTopic, 900);
+  const res = await fetch(
+    'https://api.github.com/repos/musioamiri123/hooshyar-b2b-landing/actions/workflows/daily-articles.yml/dispatches',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        'User-Agent': 'HooshYar-Telegram-Admin/1.0',
+      },
+      body: JSON.stringify({
+        ref: 'main',
+        inputs: {
+          slot: cleanTopic ? 'custom' : slot,
+          custom_topic: cleanTopic,
+        },
+      }),
+    },
+  );
+
+  if (res.status === 204 || res.ok) {
+    const label = cleanTopic
+      ? `موضوع/منبع شما:\n«${escapeHtml(cleanTopic)}»`
+      : slot === 'morning'
+        ? 'موضوع خودکار کسب‌وکار و اتوماسیون'
+        : 'موضوع خودکار یوتیوب و اینستاگرام';
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text:
+        `🚀 <b>دستور ساخت و انتشار مقاله ارسال شد!</b>\n\n` +
+        `📝 ${label}\n\n` +
+        `⏳ تا حدود ۴۵ ثانیه دیگه مقاله کامل + عکس اختصاصی ساخته و روی سایت منتشر می‌شه و لینکش همینجا براتون میاد ✨`,
+    });
+  } else {
+    const errText = await res.text().catch(() => '');
+    logJson('gh_dispatch_failed', { status: res.status, err: errText.slice(0, 240) });
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text: `❌ خطا در ارسال دستور به گیت‌هاب (کد ${res.status}). لطفاً دسترسی <code>Actions: Read and write</code> توکن را بررسی کنید.`,
+    });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1523,10 +1692,11 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const [ownerChatId, botToken, voiceCfg] = await Promise.all([
+      const [ownerChatId, botToken, voiceCfg, ghToken] = await Promise.all([
         getOwnerChatId(env),
         getBotToken(env),
         getVoiceProviderConfig(env),
+        getGhDispatchToken(env),
       ]);
       return jsonResponse(
         {
@@ -1543,6 +1713,7 @@ export default {
           persianDiacritization: voiceCfg.provider === 'gemini',
           miniCrmEnabled: true,
           liveVoiceDemoEnabled: voiceCfg.provider !== 'none',
+          adminPostDispatchReady: Boolean(ghToken),
           dailyTtsLimits: { telegram: TG_DAILY_TTS_LIMIT, webLiveDemo: WEB_LIVE_DAILY_VOICE_LIMIT },
         },
         200,
@@ -1595,6 +1766,43 @@ export default {
         logJson('flux_cover_error', { error: String(err?.message || err) });
         return jsonResponse({ ok: false, error: 'ai_generation_failed' }, 502, corsHeaders);
       }
+    }
+
+    if (url.pathname === '/api/notify-post-published' && request.method === 'POST') {
+      const expected = await getSecretFromEnvOrKv(env, 'BLOG_IMAGE_SECRET', 'secret:blog_image_key');
+      const provided = request.headers.get('X-Blog-Secret') || '';
+      if (!expected || !(await timingSafeEqualStr(provided, expected))) {
+        return jsonResponse({ ok: false, error: 'unauthorized' }, 401, corsHeaders);
+      }
+      const ownerChatId = await getOwnerChatId(env);
+      if (!ownerChatId) return jsonResponse({ ok: true, skipped: 'no_owner' }, 200, corsHeaders);
+      const body = await request.json().catch(() => ({}));
+      const title = sanitizeText(body?.title, 220);
+      const category = sanitizeText(body?.category, 80);
+      const persianDate = sanitizeText(body?.persianDate, 60);
+      const postUrl = sanitizeText(body?.url, 400);
+      const blogUrl = sanitizeText(body?.blogUrl, 400) || `${DEFAULT_SITE_URL}blog.html`;
+      if (title && postUrl) {
+        await telegramApi(env, 'sendMessage', {
+          chat_id: ownerChatId,
+          parse_mode: 'HTML',
+          text:
+            `✅ <b>مقاله جدید با عکس اختصاصی روی سایت منتشر شد!</b>\n\n` +
+            `📌 <b>${escapeHtml(title)}</b>\n` +
+            `🏷️ ${escapeHtml(category || 'هوش‌یار سازمانی')} · ${escapeHtml(persianDate || '')}\n\n` +
+            `🔗 ${escapeHtml(postUrl)}`,
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '📄 مشاهده مقاله جدید ↗', url: postUrl }],
+              [
+                { text: '📰 همه مقاله‌ها ↗', url: blogUrl },
+                { text: '📝 ساخت پست بعدی', callback_data: 'admin:post_custom' },
+              ],
+            ],
+          },
+        }).catch(() => {});
+      }
+      return jsonResponse({ ok: true }, 200, corsHeaders);
     }
 
     if (url.pathname === '/telegram/webhook' && request.method === 'POST') {
