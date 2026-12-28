@@ -1,15 +1,23 @@
 @font-face {
-  font-family: 'Aviny';
-  src: url('./fonts/Aviny.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Estedad-FD';
+  src: url('./fonts/Estedad-FD-VF.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Estedad-FD';
-  src: url('./fonts/Estedad-FD-VF.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Space Grotesk';
+  src: url('./fonts/SpaceGrotesk-500-700.woff2') format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('./fonts/Manrope-400-700.woff2') format('woff2');
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
@@ -69,9 +77,9 @@
   --shadow-button: 0 12px 26px rgba(30, 111, 107, 0.24);
 
   --font-fa-body: 'Estedad-FD', system-ui, -apple-system, sans-serif;
-  --font-fa-display: 'Aviny', 'Estedad-FD', system-ui, sans-serif;
-  --font-en-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-en-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-fa-display: 'Estedad-FD', system-ui, -apple-system, sans-serif;
+  --font-en-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-en-display: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
   --transition: 240ms cubic-bezier(0.22, 1, 0.36, 1);
   --header-height: 76px;
 }

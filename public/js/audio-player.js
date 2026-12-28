@@ -539,11 +539,6 @@ export function createAudioPlayer() {
   });
 
   updateUI();
-  if (!userPaused) {
-    tryPlaySync({ fromAutoplay: true });
-    // Ensure unlock listeners are armed right away in case play() promise resolves slowly
-    addUnlockListeners();
-  }
 
   return {
     setLanguage(lang) {

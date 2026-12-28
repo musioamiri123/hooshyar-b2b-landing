@@ -1,270 +1,416 @@
 import { createHooshYar3DScene } from './tower-scene3d.js';
+import { createTowerGuideBot } from './tower-guide-bot.js';
 
 const WORKER_BASE_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev';
 const WORKER_API_URL = `${WORKER_BASE_URL}/api/consultation`;
 const BG_MUSIC_SRC = './assets/lofi-background.mp3';
-const PAUSE_KEY = 'b2b_landing_audio_user_paused';
-const TIME_KEY = 'b2b_landing_audio_time';
+const LANG_STORAGE_KEY = 'b2b_landing_lang';
+const THEME_STORAGE_KEY = 'b2b_landing_theme';
 
 const FLOOR_META = [
-  { id: 'floor-0', code: '00', hud: 'FL 00 // HQ PENTHOUSE' },
-  { id: 'floor-1', code: '-01', hud: 'FL -01 // AI AGENTS VAULT' },
-  { id: 'floor-2', code: '-02', hud: 'FL -02 // ROBOTICS LINE' },
-  { id: 'floor-3', code: '-03', hud: 'FL -03 // HOOSHAVA LAB' },
-  { id: 'floor-4', code: '-04', hud: 'FL -04 // AI CINEMA STUDIO' },
-  { id: 'floor-5', code: '-05', hud: 'FL -05 // QUANTUM CORE' },
+  { id: 'floor-0', code: '00' },
+  { id: 'floor-1', code: '01' },
+  { id: 'floor-2', code: '02' },
+  { id: 'floor-3', code: '03' },
+  { id: 'floor-4', code: '04' },
+  { id: 'floor-5', code: '05' },
 ];
 
 const COPY = {
   fa: {
+    meta: {
+      title: 'هوش‌یار سازمانی | راهکارهای هوش مصنوعی و اتوماسیون برای کسب‌وکارها',
+      description:
+        'هوش‌یار سازمانی (مصطفی امیری): دستیار هوشمند تلگرام از ۱۸ میلیون تومان، خودکارسازی کسب‌وکار، دستیار صوتی سه‌بعدی هوش‌آوا، استودیو محتوا و آموزش عملی هوش مصنوعی.',
+    },
+    a11y: {
+      skip: 'رفتن به محتوای اصلی',
+      soundOff: 'پخش صدای پس‌زمینه (اختیاری)',
+      soundOn: 'قطع صدای پس‌زمینه',
+      themeToDark: 'تغییر به حالت تاریک',
+      themeToLight: 'تغییر به حالت روشن',
+      menuOpen: 'باز کردن منو',
+      menuClose: 'بستن منو',
+      close: 'بستن',
+    },
     brand: 'هوش‌یار سازمانی',
-    chapters: {
-      hq: 'دفتر فرماندهی',
-      factory: 'کارخانه ربات‌ها',
-      core: 'هسته کوانتومی',
-      blog: 'مقاله‌ها',
+    nav: {
+      home: 'خانه',
+      solutions: 'خدمات',
+      cases: 'نمونه‌کارها',
+      pricing: 'تعرفه‌ها',
+      journal: 'مجله',
+      consultation: 'مشاوره',
+      liveShortcut: 'تست زنده هوش‌آوا',
+      allServices: 'صفحه کامل خدمات',
     },
-    sound: {
-      off: 'موزیک: خاموش',
-      on: 'موزیک: روشن',
-    },
-    cta: {
-      book: 'مشاوره رایگان',
+    mobileMenu: {
+      pages: 'بخش‌های سایت',
+      floors: 'دسترسی سریع به کاورها',
+      telegram: 'ربات تلگرام \u2066@hoshyar_helpbot\u2069',
     },
     hero: {
-      kicker: 'FLOOR 00 // EXECUTIVE COMMAND HQ',
-      title: 'فرماندهی آینده؛ جایی که کارخانه هوش مصنوعی کسب‌وکارت را هدایت می‌کنیم',
-      lead: 'از دفتر مرکزی با آسانسور شیشه‌ای به طبقات پایین برو و ببین چطور ایجنت‌ها، ربات‌های هوشمند و پنل تلگرام (شروع از ۱۸ میلیون تومان) کسب‌وکارت را ۲۴ ساعته خودکار می‌کنند.',
-      exploreBtn: 'شروع فرود به طبقات کارخانه ↓',
-      voiceBtn: '🎙️ گفت‌وگوی زنده با هوش‌آوا',
-      scrollHint: 'SCROLL TO DESCEND // برای رفتن به طبقات رباتیک اسکرول کنید',
+      splitStartTop: 'کارهای تکراری را',
+      splitStartBig: 'هوشمند',
+      splitEndTop: 'آینده کسب‌وکارت را',
+      splitEndBig: 'خودکار کن',
+      eyebrow: 'نسل جدید هوش مصنوعی',
+      title: 'کارهای تکراری را به هوش مصنوعی بسپارید.',
+      slogan: 'کم‌هزینه‌تر. سریع‌تر. ۲۴ ساعته هوشمند.',
+      primaryCta: 'مشاهده خدمات',
+      secondaryCta: 'تست زنده هوش‌آوا',
+      trustTitle: 'ربات فعال تلگرام',
+      trustSub: 'همین الان \u2066@hoshyar_helpbot\u2069 را امتحان کنید',
+      p1: 'پاسخ ۲۴ ساعته',
+      p2: 'خودکارسازی',
+      p3: 'صوت زنده',
+      featuredLabel: 'پرفروش‌ترین شروع',
+      featuredTitle: 'دستیار هوشمند تلگرام',
+      featuredSub: 'پاسخ، سفارش و پنل مدیریت',
+      featuredPrice: 'از ۱۸ میلیون تومان',
     },
-    portal: {
-      title: 'آماده‌ای خط تولید هوشمند کسب‌وکارت را روشن کنیم؟',
-      desc: 'ساخت اتوماسیون و پنل مدیریتی تلگرام از ۱۸ میلیون تومان شروع می‌شه. فرم مشاوره رایگان را پر کن یا مستقیم با ربات هوشمند تلگرام گفت‌وگو کن.',
-      m1Val: '۱۸ میلیون',
-      m1Lbl: 'شروع اتوماسیون و پنل تلگرام',
-      m2Val: 'تا ۶۰٪',
-      m2Lbl: 'صرفه‌جویی در وقت و هزینه',
-      m3Val: '۲۴/۷',
-      m3Lbl: 'عملکرد بی‌وقفه ایجنت‌های AI',
-      formCta: 'پر کردن فرم مشاوره رایگان',
-      tgCta: 'ربات تلگرام @hoshyar_helpbot ↗',
-      blogCta: 'مجله و مقاله‌های روزانه ↗',
-      pricingCta: 'تعرفه‌ها و پکیج‌ها ↗',
-      casesCta: 'نمونه‌کار و ماشین‌حساب ↗',
-      classicCta: 'نسخه کلاسیک سایت ↗',
+    covers: {
+      eyebrow: 'بخش‌های کارخانه هوشمند',
+      title: 'روی هر کاور بزنید.',
+      slogan: 'کوتاه، شفاف و قابل آزمایش.',
     },
-    cardActions: {
-      inspect: 'مشاهده جزئیات',
-      consult: 'مشاوره این طبقه',
-      voiceDemo: 'تست زنده هوش‌آوا ↗',
-      fullPage: 'صفحه تخصصی ↗',
+    floor5: {
+      kicker: 'قدم بعدی',
+      title: 'از کجا شروع کنیم؟',
+      slogan: 'مشاوره رایگان؛ نقشه راه هوشمند شما.',
+      cta: 'دریافت مشاوره رایگان',
+      tgCta: 'ربات تلگرام \u2066@hoshyar_helpbot\u2069',
     },
-    drawer: {
-      cta: 'درخواست مشاوره این طبقه',
-      pageCta: 'مشاهده صفحه تخصصی این خدمت ↗',
+    footer: {
+      contactPage: 'صفحه تماس',
+      classic: 'نمای کلاسیک',
+      copy: 'هوش‌یار سازمانی — مصطفی امیری',
+    },
+    coverUi: {
+      tapCue: 'لمس برای جزئیات و دمو',
+      videoSlotLabel: 'جایگاه آماده ویدیو (۲۰ تا ۴۵ ثانیه)',
+      videoSlotNote: 'ویدیوی کوتاه معرفی بدون پخش خودکار صدا در این بخش قرار می‌گیرد.',
     },
     modal: {
-      title: 'رزرو گپ رایگان ۳۰ دقیقه‌ای',
-      sub: 'پیام شما مستقیم به پنل مدیریت تلگرام مصطفی امیری می‌رسد و زیر ۲۴ ساعت کاری تماس می‌گیریم.',
-      name: 'نام شما',
-      company: 'نام کسب‌وکار یا کارخانه',
+      kicker: 'مشاوره رایگان کسب‌وکار',
+      title: 'دریافت مشاوره رایگان',
+      sub: 'درخواست شما مستقیم به پنل مدیریتی تلگرام مصطفی امیری ارسال می‌شود و ظرف یک روز کاری پاسخ می‌دهیم.',
+      name: 'نام و نام خانوادگی',
+      namePh: 'مثلاً: علی رضایی',
+      company: 'نام شرکت یا کسب‌وکار',
+      companyPh: 'مثلاً: گروه تولیدی سپهر',
       size: 'اندازه تیم',
+      sizeOptions: [
+        { value: '1-15', label: '۱ تا ۱۵ نفر' },
+        { value: '16-50', label: '۱۶ تا ۵۰ نفر' },
+        { value: '51-150', label: '۵۱ تا ۱۵۰ نفر' },
+        { value: '151-500', label: 'بیش از ۱۵۰ نفر' },
+      ],
       contact: 'شماره تماس یا ایمیل',
-      challenge: 'کدام بخش یا چالش برایتان مهم‌تر است؟',
+      contactPh: '09123456789',
+      challenge: 'کدام بخش کسب‌وکارتان اولویت دارد؟',
+      challengePh: 'مثلاً: راه‌اندازی دستیار هوشمند تلگرام...',
       submit: 'ارسال درخواست مشاوره رایگان',
-      sending: 'در حال ارسال مستقیم به پنل تلگرام...',
-      ok: 'درخواست شما با کد {ref} مستقیم در پنل مدیریت ثبت شد! به‌زودی تماس می‌گیریم.',
-      errRequired: 'لطفاً نام، نام کسب‌وکار، شماره تماس معتبر و توضیح کوتاه (حداقل ۱۰ حرف) را کامل کنید.',
-      errNet: 'خطا در اتصال؛ لطفاً مستقیم به ربات @hoshyar_helpbot پیام دهید.',
+      sending: 'در حال ارسال درخواست...',
+      ok: 'درخواست شما با کد پیگیری {ref} ثبت شد. به‌زودی تماس می‌گیریم.',
+      errRequired: 'لطفاً نام، نام شرکت، شماره تماس یا ایمیل معتبر و توضیح کوتاه (حداقل ۱۰ کاراکتر) را وارد کنید.',
+      errNet: 'خطا در اتصال؛ لطفاً مستقیم در ربات @hoshyar_helpbot پیام دهید.',
     },
     stations: {
       1: {
-        floor: 'FL -01',
-        code: 'FLOOR -01 // AI AGENTS & TELEGRAM CRM',
-        title: 'طبقه ۱-: اتوماسیون و پنل مدیریتی تلگرام',
-        price: 'شروع از ۱۸ میلیون تومان',
-        desc: 'ایجنت‌های هوشمند این طبقه ۲۴ ساعته به پیام‌های مشتریان با صدای طبیعی فارسی و متن جواب می‌دهند و اطلاعات را مستقیم به پنل مدیریت می‌رسانند.',
-        points: [
-          'پاسخ‌گویی ترکیبی صوتی (فارسی طبیعی) و متنی بدون وقفه',
-          'ذخیره خودکار سرنخ‌ها و گزارش لحظه‌ای برای مدیر',
-          'امکان اتصال مینی‌اپلیکیشن اختصاصی داخل تلگرام',
+        num: '01',
+        floorLabel: 'بخش ۰۱',
+        shortTitle: 'دستیار تلگرام',
+        title: 'دستیار هوشمند تلگرام',
+        slogan: 'پاسخ، سفارش و گزارش در تلگرام.',
+        badge: 'از ۱۸ میلیون تومان',
+        cover: './assets/studio/cover-01-telegram.webp',
+        duration: '0:35',
+        videoSrc: '',
+        summary: 'پاسخ به مشتری، ثبت سفارش و گزارش برای مدیر؛ همه در یک دستیار اختصاصی تلگرام.',
+        priceTag: 'شروع از ۱۸ میلیون تومان',
+        benefits: [
+          'پاسخ‌گویی ۲۴ ساعته صوتی و متنی به مشتریان',
+          'ثبت خودکار سفارش و سرنخ با پنل مدیریتی تلگرام',
+          'امکان افزودن مینی‌اپلیکیشن اختصاصی خدمات',
         ],
-        prefill: 'درخواست اطلاعات بیشتر درباره ساخت اتوماسیون و پنل مدیریتی تلگرام (شروع از ۱۸ میلیون تومان).',
-        pageUrl: './service.html?id=ai-management',
+        proofTag: 'نمونه فعال و قابل آزمایش',
+        proofText: 'دستیار تلگرام @hoshyar_helpbot همین الان فعال است و می‌توانید پاسخ‌گویی آن را امتحان کنید.',
+        primaryAction: { type: 'consult', label: 'درخواست مشاوره و دمو' },
+        secondaryAction: { type: 'link', href: 'https://t.me/hoshyar_helpbot', label: 'تست @hoshyar_helpbot', external: true },
+        prefill: 'درخواست مشاوره برای دستیار هوشمند و پنل مدیریتی تلگرام (شروع از ۱۸ میلیون تومان).',
       },
       2: {
-        floor: 'FL -02',
-        code: 'FLOOR -02 // AUTONOMOUS ROBOTICS LINE',
-        title: 'طبقه ۲-: خط خودکارسازی و کاهش هزینه‌ها',
-        price: 'تا ۶۰٪ صرفه‌جویی وقت و هزینه',
-        desc: 'خط تولید هوشمند که کارهای تکراری فروش، پیگیری سفارش، گزارش‌های مالی و اتصال ابزارها را بدون خطای انسانی اجرا می‌کند.',
-        points: [
-          'ممیزی فرآیندهای هزینه‌بر و طراحی اتوماسیون اختصاصی',
-          'گزارش‌دهی هوشمند مدیریتی بدون اکسل‌کاری دستی',
-          'استقرار سریع و آموزش کامل برای پرسنل شما',
+        num: '02',
+        floorLabel: 'بخش ۰۲',
+        shortTitle: 'خودکارسازی',
+        title: 'خودکارسازی کسب‌وکار',
+        slogan: 'کارهای تکراری، خودکار و بی‌خطا.',
+        badge: '',
+        cover: './assets/studio/cover-02-automation.webp',
+        duration: '0:30',
+        videoSrc: '',
+        summary: 'کارهای تکراری، پیگیری سفارش‌ها و گزارش‌های مدیریتی را به جریان کار هوشمند بسپارید.',
+        priceTag: '',
+        benefits: [
+          'اتصال فروش، انبار و پیگیری مشتری بدون ورود دستی',
+          'گزارش‌های منظم مدیریتی بدون اکسل‌کاری',
+          'اجرا روی ابزارهای فعلی بدون توقف کار تیم',
         ],
-        prefill: 'درخواست ممیزی و خودکارسازی فرآیندهای کسب‌وکار برای کاهش هزینه‌ها.',
-        pageUrl: './service.html?id=automation',
+        proofTag: 'معماری جریان کار',
+        proofText: 'سناریوهای مقایسه قبل و بعد و برآوردگر زمان در صفحه نمونه‌کارها در دسترس است.',
+        primaryAction: { type: 'consult', label: 'بررسی فرآیندهای کسب‌وکار' },
+        secondaryAction: { type: 'link', href: './service.html?id=automation', label: 'جزئیات کامل خدمت', external: false },
+        prefill: 'درخواست بررسی و خودکارسازی کارهای تکراری و گزارش‌گیری کسب‌وکار.',
       },
       3: {
-        floor: 'FL -03',
-        code: 'FLOOR -03 // HOOSHAVA HOLOGRAPHIC VOICE LAB',
-        title: 'طبقه ۳-: آزمایشگاه ربات صوتی سه‌بعدی (هوش‌آوا)',
-        price: 'دستیار صوتی زنده برای وب‌سایت و VIP',
-        desc: 'هولوگرام صوتی تعاملی که زنده روی سایت با مشتری فارسی و انگلیسی صحبت می‌کند، سؤالش را جواب می‌دهد و او را به تلگرام هدایت می‌کند.',
-        points: [
-          'مکالمه صوتی بلادرنگ (فارسی و انگلیسی) داخل مرورگر',
-          'دعوت هوشمند مخاطب به ربات تلگرام و ثبت سرنخ',
-          'شخصی‌سازی کامل با هویت بصری و دانش کسب‌وکار شما',
+        num: '03',
+        floorLabel: 'بخش ۰۳',
+        shortTitle: 'هوش‌آوا',
+        title: 'هوش‌آوا',
+        slogan: 'صدای سه‌بعدی و زنده وب‌سایت شما.',
+        badge: 'تست زنده',
+        cover: './assets/studio/cover-03-voice.webp',
+        duration: '0:25',
+        videoSrc: '',
+        summary: 'دستیار صوتی سه‌بعدی که مستقیم در مرورگر با مشتریان سایت شما گفت‌وگو می‌کند.',
+        priceTag: '',
+        benefits: [
+          'مکالمه صوتی زنده به فارسی و انگلیسی داخل مرورگر',
+          'پاسخ به پرسش‌ها و هدایت هوشمند مشتری به تلگرام',
+          'شخصی‌سازی کامل با لحن برند و کاتالوگ شما',
         ],
-        prefill: 'علاقه‌مند به پیاده‌سازی ربات صوتی سه‌بعدی (مشابه هوش‌آوا) برای وب‌سایت کسب‌وکارم هستم.',
-        hasVoiceDemo: true,
-        pageUrl: './live-demo.html',
+        proofTag: 'همین الان قابل تست است',
+        proofText: 'بدون نصب برنامه وارد صفحه تست زنده شوید و مستقیم با هوش‌آوا صحبت کنید.',
+        liveQuickCta: 'تست زنده',
+        primaryAction: { type: 'link', href: './live-demo.html', label: 'تست زنده هوش‌آوا', external: false },
+        secondaryAction: { type: 'consult', label: 'درخواست نسخه اختصاصی' },
+        prefill: 'درخواست راه‌اندازی دستیار صوتی سه‌بعدی هوش‌آوا روی وب‌سایت.',
       },
       4: {
-        floor: 'FL -04',
-        code: 'FLOOR -04 // AI CINEMA STUDIO & ACADEMY',
-        title: 'طبقه ۴-: استودیو محتوا، تصویربرداری و آکادمی AI',
-        price: 'تولید محتوای آینده‌نگر + آموزش تیم',
-        desc: 'ساخت ویدیوهای صنعتی، تیزرهای هوشمند AI و برگزاری کارگاه‌های عملی تا تیم فروش و بازاریابی شما هم‌تراز فناوری روز کار کند.',
-        points: [
-          'تصویربرداری، تدوین و تولید محتوای AI برای یوتیوب و اینستاگرام',
-          'ساخت تیزر معرفی محصول با جلوه‌های سینمایی و هزینه بهینه',
-          'آموزش کاربردی و پروژه‌محور هوش مصنوعی برای مدیران و پرسنل',
+        num: '04',
+        floorLabel: 'بخش ۰۴',
+        shortTitle: 'استودیو و آموزش',
+        title: 'استودیو و آموزش هوش مصنوعی',
+        slogan: 'ویدیوی حرفه‌ای. تیم مسلط به هوش مصنوعی.',
+        badge: '',
+        cover: './assets/studio/cover-04-studio.webp',
+        duration: '0:40',
+        videoSrc: '',
+        summary: 'تولید ویدیوهای تبلیغاتی اثرگذار همراه با آموزش عملی هوش مصنوعی به تیم شما.',
+        priceTag: '',
+        benefits: [
+          'تولید ویدیوهای تبلیغاتی و معرفی محصول با کیفیت بالا',
+          'کارگاه‌های عملی و پروژه‌محور ویژه مدیران و پرسنل',
+          'دستورالعمل کاربردی برای استفاده روزمره از ابزارهای AI',
         ],
-        prefill: 'درخواست مشاوره برای استودیو تولید محتوا، تصویربرداری یا آموزش هوش مصنوعی تیم.',
-        pageUrl: './service.html?id=content-studio',
+        proofTag: 'نمونه‌های منتشرشده واقعی',
+        proofText: 'ویدیوها و آموزش‌های عملی مصطفی امیری در کانال یوتیوب @mostafa.amirii قابل مشاهده است.',
+        primaryAction: { type: 'consult', label: 'مشاوره استودیو و آموزش' },
+        secondaryAction: { type: 'link', href: './service.html?id=content-studio', label: 'جزئیات کامل خدمت', external: false },
+        prefill: 'درخواست مشاوره برای تولید ویدیو تبلیغاتی یا آموزش عملی هوش مصنوعی تیم.',
       },
     },
   },
+
   en: {
+    meta: {
+      title: 'HooshYar AI | Practical AI Automation & Solutions for Business',
+      description:
+        'HooshYar AI by Mostafa Amiri: Intelligent Telegram Assistants, Business Automation, HooshAva 3D Voice Assistant, AI Creative Studio & practical team training.',
+    },
+    a11y: {
+      skip: 'Skip to main content',
+      soundOff: 'Enable ambient sound (optional)',
+      soundOn: 'Mute ambient sound',
+      themeToDark: 'Switch to dark mode',
+      themeToLight: 'Switch to light mode',
+      menuOpen: 'Open menu',
+      menuClose: 'Close menu',
+      close: 'Close',
+    },
     brand: 'HooshYar AI',
-    chapters: {
-      hq: 'Command HQ',
-      factory: 'Robot Floors',
-      core: 'Quantum Core',
-      blog: 'Articles',
+    nav: {
+      home: 'Home',
+      solutions: 'Solutions',
+      cases: 'Case Studies',
+      pricing: 'Pricing',
+      journal: 'Journal',
+      consultation: 'Consultation',
+      liveShortcut: 'Try HooshAva Live',
+      allServices: 'All Solutions',
     },
-    sound: {
-      off: 'Music: Off',
-      on: 'Music: On',
-    },
-    cta: {
-      book: 'Free Consult',
+    mobileMenu: {
+      pages: 'Navigation',
+      floors: 'Explore Covers',
+      telegram: 'Telegram Bot @hoshyar_helpbot',
     },
     hero: {
-      kicker: 'FLOOR 00 // EXECUTIVE COMMAND HQ',
-      title: 'Command the Future — Directing Your Autonomous AI Factory',
-      lead: 'Take the glass elevator down from our penthouse HQ to witness live AI agents, robotic workflows, and custom Telegram panels (from 18M Toman) automating your business 24/7.',
-      exploreBtn: 'Descend Into Factory Floors ↓',
-      voiceBtn: '🎙️ Live Talk with HooshAva',
-      scrollHint: 'SCROLL TO DESCEND THROUGH ROBOTIC FLOORS',
+      splitStartTop: 'Automate Your',
+      splitStartBig: 'WORK',
+      splitEndTop: 'Scale Your',
+      splitEndBig: 'WORLD',
+      eyebrow: 'Next-Gen Business AI',
+      title: 'Put AI to Work for Your Business.',
+      slogan: 'Less busywork. Smarter 24/7 operations.',
+      primaryCta: 'Explore Solutions',
+      secondaryCta: 'Try HooshAva Live',
+      trustTitle: 'Live Telegram Bot',
+      trustSub: 'Test @hoshyar_helpbot directly today',
+      p1: '24/7 AI',
+      p2: 'Automation',
+      p3: '3D Voice',
+      featuredLabel: 'Featured Solution',
+      featuredTitle: 'Telegram AI Assistant',
+      featuredSub: 'Replies, orders & manager hub',
+      featuredPrice: 'Explore Details',
     },
-    portal: {
-      title: 'Ready to Ignite Your Autonomous AI Production Line?',
-      desc: 'Telegram automation & management panels start at 18M Toman. Book a free strategy session or talk directly with our live AI Telegram bot.',
-      m1Val: '18M',
-      m1Lbl: 'Telegram Panel Starting Tier',
-      m2Val: 'Up to 60%',
-      m2Lbl: 'Operational Cost & Time Saved',
-      m3Val: '24/7',
-      m3Lbl: 'Non-Stop Autonomous AI Agents',
-      formCta: 'Book Free Consultation',
-      tgCta: 'Telegram Bot @hoshyar_helpbot ↗',
-      blogCta: 'Daily AI Articles ↗',
-      pricingCta: 'Pricing & Packages ↗',
-      casesCta: 'Cases & ROI Calculator ↗',
-      classicCta: 'Classic Website ↗',
+    covers: {
+      eyebrow: 'Interactive Solutions',
+      title: 'Tap Any Cover.',
+      slogan: 'Short, visual, and ready to test.',
     },
-    cardActions: {
-      inspect: 'Inspect Specs',
-      consult: 'Book This Floor',
-      voiceDemo: 'Launch HooshAva ↗',
-      fullPage: 'Full Page ↗',
+    floor5: {
+      kicker: 'Next Steps',
+      title: "Let's Build Your Next Workflow",
+      slogan: 'One free call. Clear AI roadmap.',
+      cta: 'Book a Free Consultation',
+      tgCta: 'Test @hoshyar_helpbot',
     },
-    drawer: {
-      cta: 'Request Consultation for This Floor',
-      pageCta: 'Open Full Service Page ↗',
+    footer: {
+      contactPage: 'Contact',
+      classic: 'Classic View',
+      copy: 'HooshYar AI — Founded by Mostafa Amiri',
+    },
+    coverUi: {
+      tapCue: 'Tap for details & preview',
+      videoSlotLabel: '20–45s Walkthrough Slot Ready',
+      videoSlotNote: 'Short walkthrough clip plays here on click (zero autoplay sound).',
     },
     modal: {
-      title: 'Book a Free 30-Min Strategy Call',
-      sub: 'Your request syncs directly to Mostafa Amiri’s Telegram CRM panel — we reply within 24 business hours.',
+      kicker: 'Free Strategy Session',
+      title: 'Book a Free Consultation',
+      sub: 'Your request goes straight to Mostafa Amiri’s Telegram desk. We reply within one business day.',
       name: 'Your Name',
-      company: 'Business or Factory Name',
+      namePh: 'e.g., Daniel Carter',
+      company: 'Company Name',
+      companyPh: 'e.g., Northline Manufacturing',
       size: 'Team Size',
+      sizeOptions: [
+        { value: '1-15', label: '1 – 15 people' },
+        { value: '16-50', label: '16 – 50 people' },
+        { value: '51-150', label: '51 – 150 people' },
+        { value: '151-500', label: '150+ people' },
+      ],
       contact: 'Phone or Email',
-      challenge: 'Which floor or challenge matters most?',
-      submit: 'Send Free Consultation Request',
-      sending: 'Syncing directly to Telegram CRM...',
-      ok: 'Request logged with code {ref}! We will reach out shortly.',
-      errRequired: 'Please complete your name, business, valid phone/email, and a short note (10+ chars).',
-      errNet: 'Connection error; please message @hoshyar_helpbot on Telegram directly.',
+      contactPh: 'name@company.com',
+      challenge: 'Which workflow should we focus on?',
+      challengePh: 'e.g., Automating customer enquiries and order summaries in Telegram...',
+      submit: 'Request Free Consultation',
+      sending: 'Sending request...',
+      ok: 'Request logged (Ref: {ref}). We will follow up shortly.',
+      errRequired: 'Please enter your name, company, valid phone or email, and a short note (10+ characters).',
+      errNet: 'Unable to reach server right now. Please message @hoshyar_helpbot on Telegram.',
     },
     stations: {
       1: {
-        floor: 'FL -01',
-        code: 'FLOOR -01 // AI AGENTS & TELEGRAM CRM',
-        title: 'Floor -01: Telegram Automation & Admin Panel',
-        price: 'Starting from 18M Toman',
-        desc: 'Autonomous AI agents reply 24/7 in natural Persian/English voice & text, logging every lead directly to your private Telegram management hub.',
-        points: [
-          'Hybrid natural voice & text customer support 24/7',
-          'Automatic lead capture with instant owner notifications',
-          'Optional custom Telegram Mini App storefront',
+        num: '01',
+        floorLabel: 'Section 01',
+        shortTitle: 'Telegram AI',
+        title: 'Intelligent Telegram Assistant',
+        slogan: 'Support, orders, reports. One bot.',
+        badge: 'Live Bot',
+        cover: './assets/studio/cover-01-telegram.webp',
+        duration: '0:35',
+        videoSrc: '',
+        summary: 'Handle customer enquiries, manage orders and keep your team informed in one place.',
+        priceTag: 'Custom scope · Iran plans from 18M Toman',
+        benefits: [
+          '24/7 voice and text customer replies trained on your catalog',
+          'Structured order capture and instant reporting inside Telegram',
+          'Optional Telegram Mini App for clean service discovery',
         ],
-        prefill: 'Interested in Telegram Automation & Management Panel (starting from 18M Toman).',
-        pageUrl: './service.html?id=ai-management',
+        proofTag: 'Live Production System',
+        proofText: 'Message @hoshyar_helpbot today to test voice and text conversational quality first-hand.',
+        primaryAction: { type: 'consult', label: 'Request a Walkthrough' },
+        secondaryAction: { type: 'link', href: 'https://t.me/hoshyar_helpbot', label: 'Test @hoshyar_helpbot', external: true },
+        prefill: 'Interested in an Intelligent Telegram Assistant and management workflow.',
       },
       2: {
-        floor: 'FL -02',
-        code: 'FLOOR -02 // AUTONOMOUS ROBOTICS LINE',
-        title: 'Floor -02: Workflow Automation & Cost Reduction',
-        price: 'Up to 60% Time & Cost Savings',
-        desc: 'High-precision automated workflows handling sales follow-ups, daily reports, and cross-tool syncing with zero repetitive busywork.',
-        points: [
-          'Deep workflow audit & high-ROI automation architecture',
-          'Live executive reporting without manual spreadsheets',
-          'Rapid deployment with hands-on staff onboarding',
+        num: '02',
+        floorLabel: 'Section 02',
+        shortTitle: 'Automation',
+        title: 'Business Automation',
+        slogan: 'Zero copy-paste. Automated daily flow.',
+        badge: '',
+        cover: './assets/studio/cover-02-automation.webp',
+        duration: '0:30',
+        videoSrc: '',
+        summary: 'Automate repetitive tasks, order tracking and business reporting around your existing tools.',
+        priceTag: '',
+        benefits: [
+          'Connect orders, stock and follow-ups without manual re-entry',
+          'Automated daily and weekly executive summaries on schedule',
+          'Built around current workflows with minimal disruption',
         ],
-        prefill: 'Interested in business process automation to cut costs and save team hours.',
-        pageUrl: './service.html?id=automation',
+        proofTag: 'Operational Scenarios',
+        proofText: 'Review illustrative before-and-after workflow models and our estimator on Case Studies.',
+        primaryAction: { type: 'consult', label: 'Audit Your Workflows' },
+        secondaryAction: { type: 'link', href: './service.html?id=automation', label: 'Full Service Details', external: false },
+        prefill: 'Interested in automating repetitive tasks, order tracking and reporting.',
       },
       3: {
-        floor: 'FL -03',
-        code: 'FLOOR -03 // HOOSHAVA HOLOGRAPHIC VOICE LAB',
-        title: 'Floor -03: HooshAva 3D Holographic Voice Lab',
-        price: 'Live Interactive Web & VIP Concierge',
-        desc: 'Interactive 3D talking holographic assistant that speaks live with website visitors in Persian & English and guides leads to Telegram.',
-        points: [
-          'Real-time Persian & English voice conversation in-browser',
-          'Seamless routing into your Telegram bot or CRM',
-          'Tailored to your brand tone, voice, and catalog',
+        num: '03',
+        floorLabel: 'Section 03',
+        shortTitle: 'HooshAva 3D',
+        title: 'HooshAva — AI Voice Assistant',
+        slogan: 'Live 3D voice for your site.',
+        badge: 'Try Live',
+        cover: './assets/studio/cover-03-voice.webp',
+        duration: '0:25',
+        videoSrc: '',
+        summary: 'Give your website an interactive 3D voice assistant that speaks with your customers.',
+        priceTag: '',
+        benefits: [
+          'Real-time voice conversations in English and Persian in-browser',
+          'Answers questions and routes leads to Telegram or CRM',
+          'Tailored to your brand voice and product knowledge',
         ],
-        prefill: 'Interested in a custom 3D talking voice AI assistant like HooshAva for our website.',
-        hasVoiceDemo: true,
-        pageUrl: './live-demo.html',
+        proofTag: 'Live Browser Demo',
+        proofText: 'Launch HooshAva directly in your browser right now—no downloads required.',
+        liveQuickCta: 'Try Live',
+        primaryAction: { type: 'link', href: './live-demo.html', label: 'Try HooshAva Live', external: false },
+        secondaryAction: { type: 'consult', label: 'Request Custom Setup' },
+        prefill: 'Interested in deploying HooshAva 3D AI Voice Assistant on our website.',
       },
       4: {
-        floor: 'FL -04',
-        code: 'FLOOR -04 // AI CINEMA STUDIO & ACADEMY',
-        title: 'Floor -04: AI Content Studio & Corporate Academy',
-        price: 'Futuristic Production + Team Training',
-        desc: 'Cinematic industrial video production, AI-enhanced creative pipelines, and practical workshops upgrading your marketing & sales teams.',
-        points: [
-          'End-to-end filming, editing & AI visuals for YouTube/Instagram',
-          'High-impact product teasers with optimized budgets',
-          'Project-based corporate AI workshops for teams',
+        num: '04',
+        floorLabel: 'Section 04',
+        shortTitle: 'Studio & Training',
+        title: 'AI Creative Studio & Training',
+        slogan: 'Sharp brand videos. AI-ready teams.',
+        badge: '',
+        cover: './assets/studio/cover-04-studio.webp',
+        duration: '0:40',
+        videoSrc: '',
+        summary: 'Create promotional videos and equip your team with practical AI skills.',
+        priceTag: '',
+        benefits: [
+          'Promotional product videos and consistent AI campaign visuals',
+          'Hands-on workshops for leadership, sales and operations',
+          'Clear playbooks for daily AI adoption across teams',
         ],
-        prefill: 'Interested in Content Studio, videography, or corporate AI team training.',
-        pageUrl: './service.html?id=content-studio',
+        proofTag: 'Published Video Portfolio',
+        proofText: 'Watch real published video production and walkthroughs on YouTube @mostafa.amirii.',
+        primaryAction: { type: 'consult', label: 'Discuss Studio & Training' },
+        secondaryAction: { type: 'link', href: './service.html?id=content-studio', label: 'Full Service Details', external: false },
+        prefill: 'Interested in AI Creative Studio video production or practical team training.',
       },
     },
   },
 };
 
-// Lightweight Privacy-Friendly Visit Tracking to Live Worker (/stats in Telegram)
+// Lightweight Visit Tracking (skipped on localhost)
 (function trackVisit() {
   const host = window.location.hostname || '';
   if (host === 'localhost' || host === '127.0.0.1' || host === '') return;
@@ -276,32 +422,66 @@ const COPY = {
   }).catch(() => {});
 })();
 
-let currentLang = 'fa';
+function detectInitialLang() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('lang');
+    if (q === 'en' || q === 'fa') return q;
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'fa') return saved;
+  } catch {}
+  return 'fa';
+}
+
+function detectInitialTheme() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('theme');
+    if (q === 'dark' || q === 'light') return q;
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {}
+  return 'light';
+}
+
+let currentLang = detectInitialLang();
+let currentTheme = detectInitialTheme();
+let currentFloorIndex = 0;
 let soundOn = false;
-let activeDrawerFloor = -1;
+let activeDetailFloor = 1;
 
 const canvas = document.getElementById('webgl-canvas');
-const hudFloor = document.getElementById('hud-floor');
-const hudElevMeters = document.getElementById('hud-elev-meters');
+const themeColorMeta = document.getElementById('theme-color-meta');
+const themeToggle = document.getElementById('theme-toggle');
+const soundToggle = document.getElementById('sound-toggle');
+const langBtns = Array.from(document.querySelectorAll('.lang-btn[data-lang]'));
+
 const railBeam = document.getElementById('rail-beam');
 const railButtonsWrap = document.getElementById('rail-buttons');
-const scrollHint = document.getElementById('scroll-hint');
-const chapterBtns = Array.from(document.querySelectorAll('button.hud-chapter-btn[data-floor-jump]'));
-
-const soundToggle = document.getElementById('sound-toggle');
-const soundLabel = document.getElementById('sound-label');
-const langToggle = document.getElementById('lang-toggle');
+const solutionsMenuList = document.getElementById('solutions-menu-list');
+const solutionsTrigger = document.getElementById('solutions-trigger');
+const solutionsMenu = document.getElementById('solutions-menu');
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileDrawer = document.getElementById('mobile-drawer');
+const mobileFloorJumps = document.getElementById('mobile-floor-jumps');
+const mobileConsultBtn = document.getElementById('mobile-consult-btn');
 const heroExploreBtn = document.getElementById('hero-explore-btn');
+const heroFeaturedCard = document.getElementById('hero-featured-card');
+const heroPurpleStage = document.getElementById('hero-purple-stage');
+const heroCenterpiece = document.getElementById('hero-centerpiece');
 
-const drawer = document.getElementById('service-drawer');
-const drawerCode = document.getElementById('drawer-code');
-const drawerTitle = document.getElementById('drawer-title');
-const drawerPrice = document.getElementById('drawer-price');
-const drawerDesc = document.getElementById('drawer-desc');
-const drawerPoints = document.getElementById('drawer-points');
-const drawerClose = document.getElementById('drawer-close');
-const drawerBookBtn = document.getElementById('drawer-book-btn');
-const drawerPageLink = document.getElementById('drawer-page-link');
+const detailModal = document.getElementById('detail-modal');
+const detailClose = document.getElementById('detail-close');
+const detailNum = document.getElementById('detail-num');
+const detailFloorLabel = document.getElementById('detail-floor-label');
+const detailMediaStage = document.getElementById('detail-media-stage');
+const detailTitle = document.getElementById('detail-title');
+const detailPrice = document.getElementById('detail-price');
+const detailSummary = document.getElementById('detail-summary');
+const detailBenefits = document.getElementById('detail-benefits');
+const detailProofTag = document.getElementById('detail-proof-tag');
+const detailProofText = document.getElementById('detail-proof-text');
+const detailActions = document.getElementById('detail-actions');
 
 const consultModal = document.getElementById('consult-modal');
 const openConsultBtn = document.getElementById('open-consult-btn');
@@ -320,53 +500,79 @@ function getNestedValue(obj, path) {
   return path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : null), obj);
 }
 
+function closeSolutionsMenu() {
+  if (!solutionsMenu || !solutionsTrigger) return;
+  solutionsMenu.hidden = true;
+  solutionsTrigger.setAttribute('aria-expanded', 'false');
+}
+
+function closeMobileDrawer() {
+  if (!mobileDrawer || !mobileMenuBtn) return;
+  mobileDrawer.hidden = true;
+  mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  mobileMenuBtn.setAttribute('aria-label', COPY[currentLang].a11y.menuOpen);
+}
+
 function jumpToFloor(floorIdx) {
   const meta = FLOOR_META[floorIdx];
   if (!meta) return;
-  const el = document.getElementById(meta.id);
+  closeSolutionsMenu();
+  closeMobileDrawer();
+  const targetId = floorIdx === 1 ? 'solutions' : meta.id;
+  const el = document.getElementById(targetId) || document.getElementById(meta.id);
   if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
   }
 }
 
-// Build Vertical Spatial Elevator Rail Buttons
+// Desktop Vertical Rail Buttons
 const railButtons = [];
 FLOOR_META.forEach((fl, idx) => {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = `rail-btn${idx === 0 ? ' is-active' : ''}`;
   btn.textContent = fl.code;
-  btn.title = fl.hud;
+  btn.dataset.floorIdx = String(idx);
   btn.addEventListener('click', () => jumpToFloor(idx));
   railButtonsWrap.appendChild(btn);
   railButtons.push(btn);
 });
 
-// Initialize Futuristic 6-Floor 3D WebGL Engine
+// Draggable Concierge Robot with Floor-Aware Placards
+const guideBot = createTowerGuideBot({
+  onJumpFloor(idx) {
+    jumpToFloor(idx);
+  },
+  onOpenDetail(idx) {
+    openDetailModal(idx);
+  },
+  onOpenConsult() {
+    openConsultModal('');
+  },
+});
+
+function syncBotModalState() {
+  const anyOpen = (detailModal && !detailModal.hidden) || (consultModal && !consultModal.hidden);
+  guideBot.setModalOpen(anyOpen);
+}
+
+// Subtle Peripheral 3D Studio Engine (Light & Dark Mode Aware)
 const sceneApi = createHooshYar3DScene(canvas, {
-  onSelectFloor(floorIdx) {
-    if (floorIdx >= 1 && floorIdx <= 4) {
-      openFloorDrawer(floorIdx);
-    }
+  onFallback() {
+    document.body.classList.add('webgl-fallback');
   },
   onTelemetry({ scroll, floorIndex }) {
-    const meta = FLOOR_META[floorIndex] || FLOOR_META[0];
-    if (hudFloor) hudFloor.textContent = meta.hud;
-    if (hudElevMeters) {
-      const meters = (scroll * 50.0).toFixed(1).padStart(4, '0');
-      hudElevMeters.textContent = scroll > 0.01 ? `-${meters}M` : '00.0M';
-    }
+    currentFloorIndex = floorIndex;
     if (railBeam) {
-      railBeam.style.height = `${Math.max(12, Math.round(scroll * 100))}%`;
+      railBeam.style.height = `${Math.max(14, Math.round(scroll * 100))}%`;
     }
-    if (scrollHint) {
-      scrollHint.classList.toggle('is-hidden', scroll > 0.05);
-    }
-
-    railButtons.forEach((b, i) => b.classList.toggle('is-active', i === floorIndex));
-
-    const chapterIdx = floorIndex === 0 ? 0 : floorIndex === 5 ? 2 : 1;
-    chapterBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === chapterIdx));
+    railButtons.forEach((b, i) => {
+      const active = i === floorIndex;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-current', active ? 'step' : 'false');
+    });
+    guideBot.setFloor(floorIndex);
   },
 });
 
@@ -380,259 +586,412 @@ window.addEventListener('scroll', syncScrollToScene, { passive: true });
 window.addEventListener('resize', syncScrollToScene);
 syncScrollToScene();
 
-chapterBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const targetFloor = parseInt(btn.dataset.floorJump || '0', 10);
-    jumpToFloor(targetFloor);
+// Subtle 3D Parallax on Hero Pop-Out Robot
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (heroPurpleStage && heroCenterpiece && !prefersReducedMotion.matches) {
+  heroPurpleStage.addEventListener('pointermove', (e) => {
+    if (window.innerWidth <= 1060) return;
+    const rect = heroPurpleStage.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    heroCenterpiece.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 6).toFixed(1)}px, 0) rotateY(${(nx * 5).toFixed(2)}deg)`;
   });
+  heroPurpleStage.addEventListener('pointerleave', () => {
+    heroCenterpiece.style.transform = '';
+  });
+}
+
+// ==========================================================================
+// Light / Dark Theme Switcher (Default: Light Porcelain & Velvet Lavender)
+// ==========================================================================
+function applyTheme(theme) {
+  currentTheme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = currentTheme;
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', currentTheme === 'dark' ? '#0F0E17' : '#F6F5FA');
+  }
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+  } catch {}
+  if (themeToggle) {
+    const isDark = currentTheme === 'dark';
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+    const lbl = isDark ? COPY[currentLang].a11y.themeToLight : COPY[currentLang].a11y.themeToDark;
+    themeToggle.setAttribute('aria-label', lbl);
+    themeToggle.title = lbl;
+  }
+  sceneApi.setTheme(currentTheme);
+}
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  });
+}
+
+// Global Click Delegation
+document.addEventListener('click', (e) => {
+  const jumpEl = e.target instanceof Element ? e.target.closest('[data-floor-jump]') : null;
+  if (jumpEl) {
+    e.preventDefault();
+    const idx = parseInt(jumpEl.getAttribute('data-floor-jump') || '0', 10);
+    jumpToFloor(idx);
+    return;
+  }
+
+  if (solutionsMenu && !solutionsMenu.hidden) {
+    const inside = e.target instanceof Element && e.target.closest('#solutions-dropdown');
+    if (!inside) closeSolutionsMenu();
+  }
 });
+
+if (solutionsTrigger) {
+  solutionsTrigger.addEventListener('click', () => {
+    const nextOpen = solutionsMenu.hidden;
+    solutionsMenu.hidden = !nextOpen;
+    solutionsTrigger.setAttribute('aria-expanded', String(nextOpen));
+  });
+}
+
+if (mobileMenuBtn) {
+  mobileMenuBtn.addEventListener('click', () => {
+    const nextOpen = mobileDrawer.hidden;
+    mobileDrawer.hidden = !nextOpen;
+    mobileMenuBtn.setAttribute('aria-expanded', String(nextOpen));
+    mobileMenuBtn.setAttribute(
+      'aria-label',
+      nextOpen ? COPY[currentLang].a11y.menuClose : COPY[currentLang].a11y.menuOpen
+    );
+  });
+}
 
 if (heroExploreBtn) {
   heroExploreBtn.addEventListener('click', () => jumpToFloor(1));
 }
 
-// =========================================================
-// Background Music Player (User's Uploaded lofi-background.mp3 + Auto-Unlock)
-// =========================================================
-const bgMusic = new Audio(BG_MUSIC_SRC);
-bgMusic.loop = true;
-bgMusic.preload = 'auto';
-bgMusic.volume = 0.28;
-let musicFailed = false;
-let userPausedMusic = false;
+if (heroFeaturedCard) {
+  heroFeaturedCard.addEventListener('click', () => openDetailModal(1));
+}
 
-try {
-  userPausedMusic = window.sessionStorage.getItem(PAUSE_KEY) === '1';
-  const savedTime = Number(window.sessionStorage.getItem(TIME_KEY));
-  if (Number.isFinite(savedTime) && savedTime > 0) {
-    bgMusic.addEventListener(
-      'loadedmetadata',
-      () => {
-        if (bgMusic.duration && savedTime < bgMusic.duration - 1) {
-          try {
-            bgMusic.currentTime = savedTime;
-          } catch {}
-        }
-      },
-      { once: true }
-    );
-  }
-} catch {}
-
-bgMusic.addEventListener('error', () => {
-  musicFailed = true;
-});
-
-let lastMusicSec = -1;
-bgMusic.addEventListener('timeupdate', () => {
-  if (!soundOn || musicFailed) return;
-  const sec = Math.floor(bgMusic.currentTime);
-  if (sec !== lastMusicSec) {
-    lastMusicSec = sec;
-    try {
-      window.sessionStorage.setItem(TIME_KEY, bgMusic.currentTime.toFixed(1));
-    } catch {}
-  }
-});
+// ==========================================================================
+// Strictly User-Opt-In Ambient Sound (ZERO autoplay / scroll-unlock)
+// ==========================================================================
+let bgMusic = null;
 
 function updateSoundUI() {
+  if (!soundToggle) return;
   soundToggle.setAttribute('aria-pressed', String(soundOn));
-  soundLabel.textContent = soundOn ? COPY[currentLang].sound.on : COPY[currentLang].sound.off;
+  const label = soundOn ? COPY[currentLang].a11y.soundOn : COPY[currentLang].a11y.soundOff;
+  soundToggle.setAttribute('aria-label', label);
+  soundToggle.title = label;
 }
 
-function removeAudioUnlock() {
-  window.removeEventListener('pointerdown', handleAudioUnlock, true);
-  window.removeEventListener('touchstart', handleAudioUnlock, true);
-  window.removeEventListener('wheel', handleAudioUnlock, true);
-  window.removeEventListener('keydown', handleAudioUnlock, true);
-}
-
-function startAudioSync() {
-  if (soundOn) return;
-  if (!musicFailed) {
-    const p = bgMusic.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
-        soundOn = true;
-        removeAudioUnlock();
-        updateSoundUI();
-      }).catch(() => {});
-      return;
+if (soundToggle) {
+  soundToggle.addEventListener('click', () => {
+    if (!bgMusic) {
+      bgMusic = new Audio(BG_MUSIC_SRC);
+      bgMusic.loop = true;
+      bgMusic.preload = 'none';
+      bgMusic.volume = 0.24;
     }
+    if (soundOn) {
+      bgMusic.pause();
+      soundOn = false;
+      updateSoundUI();
+    } else {
+      const p = bgMusic.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          soundOn = true;
+          updateSoundUI();
+        }).catch(() => {
+          soundOn = false;
+          updateSoundUI();
+        });
+      } else {
+        soundOn = true;
+        updateSoundUI();
+      }
+    }
+  });
+}
+
+// ==========================================================================
+// Render Interactive 3D Tilt Visual Cover Cards & Navigation Lists
+// ==========================================================================
+function attach3DTilt(cardEl) {
+  if (prefersReducedMotion.matches || window.matchMedia('(pointer: coarse)').matches) return;
+  cardEl.addEventListener('pointermove', (e) => {
+    const rect = cardEl.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    cardEl.style.transform = `translateY(-5px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+  });
+  cardEl.addEventListener('pointerleave', () => {
+    cardEl.style.transform = '';
+  });
+}
+
+function renderVisualNavigation(dict) {
+  const floors = [1, 2, 3, 4];
+
+  if (solutionsMenuList) {
+    solutionsMenuList.innerHTML = floors
+      .map((idx) => {
+        const st = dict.stations[idx];
+        return `
+          <button type="button" class="popover-item" data-floor-jump="${idx}">
+            <img class="popover-item-thumb" src="${st.cover}" alt="" loading="lazy" />
+            <span class="popover-item-copy">
+              <strong>${st.title}</strong>
+              <small>${st.slogan}</small>
+            </span>
+          </button>
+        `;
+      })
+      .join('');
   }
-  soundOn = true;
-  sceneApi.setSoundEnabled(true);
-  removeAudioUnlock();
-  updateSoundUI();
-}
 
-function stopAudio() {
-  bgMusic.pause();
-  sceneApi.setSoundEnabled(false);
-  soundOn = false;
-  updateSoundUI();
-}
-
-function handleAudioUnlock(e) {
-  if (userPausedMusic || soundOn) {
-    removeAudioUnlock();
-    return;
+  if (mobileFloorJumps) {
+    mobileFloorJumps.innerHTML = floors
+      .map((idx) => {
+        const st = dict.stations[idx];
+        return `
+          <button type="button" class="mobile-floor-btn" data-floor-jump="${idx}">
+            <span class="mono-num">${st.num}</span>
+            <span>${st.title}</span>
+          </button>
+        `;
+      })
+      .join('');
   }
-  if (soundToggle && e?.target instanceof Node && soundToggle.contains(e.target)) return;
-  startAudioSync();
+
+  railButtons.forEach((btn, idx) => {
+    if (idx === 0) btn.title = dict.nav.home;
+    else if (idx === 5) btn.title = dict.floor5.title;
+    else if (dict.stations[idx]) btn.title = dict.stations[idx].title;
+    btn.setAttribute('aria-label', btn.title);
+  });
 }
 
-if (!userPausedMusic) {
-  window.addEventListener('pointerdown', handleAudioUnlock, { capture: true, passive: true });
-  window.addEventListener('touchstart', handleAudioUnlock, { capture: true, passive: true });
-  window.addEventListener('wheel', handleAudioUnlock, { capture: true, passive: true });
-  window.addEventListener('keydown', handleAudioUnlock, { capture: true });
-}
+function renderFloorCoverCards(dict) {
+  const arrow = currentLang === 'fa' ? '←' : '→';
 
-soundToggle.addEventListener('click', () => {
-  if (soundOn) {
-    userPausedMusic = true;
-    try {
-      window.sessionStorage.setItem(PAUSE_KEY, '1');
-    } catch {}
-    removeAudioUnlock();
-    stopAudio();
-  } else {
-    userPausedMusic = false;
-    try {
-      window.sessionStorage.removeItem(PAUSE_KEY);
-    } catch {}
-    removeAudioUnlock();
-    startAudioSync();
-  }
-});
-
-// =========================================================
-// Render Spatial Floor Cards inside Floors -01..-04
-// =========================================================
-function renderStationCards() {
-  const dict = COPY[currentLang];
-  document.querySelectorAll('[data-station-card]').forEach((card) => {
-    const idx = parseInt(card.getAttribute('data-station-card'), 10);
+  document.querySelectorAll('[data-station-card]').forEach((slot) => {
+    const idx = parseInt(slot.getAttribute('data-station-card'), 10);
     const st = dict.stations[idx];
     if (!st) return;
 
-    card.innerHTML = '';
+    slot.innerHTML = '';
 
-    const head = document.createElement('div');
-    head.className = 'floor-card-head';
+    const card = document.createElement('div');
+    card.className = 'cover-portal-card';
 
-    const eyebrow = document.createElement('div');
-    eyebrow.className = 'dock-eyebrow';
-    eyebrow.style.marginBottom = '0';
-    eyebrow.innerHTML = `<span class="live-dot"></span><span class="hud-mono">${st.code}</span>`;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'cover-trigger';
+    trigger.setAttribute('data-open-detail', String(idx));
+    trigger.innerHTML = `
+      <div class="cover-media">
+        <img src="${st.cover}" alt="${st.title}" loading="lazy" decoding="async" />
+        <div class="cover-top-badges">
+          <span class="cover-floor-pill mono-num">${st.num}</span>
+          ${st.badge ? `<span class="cover-accent-pill">${st.badge}</span>` : ''}
+        </div>
+      </div>
+      <div class="cover-content">
+        <h3 class="cover-title">${st.title}</h3>
+        <p class="cover-slogan">${st.slogan}</p>
+        <div class="cover-foot">
+          <span class="cover-tap-cue">${dict.coverUi.tapCue} ${arrow}</span>
+          <span class="mono-num" style="color: var(--ink-muted);">${st.duration}</span>
+        </div>
+      </div>
+    `;
+    trigger.addEventListener('click', () => openDetailModal(idx));
+    card.appendChild(trigger);
 
-    const pill = document.createElement('span');
-    pill.className = 'floor-pill-badge';
-    pill.textContent = st.floor;
-
-    head.append(eyebrow, pill);
-
-    const h2 = document.createElement('h2');
-    h2.textContent = st.title;
-
-    const price = document.createElement('p');
-    price.className = 'floor-price-chip';
-    price.textContent = st.price;
-
-    const desc = document.createElement('p');
-    desc.className = 'floor-desc';
-    desc.textContent = st.desc;
-
-    const ul = document.createElement('ul');
-    ul.className = 'floor-specs';
-    st.points.forEach((pt) => {
-      const li = document.createElement('li');
-      li.textContent = pt;
-      ul.appendChild(li);
-    });
-
-    const actions = document.createElement('div');
-    actions.className = 'floor-card-actions';
-
-    const bookBtn = document.createElement('button');
-    bookBtn.type = 'button';
-    bookBtn.className = 'btn-neon';
-    bookBtn.textContent = dict.cardActions.consult;
-    bookBtn.addEventListener('click', () => openConsultModal(st.prefill));
-
-    const inspectBtn = document.createElement('button');
-    inspectBtn.type = 'button';
-    inspectBtn.className = 'btn-spatial';
-    inspectBtn.textContent = dict.cardActions.inspect;
-    inspectBtn.addEventListener('click', () => openFloorDrawer(idx));
-
-    actions.append(bookBtn, inspectBtn);
-
-    if (st.hasVoiceDemo) {
-      const voiceLink = document.createElement('a');
-      voiceLink.href = './live-demo.html';
-      voiceLink.className = 'btn-spatial';
-      voiceLink.textContent = dict.cardActions.voiceDemo;
-      actions.appendChild(voiceLink);
-    } else if (st.pageUrl) {
-      const pageLink = document.createElement('a');
-      pageLink.href = st.pageUrl;
-      pageLink.className = 'btn-spatial';
-      pageLink.textContent = dict.cardActions.fullPage;
-      actions.appendChild(pageLink);
+    if (st.liveQuickCta) {
+      const foot = trigger.querySelector('.cover-foot');
+      if (foot) {
+        const durEl = foot.querySelector('.mono-num');
+        if (durEl) durEl.remove();
+        const liveA = document.createElement('a');
+        liveA.href = './live-demo.html';
+        liveA.className = 'cover-live-btn';
+        liveA.textContent = st.liveQuickCta;
+        liveA.addEventListener('click', (ev) => ev.stopPropagation());
+        foot.appendChild(liveA);
+      }
     }
 
-    card.append(head, h2, price, desc, ul, actions);
+    card.addEventListener('pointerenter', () => guideBot.setFloor(idx));
+    attach3DTilt(card);
+    slot.appendChild(card);
   });
 }
 
-function openFloorDrawer(idx) {
-  const st = COPY[currentLang].stations[idx];
-  if (!st) return;
+// ==========================================================================
+// Rich Tap-to-Open Section Detail Sheet
+// ==========================================================================
+function openDetailModal(floorIdx) {
+  const dict = COPY[currentLang];
+  const st = dict.stations[floorIdx];
+  if (!st || !detailModal) return;
 
-  activeDrawerFloor = idx;
-  sceneApi.focusFloor(idx);
-  drawerCode.textContent = st.code;
-  drawerTitle.textContent = st.title;
-  drawerPrice.textContent = st.price;
-  drawerDesc.textContent = st.desc;
+  activeDetailFloor = floorIdx;
 
-  if (drawerPageLink && st.pageUrl) {
-    drawerPageLink.href = st.pageUrl;
+  detailNum.textContent = st.num;
+  detailFloorLabel.textContent = st.floorLabel;
+  detailTitle.textContent = st.title;
+  detailSummary.textContent = st.summary;
+
+  if (st.priceTag) {
+    detailPrice.textContent = st.priceTag;
+    detailPrice.hidden = false;
+  } else {
+    detailPrice.hidden = true;
   }
 
-  drawerPoints.innerHTML = '';
-  st.points.forEach((pt) => {
+  detailMediaStage.innerHTML = '';
+  if (st.videoSrc) {
+    const vid = document.createElement('video');
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.preload = 'metadata';
+    vid.poster = st.cover;
+    const src = document.createElement('source');
+    src.src = st.videoSrc;
+    src.type = 'video/mp4';
+    vid.appendChild(src);
+    detailMediaStage.appendChild(vid);
+  } else {
+    const img = document.createElement('img');
+    img.src = st.cover;
+    img.alt = st.title;
+    detailMediaStage.appendChild(img);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'detail-video-overlay';
+    overlay.innerHTML = `
+      <span class="video-pill-row">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="7 4 20 12 7 20 7 4" />
+        </svg>
+        <span>${dict.coverUi.videoSlotLabel}</span>
+        <span class="mono-num">${st.duration}</span>
+      </span>
+      <p>${dict.coverUi.videoSlotNote}</p>
+    `;
+    detailMediaStage.appendChild(overlay);
+  }
+
+  detailBenefits.innerHTML = '';
+  st.benefits.slice(0, 3).forEach((b) => {
     const li = document.createElement('li');
-    li.textContent = pt;
-    drawerPoints.appendChild(li);
+    li.textContent = b;
+    detailBenefits.appendChild(li);
   });
 
-  drawer.hidden = false;
+  detailProofTag.textContent = st.proofTag;
+  detailProofText.textContent = st.proofText;
+
+  detailActions.innerHTML = '';
+  if (st.primaryAction.type === 'link') {
+    const a = document.createElement('a');
+    a.href = st.primaryAction.href;
+    a.className = 'pill-btn-dark';
+    a.textContent = st.primaryAction.label;
+    if (st.primaryAction.external) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+    detailActions.appendChild(a);
+  } else {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pill-btn-dark';
+    b.textContent = st.primaryAction.label;
+    b.addEventListener('click', () => {
+      closeDetailModal();
+      openConsultModal(st.prefill);
+    });
+    detailActions.appendChild(b);
+  }
+
+  if (st.secondaryAction) {
+    if (st.secondaryAction.type === 'consult') {
+      const b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.className = 'pill-btn-outline';
+      b2.textContent = st.secondaryAction.label;
+      b2.addEventListener('click', () => {
+        closeDetailModal();
+        openConsultModal(st.prefill);
+      });
+      detailActions.appendChild(b2);
+    } else {
+      const a2 = document.createElement('a');
+      a2.href = st.secondaryAction.href;
+      a2.className = 'pill-btn-outline';
+      a2.textContent = st.secondaryAction.label;
+      if (st.secondaryAction.external) {
+        a2.target = '_blank';
+        a2.rel = 'noopener noreferrer';
+      }
+      detailActions.appendChild(a2);
+    }
+  }
+
+  detailModal.hidden = false;
+  syncBotModalState();
+  setTimeout(() => detailClose && detailClose.focus(), 30);
 }
 
-function closeFloorDrawer() {
-  drawer.hidden = true;
-  activeDrawerFloor = -1;
-  sceneApi.focusFloor(-1);
+function closeDetailModal() {
+  if (!detailModal) return;
+  const vid = detailMediaStage.querySelector('video');
+  if (vid) vid.pause();
+  detailModal.hidden = true;
+  syncBotModalState();
 }
 
-drawerClose.addEventListener('click', closeFloorDrawer);
+if (detailClose) detailClose.addEventListener('click', closeDetailModal);
+if (detailModal) {
+  detailModal.addEventListener('click', (e) => {
+    if (e.target === detailModal) closeDetailModal();
+  });
+}
 
-drawerBookBtn.addEventListener('click', () => {
-  const st = COPY[currentLang].stations[activeDrawerFloor];
-  openConsultModal(st ? st.prefill : '');
-});
+// ==========================================================================
+// Bilingual FA <-> EN Switcher (Preserves Scroll Position & Syncs Theme/UI)
+// ==========================================================================
+function applyLanguage(lang, preserveScroll = false) {
+  const prevScrollY = window.scrollY;
 
-// Bilingual FA/EN Toggle
-function applyLanguage(lang) {
   currentLang = lang;
+  const dir = lang === 'fa' ? 'rtl' : 'ltr';
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
-  langToggle.textContent = lang === 'fa' ? 'EN' : 'FA';
+  document.documentElement.dir = dir;
+
+  try {
+    window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {}
 
   const dict = COPY[lang];
+  document.title = dict.meta.title;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute('content', dict.meta.description);
+
+  if (modalClose) modalClose.setAttribute('aria-label', dict.a11y.close);
+  if (detailClose) detailClose.setAttribute('aria-label', dict.a11y.close);
+
+  langBtns.forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     const val = getNestedValue(dict, key);
@@ -641,46 +1000,84 @@ function applyLanguage(lang) {
     }
   });
 
-  updateSoundUI();
-  renderStationCards();
+  if (fName) fName.placeholder = dict.modal.namePh;
+  if (fCompany) fCompany.placeholder = dict.modal.companyPh;
+  if (fContact) fContact.placeholder = dict.modal.contactPh;
+  if (fChallenge) fChallenge.placeholder = dict.modal.challengePh;
+  if (fSize) {
+    const prevVal = fSize.value || '16-50';
+    fSize.innerHTML = dict.modal.sizeOptions
+      .map((opt) => `<option value="${opt.value}">${opt.label}</option>`)
+      .join('');
+    fSize.value = prevVal;
+  }
 
-  if (activeDrawerFloor >= 1 && !drawer.hidden) {
-    openFloorDrawer(activeDrawerFloor);
+  renderVisualNavigation(dict);
+  renderFloorCoverCards(dict);
+  updateSoundUI();
+  applyTheme(currentTheme);
+  guideBot.setLanguage(lang);
+
+  if (detailModal && !detailModal.hidden) {
+    openDetailModal(activeDetailFloor);
+  }
+
+  if (preserveScroll) {
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: prevScrollY, behavior: 'auto' });
+      syncScrollToScene();
+    });
   }
 }
 
-langToggle.addEventListener('click', () => {
-  applyLanguage(currentLang === 'fa' ? 'en' : 'fa');
+langBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const targetLang = btn.dataset.lang;
+    if (targetLang && targetLang !== currentLang) {
+      applyLanguage(targetLang, true);
+    }
+  });
 });
 
-// Consultation Modal
+// ==========================================================================
+// Consultation Modal & Client-Side Validation
+// ==========================================================================
 function openConsultModal(prefillText = '') {
+  closeSolutionsMenu();
+  closeMobileDrawer();
   if (prefillText && fChallenge) {
     fChallenge.value = prefillText;
   }
   fStatus.hidden = true;
   consultModal.hidden = false;
-  setTimeout(() => fName && fName.focus(), 40);
+  syncBotModalState();
+  setTimeout(() => fName && fName.focus(), 30);
 }
 
 function closeConsultModal() {
   consultModal.hidden = true;
+  syncBotModalState();
 }
 
-openConsultBtn.addEventListener('click', () => openConsultModal(''));
-portalConsultBtn.addEventListener('click', () => openConsultModal(''));
-modalClose.addEventListener('click', closeConsultModal);
-consultModal.addEventListener('click', (e) => {
-  if (e.target === consultModal) closeConsultModal();
-});
+if (openConsultBtn) openConsultBtn.addEventListener('click', () => openConsultModal(''));
+if (portalConsultBtn) portalConsultBtn.addEventListener('click', () => openConsultModal(''));
+if (mobileConsultBtn) mobileConsultBtn.addEventListener('click', () => openConsultModal(''));
+if (modalClose) modalClose.addEventListener('click', closeConsultModal);
+if (consultModal) {
+  consultModal.addEventListener('click', (e) => {
+    if (e.target === consultModal) closeConsultModal();
+  });
+}
+
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!consultModal.hidden) closeConsultModal();
-    else if (!drawer.hidden) closeFloorDrawer();
+    else if (!detailModal.hidden) closeDetailModal();
+    else if (solutionsMenu && !solutionsMenu.hidden) closeSolutionsMenu();
+    else if (mobileDrawer && !mobileDrawer.hidden) closeMobileDrawer();
   }
 });
 
-// Form Submission matching exact Cloudflare Worker Mini-CRM schema
 consultForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const dict = COPY[currentLang].modal;
@@ -733,4 +1130,5 @@ consultForm.addEventListener('submit', async (e) => {
   }
 });
 
-applyLanguage('fa');
+applyTheme(currentTheme);
+applyLanguage(currentLang, false);

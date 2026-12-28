@@ -50,9 +50,9 @@ export const SERVICES_DETAIL = {
         bannerSubtitle:
           'به‌جای اینکه کارمندها هر روز ساعت‌ها پای اکسل، ثبت دستی فاکتور و هماهنگی تلفنی بین انبار و فروش باشن، همه‌چیز رو طوری به هم وصل می‌کنیم که خود سیستم دقیق و بدون خطا انجام بده.',
         bannerStats: [
-          { value: 'تا ۶۰٪', label: 'کم شدن وقت کارهای تکراری' },
-          { value: '۴ هفته', label: 'زمان راه‌اندازی اولیه' },
-          { value: 'بدون خطا', label: 'در ثبت سفارش و گزارش روزانه' },
+          { value: 'خودکار', label: 'ثبت سفارش و پیگیری بدون ورود دستی' },
+          { value: 'سفارشی', label: 'منطبق بر ابزارهای فعلی سازمان' },
+          { value: 'منظم', label: 'گزارش‌های خلاصه مدیریتی' },
         ],
         beforeAfter: {
           beforeText:
@@ -555,9 +555,9 @@ export const SERVICES_DETAIL = {
         bannerSubtitle:
           'Instead of staff spending hours every week copying numbers between spreadsheets, messages, and invoices, we connect your tools so routine work runs accurately on its own.',
         bannerStats: [
-          { value: 'Up to 60%', label: 'Less time on repetitive tasks' },
-          { value: '4 Weeks', label: 'To launch your first workflow' },
-          { value: 'Zero Chaos', label: 'Clean daily summaries on your phone' },
+          { value: 'Automated', label: 'Order capture and tracking without manual re-entry' },
+          { value: 'Tailored', label: 'Built around your existing tools and channels' },
+          { value: 'Structured', label: 'Scheduled daily summaries for leadership' },
         ],
         beforeAfter: {
           beforeText:

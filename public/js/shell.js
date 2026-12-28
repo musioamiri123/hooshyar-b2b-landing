@@ -64,12 +64,12 @@ export function mountSiteShell(activePage = 'home') {
           </a>
 
           <nav class="main-nav" aria-label="Main navigation">
-            <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه ۳D</a>
-            <a href="./service.html?id=automation" class="${activePage === 'service' ? 'is-active' : ''}" data-i18n="nav.services">خدمات ما</a>
-            <a href="./blog.html" class="${activePage === 'blog' ? 'is-active' : ''}">مقاله‌ها</a>
-            <a href="./live-demo.html" class="nav-live-pill ${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
-            <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
-            <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
+            <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+            <a href="./service.html?id=automation" class="${activePage === 'service' ? 'is-active' : ''}" data-i18n="nav.services">خدمات</a>
+            <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کارها</a>
+            <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها</a>
+            <a href="./blog.html" class="${activePage === 'blog' ? 'is-active' : ''}" data-i18n="nav.journal">مجله</a>
+            <a href="./live-demo.html" class="nav-live-pill ${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">تست زنده هوش‌آوا</a>
           </nav>
 
           <div class="header-actions">
@@ -127,16 +127,16 @@ export function mountSiteShell(activePage = 'home') {
               <div class="drawer-group">
                 <p class="drawer-group-title" data-i18n="nav.drawerMoreGroup">بخش‌های سایت</p>
                 <div class="drawer-links">
-                  <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه ۳D</a>
-                  <a href="./blog.html">مقاله‌ها و پست‌های روزانه</a>
-                  <a href="./live-demo.html" class="${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
-                  <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
-                  <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
-                  <a href="./contact.html" class="${activePage === 'contact' ? 'is-active' : ''}" data-i18n="nav.contact">مشاوره رایگان</a>
-                  <a href="./classic.html">نسخه کلاسیک سایت</a>
+                  <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+                  <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کارها</a>
+                  <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها</a>
+                  <a href="./blog.html" data-i18n="nav.journal">مجله</a>
+                  <a href="./live-demo.html" class="${activePage === 'live-demo' ? 'is-active' : ''}" data-i18n="nav.liveDemo">تست زنده هوش‌آوا</a>
+                  <a href="./contact.html" class="${activePage === 'contact' ? 'is-active' : ''}" data-i18n="nav.contact">مشاوره</a>
+                  <a href="./classic.html" data-i18n="nav.classic">نمای کلاسیک</a>
                 </div>
                 <div class="mobile-nav-cta-wrap">
-                  <a href="./contact.html" class="btn btn-primary btn-md btn-full" data-i18n="nav.cta">مشاوره رایگان</a>
+                  <a href="./contact.html" class="btn btn-primary btn-md btn-full" data-i18n="nav.cta">مشاوره</a>
                 </div>
               </div>
             </div>
@@ -161,14 +161,14 @@ export function mountSiteShell(activePage = 'home') {
             </div>
 
             <nav class="footer-nav" aria-label="Footer navigation">
-              <a href="./" data-i18n="nav.home">خانه ۳D</a>
-              <a href="./blog.html">مقاله‌ها</a>
-              <a href="./service.html?id=automation" data-i18n="nav.services">خدمات ما</a>
-              <a href="./live-demo.html" data-i18n="nav.liveDemo">ربات صوتی سه‌بعدی</a>
-              <a href="./cases.html" data-i18n="nav.cases">نمونه‌کار و صرفه‌جویی</a>
-              <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها و سوالات</a>
-              <a href="./contact.html" data-i18n="nav.contact">مشاوره رایگان</a>
-              <a href="./classic.html">نسخه کلاسیک</a>
+              <a href="./" data-i18n="nav.home">خانه</a>
+              <a href="./service.html?id=automation" data-i18n="nav.services">خدمات</a>
+              <a href="./cases.html" data-i18n="nav.cases">نمونه‌کارها</a>
+              <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها</a>
+              <a href="./blog.html" data-i18n="nav.journal">مجله</a>
+              <a href="./live-demo.html" data-i18n="nav.liveDemo">تست زنده هوش‌آوا</a>
+              <a href="./contact.html" data-i18n="nav.contact">مشاوره</a>
+              <a href="./classic.html" data-i18n="nav.classic">نمای کلاسیک</a>
               <a href="https://www.youtube.com/@mostafa.amirii" target="_blank" rel="noopener noreferrer me">YouTube</a>
               <a href="https://www.instagram.com/musioamiri" target="_blank" rel="noopener noreferrer me">Instagram</a>
               <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener noreferrer me">Telegram AI</a>

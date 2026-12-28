@@ -1646,6 +1646,7 @@ async function handleOwnerDispatchPost(env, chatId, { slot = 'custom', customTop
       headers: {
         Authorization: `Bearer ${ghToken}`,
         Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
         'Content-Type': 'application/json',
         'User-Agent': 'HooshYar-Telegram-Admin/1.0',
       },
@@ -1675,11 +1676,28 @@ async function handleOwnerDispatchPost(env, chatId, { slot = 'custom', customTop
     });
   } else {
     const errText = await res.text().catch(() => '');
+    let errMsg = '';
+    try {
+      errMsg = JSON.parse(errText)?.message || '';
+    } catch {
+      errMsg = errText.slice(0, 140);
+    }
     logJson('gh_dispatch_failed', { status: res.status, err: errText.slice(0, 240) });
+    const reasonHint =
+      res.status === 401
+        ? 'توکن گیت‌هاب منقضی یا نامعتبر است.'
+        : res.status === 403
+          ? 'توکن گیت‌هاب دسترسی <code>Actions: Read and write</code> روی مخزن <code>hooshyar-b2b-landing</code> ندارد.'
+          : res.status === 422
+            ? 'ورودی یا شاخه ورک‌فلو توسط گیت‌هاب پذیرفته نشد.'
+            : 'لطفاً دسترسی <code>Actions: Read and write</code> توکن را بررسی کنید.';
     await telegramApi(env, 'sendMessage', {
       chat_id: chatId,
       parse_mode: 'HTML',
-      text: `❌ خطا در ارسال دستور به گیت‌هاب (کد ${res.status}). لطفاً دسترسی <code>Actions: Read and write</code> توکن را بررسی کنید.`,
+      text:
+        `❌ خطا در ارسال دستور به گیت‌هاب (کد ${res.status}).\n` +
+        `${reasonHint}` +
+        (errMsg ? `\n<code>${escapeHtml(errMsg)}</code>` : ''),
     });
   }
 }
