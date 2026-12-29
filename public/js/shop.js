@@ -425,7 +425,15 @@ async function init() {
     const res = await fetch('./data/shop.json', { cache: 'no-cache' });
     state.data = await res.json();
     if (els.usdRate && state.data.usdRateToman) {
-      els.usdRate.textContent = `نرخ مبنای روز دلار: ${Number(state.data.usdRateToman).toLocaleString('fa-IR')} تومان`;
+      let syncLabel = '';
+      if (state.data.updatedAt) {
+        try {
+          const d = new Date(`${state.data.updatedAt}T12:00:00Z`);
+          const faDate = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+          syncLabel = ` · بروزرسانی خودکار: ${faDate}`;
+        } catch {}
+      }
+      els.usdRate.textContent = `نرخ مبنای روز دلار: ${Number(state.data.usdRateToman).toLocaleString('fa-IR')} تومان${syncLabel}`;
     }
     renderCategories();
     renderProducts();

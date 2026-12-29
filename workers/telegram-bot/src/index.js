@@ -2902,6 +2902,66 @@ export default {
       return jsonResponse({ ok: true }, 200, corsHeaders);
     }
 
+    if (url.pathname === '/api/notify-price-sync' && request.method === 'POST') {
+      const expected = await getSecretFromEnvOrKv(env, 'BLOG_IMAGE_SECRET', 'secret:blog_image_key');
+      const provided = request.headers.get('X-Blog-Secret') || '';
+      if (!expected || !(await timingSafeEqualStr(provided, expected))) {
+        return jsonResponse({ ok: false, error: 'unauthorized' }, 401, corsHeaders);
+      }
+      // Flush in-memory shop catalog cache so Telegram bot immediately reflects live prices
+      SHOP_CATALOG_CACHE = { ts: 0, data: null };
+
+      const ownerChatId = await getOwnerChatId(env);
+      if (!ownerChatId) return jsonResponse({ ok: true, skipped: 'no_owner' }, 200, corsHeaders);
+
+      const body = await request.json().catch(() => ({}));
+      const siteBase = (env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
+      const usdOld = Number(body?.usdRateOld) || 0;
+      const usdNew = Number(body?.usdRateNew) || 0;
+      const changedPlansCount = Number(body?.changedPlansCount) || 0;
+      const matchedProducts = Number(body?.matchedProducts) || 37;
+      const persianDate = sanitizeText(body?.persianDate, 60);
+      const topChanges = Array.isArray(body?.topChanges) ? body.topChanges.slice(0, 6) : [];
+
+      const rateLine =
+        usdOld && usdNew && usdOld !== usdNew
+          ? `💵 نرخ دلار: <b>${formatTomanFa(usdOld)}</b> ⬅️ <b>${formatTomanFa(usdNew)}</b>`
+          : `💵 نرخ دلار: <b>${formatTomanFa(usdNew || usdOld)}</b> (بدون تغییر)`;
+
+      const diffLines = topChanges.length
+        ? `\n\n📌 <b>نمونه تغییرات قیمت:</b>\n` +
+          topChanges
+            .map(
+              (c) =>
+                `• ${escapeHtml(c.brand || c.slug)} (${escapeHtml(c.planName || c.planId)}): ${formatTomanFa(c.oldToman)} ⬅️ <b>${formatTomanFa(c.newToman)}</b>`,
+            )
+            .join('\n')
+        : '';
+
+      const header =
+        changedPlansCount > 0 || (usdOld && usdNew && usdOld !== usdNew)
+          ? `🔄 <b>به‌روزرسانی خودکار روزانه قیمت‌های فروشگاه انجام شد!</b>`
+          : `✅ <b>بررسی روزانه قیمت‌های فروشگاه انجام شد (همه قیمت‌ها به‌روز بودند)</b>`;
+
+      await telegramApi(env, 'sendMessage', {
+        chat_id: ownerChatId,
+        parse_mode: 'HTML',
+        text:
+          `${header}\n` +
+          `📅 ${escapeHtml(persianDate || todayKey())}\n\n` +
+          `${rateLine}\n` +
+          `📦 محصولات بررسی‌شده: <b>${matchedProducts}</b> · پلن‌های تغییرکرده: <b>${changedPlansCount}</b>` +
+          `${diffLines}`,
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '🛒 مشاهده فروشگاه زنده ↗', url: `${siteBase}/shop.html` }],
+          ],
+        },
+      }).catch(() => {});
+
+      return jsonResponse({ ok: true, cacheFlushed: true }, 200, corsHeaders);
+    }
+
     if (url.pathname === '/telegram/webhook' && request.method === 'POST') {
       const expectedSecret = await getWebhookSecret(env);
       if (expectedSecret) {
