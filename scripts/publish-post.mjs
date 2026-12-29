@@ -24,7 +24,7 @@ const POSTS_DIR = path.join(PUBLIC_DIR, 'posts');
 const DATA_FILE = path.join(PUBLIC_DIR, 'data', 'posts.json');
 const SITEMAP_FILE = path.join(PUBLIC_DIR, 'sitemap.xml');
 
-const SITE_BASE = 'https://musioamiri123.github.io/hooshyar-b2b-landing';
+const SITE_BASE = 'https://hooshyar-ai.pages.dev';
 
 function escapeHtml(str = '') {
   return String(str)

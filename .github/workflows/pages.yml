@@ -1,4 +1,4 @@
-name: Deploy Static Landing Page to GitHub Pages
+name: Deploy HooshYar AI Site (Cloudflare Pages & GitHub Pages)
 
 on:
   push:
@@ -15,7 +15,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  deploy-cloudflare-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Deploy public/ to Cloudflare Pages (hooshyar-ai.pages.dev)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=hooshyar-ai --branch=main
+
+  deploy-github-pages:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

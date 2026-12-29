@@ -68,6 +68,13 @@ jobs:
           git commit -m "content: publish daily AI article ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           git push origin main
 
+      - name: Deploy updated site to Cloudflare Pages (hooshyar-ai.pages.dev)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=hooshyar-ai --branch=main
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
