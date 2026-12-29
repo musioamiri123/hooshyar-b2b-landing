@@ -1,5 +1,17 @@
 const WORKER_BASE_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev';
 
+// Sync Light/Dark theme with rest of HooshYar Studio
+(function initTheme() {
+  const key = 'b2b_landing_theme';
+  const saved = localStorage.getItem(key);
+  document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(key, next);
+  });
+})();
+
 // Track blog page visit in Telegram /stats
 (function trackBlogView() {
   const host = window.location.hostname || '';

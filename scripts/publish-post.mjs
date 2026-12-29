@@ -24,7 +24,7 @@ const POSTS_DIR = path.join(PUBLIC_DIR, 'posts');
 const DATA_FILE = path.join(PUBLIC_DIR, 'data', 'posts.json');
 const SITEMAP_FILE = path.join(PUBLIC_DIR, 'sitemap.xml');
 
-const SITE_BASE = 'https://hooshyar-ai.pages.dev';
+const SITE_BASE = 'https://musioamiri123.github.io/hooshyar-b2b-landing';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -118,7 +118,7 @@ function buildArticleHtml(post) {
   };
 
   return `<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -139,9 +139,8 @@ function buildArticleHtml(post) {
     <meta name="twitter:title" content="${escapeHtml(post.title)}" />
     <meta name="twitter:description" content="${escapeHtml(post.excerpt)}" />
     <meta name="twitter:image" content="${ogImgAbs}" />
-    <meta name="theme-color" content="#03050c" />
+    <meta name="theme-color" content="#F6F5FA" />
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-    <link rel="preload" href="../assets/fonts/Aviny.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="../assets/fonts/Estedad-FD-VF.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../assets/blog.css" />
     <script
@@ -158,21 +157,30 @@ function buildArticleHtml(post) {
       <div class="container header-inner">
         <a href="../" class="brand-link">
           <span class="brand-orb" aria-hidden="true"></span>
-          <div>
-            <span class="brand-title">هوش‌یار سازمانی</span>
-            <span class="brand-sub hud-mono">HOOSHYAR JOURNAL</span>
-          </div>
+          <span class="brand-title">هوش‌یار سازمانی</span>
         </a>
 
-        <nav class="top-nav" aria-label="Main navigation">
+        <nav class="top-nav" aria-label="ناوبری اصلی">
           <a href="../">خانه</a>
           <a href="../shop.html">فروشگاه AI</a>
-          <a href="../blog.html" class="is-active">مقاله‌ها و پست‌ها</a>
-          <a href="../live-demo.html">هوش‌آوا ۳D</a>
+          <a href="../ai-advisor.html">مشاور هوشمند شغل</a>
+          <a href="../cases.html">نمونه‌کارها</a>
           <a href="../pricing.html">تعرفه‌ها</a>
+          <a href="../blog.html" class="is-active">مجله</a>
         </nav>
 
-        <a href="../contact.html" class="btn-neon">مشاوره رایگان</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک" title="حالت روز / شب">
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+          <a href="../contact.html" class="btn-neon">مشاوره رایگان</a>
+        </div>
       </div>
     </header>
 
@@ -203,9 +211,9 @@ function buildArticleHtml(post) {
 
       <section class="cta-band">
         <div>
-          <h3>این راهکار را برای کسب‌وکار خودت اجرا کنیم؟</h3>
+          <h3>این راهکار رو برای کسب‌وکار خودت اجرا کنیم؟</h3>
           <p>
-            ساخت اتوماسیون و پنل مدیریتی تلگرام در هوش‌یار سازمانی از ۱۸ میلیون تومان شروع می‌شود. برای مشاوره رایگان یا تست ربات صوتی هوشمند اقدام کن.
+            ساخت اتوماسیون و پنل مدیریتی تلگرام در هوش‌یار سازمانی از ۱۸ میلیون تومان شروع می‌شه. یه گپ رایگان بزنیم یا مستقیم تو ربات تلگرام پیام بده.
           </p>
         </div>
         <div class="cta-actions">
@@ -220,11 +228,12 @@ function buildArticleHtml(post) {
 
     <footer class="blog-footer">
       <div class="container footer-inner">
-        <span>© هوش‌یار سازمانی — مصطفی امیری (Mostafa Amiri)</span>
+        <span>© ۱۴۰۵ هوش‌یار سازمانی — مصطفی امیری</span>
         <div class="footer-links">
-          <a href="../">خانه ۳D</a>
+          <a href="../">خانه</a>
+          <a href="../shop.html">فروشگاه AI</a>
+          <a href="../ai-advisor.html">مشاور هوشمند شغل</a>
           <a href="../blog.html">مقاله‌ها</a>
-          <a href="../classic.html">نسخه کلاسیک</a>
           <a href="https://www.youtube.com/@mostafa.amirii" target="_blank" rel="noopener noreferrer me">YouTube</a>
           <a href="https://www.instagram.com/musioamiri" target="_blank" rel="noopener noreferrer me">Instagram</a>
           <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener noreferrer me">Telegram</a>
@@ -234,6 +243,17 @@ function buildArticleHtml(post) {
 
     <script>
       (function () {
+        var key = 'b2b_landing_theme';
+        var saved = localStorage.getItem(key);
+        document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+        var btn = document.getElementById('theme-toggle');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem(key, next);
+          });
+        }
         var host = window.location.hostname || '';
         if (host === 'localhost' || host === '127.0.0.1' || host === '') return;
         fetch('https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/track', {

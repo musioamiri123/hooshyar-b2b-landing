@@ -274,7 +274,7 @@ function copySummary() {
     `⚙️ ایده اتوماسیون: ${a.automationIdea?.title || ''}`,
     a.automationIdea?.desc || '',
     '',
-    '🌐 https://hooshyar-ai.pages.dev/ai-advisor.html',
+    '🌐 https://musioamiri123.github.io/hooshyar-b2b-landing/ai-advisor.html',
   ];
   navigator.clipboard
     ?.writeText(lines.join('\n'))

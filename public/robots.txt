@@ -24,5 +24,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://hooshyar-ai.pages.dev/sitemap.xml
-# AI Knowledge Summary: https://hooshyar-ai.pages.dev/llms.txt
+Sitemap: https://musioamiri123.github.io/hooshyar-b2b-landing/sitemap.xml
+# AI Knowledge Summary: https://musioamiri123.github.io/hooshyar-b2b-landing/llms.txt

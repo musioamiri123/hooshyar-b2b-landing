@@ -648,20 +648,20 @@ textarea {
 }
 
 .service-icon-tile {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 8px 18px rgba(15, 14, 34, 0.16);
+  box-shadow: 0 10px 20px rgba(15, 14, 34, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 .service-icon-tile svg {
-  width: 23px;
-  height: 23px;
+  width: 28px;
+  height: 28px;
   display: block;
 }
 

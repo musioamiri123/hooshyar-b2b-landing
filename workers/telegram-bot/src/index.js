@@ -30,8 +30,8 @@ const VOICE_REQUEST_RE = /(ویس|وویس|صوتی|صدا|با صدا|حرف ب
 const BUYING_INTENT_RE = /(قیمت|تعرفه|هزینه|میلیون|سفارش|مشاوره|قرارداد|شروع|همکاری|پکیج|برام بساز|می‌خوام|میخوام|شماره|تماس|خرید|اکانت|اشتراک|price|cost|quote|package|hire|book|buy)/i;
 const SHOP_INTENT_RE = /(فروشگاه|جعبه ابزار|اکانت|اشتراک|چت جی|chatgpt|جمینای|gemini|کلود|claude|کرسر|cursor|گراک|grok|کدکس|codex|کپ.?کات|capcut|الون.?لبز|elevenlabs|ادوبی|adobe|کنوا|canva|نوشن|notion|veo|ویو|n8n|آفیس|microsoft|گیت.?هاب|github|فیگما|figma|ویندوز|windows|اسپاتیفای|spotify|نتفلیکس|netflix|سونو|suno|آمازون|amazon|اتوکد|autodesk|گاما|gamma|لینکدین|linkedin|vidiq|کورسرا|coursera|picsart|کورل|corel|ilovepdf|استیم|steam|کریپتو|کارت به کارت|کارت‌به‌کارت|تتر|usdt|usdc|بخرم|خرید ابزار)/i;
 
-const DEFAULT_SITE_URL = 'https://hooshyar-ai.pages.dev/';
-const DEFAULT_WEBAPP_URL = 'https://hooshyar-ai.pages.dev/tg-app/';
+const DEFAULT_SITE_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/';
+const DEFAULT_WEBAPP_URL = 'https://musioamiri123.github.io/hooshyar-b2b-landing/tg-app/';
 
 const CRM_STATUS_META = {
   new: { emoji: '🆕', label: 'سرنخ جدید' },
@@ -57,15 +57,15 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - اینستاگرام مصطفی امیری: https://www.instagram.com/musioamiri
 
 خدمات سازمانی هوش‌یار:
-1. کاهش هزینه و خودکار کردن کارهای تکراری (سفارش، انبار، حسابداری، گزارش روزانه): https://hooshyar-ai.pages.dev/service.html?id=automation
-2. مدیریت ۲۴ ساعته سایت، تلگرام و پاسخ‌گویی هوشمند به مشتری‌ها (همراه با پنل مدیریتی در تلگرام): https://hooshyar-ai.pages.dev/service.html?id=ai-management
-3. آموزش ساده و عملی هوش مصنوعی به کارمندان (جلسات ۲۵ دقیقه‌ای): https://hooshyar-ai.pages.dev/service.html?id=ai-academy
-4. تولید محتوای اینستاگرام، یوتیوب و وب‌سایت: https://hooshyar-ai.pages.dev/service.html?id=content-studio
-5. فیلم‌برداری و عکاسی حرفه‌ای از محصول و خط تولید: https://hooshyar-ai.pages.dev/service.html?id=videography
-6. ساخت بنر، کاتالوگ و تبلیغات با هوش مصنوعی: https://hooshyar-ai.pages.dev/service.html?id=ai-creation
+1. کاهش هزینه و خودکار کردن کارهای تکراری (سفارش، انبار، حسابداری، گزارش روزانه): https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=automation
+2. مدیریت ۲۴ ساعته سایت، تلگرام و پاسخ‌گویی هوشمند به مشتری‌ها (همراه با پنل مدیریتی در تلگرام): https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=ai-management
+3. آموزش ساده و عملی هوش مصنوعی به کارمندان (جلسات ۲۵ دقیقه‌ای): https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=ai-academy
+4. تولید محتوای اینستاگرام، یوتیوب و وب‌سایت: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=content-studio
+5. فیلم‌برداری و عکاسی حرفه‌ای از محصول و خط تولید: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=videography
+6. ساخت بنر، کاتالوگ و تبلیغات با هوش مصنوعی: https://musioamiri123.github.io/hooshyar-b2b-landing/service.html?id=ai-creation
 
 فروشگاه خرید ابزارها و اکانت‌های هوش مصنوعی هوش‌یار («جعبه ابزارتو پر کن»):
-- آدرس مستقیم فروشگاه: https://hooshyar-ai.pages.dev/shop.html (و دستور /shop در همین ربات)
+- آدرس مستقیم فروشگاه: https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html (و دستور /shop در همین ربات)
 - بیش از ۳۷ ابزار و اکانت آماده و موجود شامل: ChatGPT Plus و Business (شروع از ۲ میلیون و ۳۵۸ هزار تومان / ۸ دلار)، Gemini Plus و Google AI Pro (از ۱ میلیون و ۱۷۹ هزار تومان / ۴ دلار)، Claude Pro و اعتبار API (از ۶۰۷ هزار تومان)، Cursor Pro (از ۴ میلیون و ۴۱۶ هزار تومان)، Grok Plus و xAI API (از ۱ میلیون و ۴۸۳ هزار تومان)، Codex API (از ۶۵۷ هزار تومان)، CapCut Pro (۸۳۷ هزار تومان)، ElevenLabs (از ۸۷۵ هزار تومان)، Adobe Creative Cloud (از ۳ میلیون و ۳۱۳ هزار تومان)، Canva Pro (از ۱۷۰ هزار تومان)، Notion (از ۳۴۲ هزار تومان)، Veo 3 با ۴۵ هزار کردیت (۲ میلیون و ۶۳ هزار تومان)، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ، YouTube Premium، Spotify، Netflix 4K، Amazon Prime، Autodesk، LinkedIn Premium، Linear، Muse AI، Coursera، Wispr Flow، Picsart، CorelDRAW 2026، iLovePDF و Steam.
 - قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
   ۱) فعلاً دو روش پرداخت فعال است: «کارت‌به‌کارت ریالی» و «پرداخت با کریپتو».
@@ -79,14 +79,14 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - برای سایر پکیج‌ها (رشد هوشمند و تحول کارخانه/سازمان) و برآورد دقیق متناسب با نیاز کسب‌وکار، حتماً کاربر را با لحن صمیمی تشویق کن فرم مشاوره رایگان ۳۰ دقیقه‌ای را پر کند یا شماره تماس و نوع کسب‌وکارش را همینجا بگذارد.
 
 صفحات مهم سایت:
-- سایت اصلی: https://hooshyar-ai.pages.dev/
-- فروشگاه ابزارهای هوش مصنوعی (جعبه ابزارتو پر کن): https://hooshyar-ai.pages.dev/shop.html
-- مشاور هوشمند فوری انتخاب ابزار بر اساس شغل (کاربر شغلش را وارد می‌کند و هوش مصنوعی همان لحظه تحلیل و ابزارهای رایگان و اشتراکی مناسب را پیشنهاد می‌دهد): https://hooshyar-ai.pages.dev/ai-advisor.html
-- مجله و مقاله‌های روزانه (هر روز ۲ پست تازه): https://hooshyar-ai.pages.dev/blog.html
-- گفت‌وگوی زنده سه‌بعدی با هوش‌آوا (تست رایگان): https://hooshyar-ai.pages.dev/live-demo.html
-- نمونه‌کارها (از جمله پروژه زنده جت اکانت jetacc.ir با اتوماسیون قیمت‌گذاری دلاری، تحویل آنی و مشاور هوشمند) و ماشین‌حساب صرفه‌جویی: https://hooshyar-ai.pages.dev/cases.html
-- پکیج‌ها و تعرفه شروع از ۱۸ میلیون: https://hooshyar-ai.pages.dev/pricing.html
-- فرم مشاوره رایگان ۳۰ دقیقه‌ای: https://hooshyar-ai.pages.dev/contact.html
+- سایت اصلی: https://musioamiri123.github.io/hooshyar-b2b-landing/
+- فروشگاه ابزارهای هوش مصنوعی (جعبه ابزارتو پر کن): https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html
+- مشاور هوشمند فوری انتخاب ابزار بر اساس شغل (کاربر شغلش را وارد می‌کند و هوش مصنوعی همان لحظه تحلیل و ابزارهای رایگان و اشتراکی مناسب را پیشنهاد می‌دهد): https://musioamiri123.github.io/hooshyar-b2b-landing/ai-advisor.html
+- مجله و مقاله‌های روزانه (هر روز ۲ پست تازه): https://musioamiri123.github.io/hooshyar-b2b-landing/blog.html
+- گفت‌وگوی زنده سه‌بعدی با هوش‌آوا (تست رایگان): https://musioamiri123.github.io/hooshyar-b2b-landing/live-demo.html
+- نمونه‌کارها (از جمله پروژه زنده جت اکانت jetacc.ir با اتوماسیون قیمت‌گذاری دلاری، تحویل آنی و مشاور هوشمند) و ماشین‌حساب صرفه‌جویی: https://musioamiri123.github.io/hooshyar-b2b-landing/cases.html
+- پکیج‌ها و تعرفه شروع از ۱۸ میلیون: https://musioamiri123.github.io/hooshyar-b2b-landing/pricing.html
+- فرم مشاوره رایگان ۳۰ دقیقه‌ای: https://musioamiri123.github.io/hooshyar-b2b-landing/contact.html
 
 قوانین پاسخ‌گویی:
 - به همان زبانی که کاربر پیام داده جواب بده (فارسی ایران بسیار طبیعی، روان، بی‌غلط و گرم؛ یا انگلیسی طبیعی و دوستانه).

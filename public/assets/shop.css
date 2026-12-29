@@ -577,32 +577,125 @@ textarea {
 }
 
 .service-icon-tile {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 8px 18px rgba(15, 14, 34, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 10px 22px rgba(15, 14, 34, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.26);
 }
 
 .service-icon-tile svg {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   display: block;
 }
 
 .service-icon-tile.is-lg {
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
 }
 
 .service-icon-tile.is-lg svg {
-  width: 25px;
-  height: 25px;
+  width: 33px;
+  height: 33px;
+}
+
+.shop-compact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 22px 0 16px;
+}
+
+.shop-compact-titles {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shop-compact-titles h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.shop-compact-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.shop-compact-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shop-advisor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--lavender-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--lavender-deep);
+  font-size: 0.84rem;
+  font-weight: 800;
+  transition: transform 0.2s, background 0.2s;
+}
+
+:root[data-theme='dark'] .shop-advisor-pill {
+  color: var(--lavender);
+}
+
+.shop-advisor-pill:hover {
+  transform: translateY(-1px);
+  background: var(--lavender);
+  color: #ffffff;
+}
+
+.shop-rules-link {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.shop-rules-link:hover {
+  border-color: var(--lavender);
+  color: var(--text);
+}
+
+.shop-rules-section {
+  margin: 48px 0 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.shop-rules-heading {
+  margin: 0 0 18px;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.shop-rules-section .payment-strip {
+  margin-top: 0;
+  margin-bottom: 22px;
 }
 
 .modal-title-row {
