@@ -81,9 +81,10 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 صفحات مهم سایت:
 - سایت اصلی: https://hooshyar-ai.pages.dev/
 - فروشگاه ابزارهای هوش مصنوعی (جعبه ابزارتو پر کن): https://hooshyar-ai.pages.dev/shop.html
+- مشاور هوشمند فوری انتخاب ابزار بر اساس شغل (کاربر شغلش را وارد می‌کند و هوش مصنوعی همان لحظه تحلیل و ابزارهای رایگان و اشتراکی مناسب را پیشنهاد می‌دهد): https://hooshyar-ai.pages.dev/ai-advisor.html
 - مجله و مقاله‌های روزانه (هر روز ۲ پست تازه): https://hooshyar-ai.pages.dev/blog.html
 - گفت‌وگوی زنده سه‌بعدی با هوش‌آوا (تست رایگان): https://hooshyar-ai.pages.dev/live-demo.html
-- نمونه‌کارها و ماشین‌حساب صرفه‌جویی: https://hooshyar-ai.pages.dev/cases.html
+- نمونه‌کارها (از جمله پروژه زنده جت اکانت jetacc.ir با اتوماسیون قیمت‌گذاری دلاری، تحویل آنی و مشاور هوشمند) و ماشین‌حساب صرفه‌جویی: https://hooshyar-ai.pages.dev/cases.html
 - پکیج‌ها و تعرفه شروع از ۱۸ میلیون: https://hooshyar-ai.pages.dev/pricing.html
 - فرم مشاوره رایگان ۳۰ دقیقه‌ای: https://hooshyar-ai.pages.dev/contact.html
 
@@ -1416,11 +1417,424 @@ function getShopAiReplyKeyboard(siteUrl, webappUrl) {
         { text: '🌐 صفحه فروشگاه ↗', url: `${base}shop.html` },
       ],
       [
+        { text: '🧠 مشاور هوشمند شغل ↗', url: `${base}ai-advisor.html` },
+      ],
+      [
         { text: '📱 مینی‌اپ فروشگاه', web_app: { url: `${webappUrl}?tab=shop` } },
         { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
       ],
     ],
   };
+}
+
+function extractJsonObject(rawText = '') {
+  const cleaned = String(rawText || '')
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+function buildFallbackJobAnalysis(job, budget, goal, products) {
+  const q = `${job} ${goal}`.toLowerCase();
+  const pickBySlugs = (slugList, reasonsMap) =>
+    slugList
+      .map((slug, idx) => {
+        const p = products.find((item) => item.slug === slug);
+        if (!p) return null;
+        return {
+          slug: p.slug,
+          priority: budget === 'free' ? 'ارتقای اختیاری' : idx === 0 ? 'ضروری' : idx === 1 ? 'پیشنهادی' : 'حرفه‌ای',
+          reason: reasonsMap[slug] || p.description || 'ابزار پرکاربرد برای افزایش سرعت و کیفیت کار روزمره.',
+        };
+      })
+      .filter(Boolean);
+
+  if (/(طراح|گرافیک|تدوین|ویدیو|یوتیوب|عکاس|موشن|فیلم|انیمیشن|design|video|youtube|editor|photo|ui|ux)/i.test(q)) {
+    return {
+      jobTitle: job,
+      summary: `در شغل «${job}»، بیشترین زمان تیم معمولاً صرف ایده‌پردازی، تدوین تکراری، زیرنویس، ساخت کاور و صداگذاری می‌شود. با ترکیب چند ابزار هوشمند، سرعت خروجی شما ۲ تا ۳ برابر می‌شود و تمرکزتان روی کارگردانی و خلاقیت اصلی می‌ماند.`,
+      timeSavedEstimate: '۱۲ تا ۱۸ ساعت صرفه‌جویی در هفته',
+      topWins: [
+        'تولید سریع تامبنیل، استوری‌بورد و اسکریپت ویدیو در چند دقیقه',
+        'ادیت هوشمند، زیرنویس فارسی/انگلیسی و حذف سکوت‌های اضافی با یک کلیک',
+        'ساخت نریشن طبیعی، موسیقی بدون کپی‌رایت و ویدیوهای کمکی سینمایی',
+      ],
+      freeTools: [
+        { name: 'Google AI Studio', why: 'ایده‌پردازی رایگان سناریو، هوک‌های جذاب و تحلیل ویدیوهای رقیب.' },
+        { name: 'CapCut (نسخه پایه)', why: 'تدوین سریع ویدیوهای عمودی ریلز و شورتز روی موبایل و دسکتاپ.' },
+        { name: 'Canva (نسخه رایگان)', why: 'ساخت سریع قالب پست، کاور و استوری با چیدمان آماده.' },
+      ],
+      recommendedProducts: pickBySlugs(['capcut-pro', 'veo-3', 'elevenlabs', 'canva-pro'], {
+        'capcut-pro': 'باز کردن تمام افکت‌ها، زیرنویس خودکار و خروجی حرفه‌ای بدون واترمارک برای تدوین روزانه.',
+        'veo-3': 'تولید کلیپ‌ها و B-Rollهای سینمایی هوش مصنوعی با ۴۵ هزار کردیت آماده برای ویدیوها و تبلیغات.',
+        elevenlabs: 'ساخت نریشن و دوبله فوق‌العاده طبیعی برای ویدیوهای یوتیوب، ریلز و تیزرهای تبلیغاتی.',
+        'canva-pro': 'طراحی سریع کاور یوتیوب، پست اینستاگرام و اسلاید با حذف پس‌زمینه و قالب‌های نامحدود.',
+      }),
+      automationIdea: {
+        title: 'اتوماسیون تقویم محتوا و پاسخ‌گویی به دایرکت سفارش‌ها',
+        desc: 'با راه‌اندازی دستیار هوشمند تلگرام هوش‌یار، مشتریان شما برای سفارش طراحی یا تدوین به صورت ۲۴ ساعته تعرفه می‌گیرند، فرم بریف پروژه را پر می‌کنند و مستقیم در پنل شما ثبت می‌شوند.',
+      },
+    };
+  }
+
+  if (/(برنامه|کد|دولوپر|سایت|اپ|نرم|داده|هوش|آی‌تی|developer|program|code|software|dev|ai|data|engineer)/i.test(q)) {
+    return {
+      jobTitle: job,
+      summary: `در نقش «${job}»، هوش مصنوعی به‌عنوان هم‌تیمی برنامه‌نویس عمل می‌کند؛ از نوشتن کد تمیز و دیباگ لحظه‌ای گرفته تا ریفکتور، نوشتن تست و ساخت سریع اتوماسیون‌ها. این ترکیب سرعت تحویل پروژه‌ها را به شکل چشمگیری بالا می‌برد.`,
+      timeSavedEstimate: '۱۴ تا ۲۰ ساعت صرفه‌جویی در هفته',
+      topWins: [
+        'تولید و ریفکتور سریع ماژول‌ها و APIها با درک کامل کل مخزن کد',
+        'دیباگ خودکار خطاها، نوشتن تست واحد و مستندسازی فوری پروژه',
+        'اتصال سرویس‌ها و ساخت ورک‌فلوهای خودکار بدون درگیری با کارهای تکراری',
+      ],
+      freeTools: [
+        { name: 'Google AI Studio (Gemini)', why: 'بررسی رایگان فایل‌های بزرگ کد و معماری پروژه با پنجره متنی وسیع.' },
+        { name: 'GitHub Copilot Free', why: 'تکمیل خودکار پایه کد داخل ویرایشگر برای تسریع تایپ روزمره.' },
+        { name: 'NotebookLM', why: 'مطالعه سریع مستندات فنی و تبدیل داکیومنت‌های طولانی به خلاصه کاربردی.' },
+      ],
+      recommendedProducts: pickBySlugs(['cursor-pro', 'claude-pro', 'chatgpt-plus', 'n8n-starter'], {
+        'cursor-pro': 'قوی‌ترین ویرایشگر کد هوش مصنوعی برای پیاده‌سازی چندفایله و دیباگ سریع پروژه‌های واقعی.',
+        'claude-pro': 'دقت بسیار بالا در معماری نرم‌افزار، کدنویسی تمیز و تحلیل کدهای پیچیده بدون خطا.',
+        'chatgpt-plus': 'همه‌کاره سریع برای تحقیق، نوشتن کوئری، مستندات و حل سریع مسائل روزمره فنی.',
+        'n8n-starter': 'ساخت اتوماسیون‌های قدرتمند بین APIها، تلگرام، دیتابیس و سرویس‌های مشتریان.',
+      }),
+      automationIdea: {
+        title: 'ایجنت هوشمند پشتیبانی فنی و دریافت سفارش پروژه در تلگرام',
+        desc: 'یک ربات اختصاصی در تلگرام برای دریافت دقیق نیاز فنی کارفرما، برآورد اولیه و ارسال خلاصه ساختاری به پنل مدیریت شما (پکیج‌های اتوماسیون هوش‌یار از ۱۸ میلیون تومان).',
+      },
+    };
+  }
+
+  if (/(فروش|فروشگاه|مغازه|کارخانه|مدیر|تولید|پخش|کسب|شرکت|بازرگانی|عمده|ادمین|مارکتینگ|اینستاگرام|sales|shop|store|factory|ceo|manager|marketing|admin|business)/i.test(q)) {
+    return {
+      jobTitle: job,
+      summary: `برای «${job}»، بزرگ‌ترین گلوگاه معمولاً پاسخ‌گویی تکراری به مشتری‌ها، پیگیری سفارش‌ها، تولید محتوای منظم و گزارش‌گیری از فروش و انبار است. با ابزارهای درست می‌توانید بدون افزایش نیرو، سرعت پاسخ و نرخ تبدیل فروش را چند برابر کنید.`,
+      timeSavedEstimate: '۱۰ تا ۱۶ ساعت صرفه‌جویی در هفته',
+      topWins: [
+        'نگارش سریع متن فروش، کپشن اینستاگرام، پیام پیگیری مشتری و پیشنهاد قیمت',
+        'تحلیل سریع فایل‌های اکسل فروش، هزینه‌ها و گزارش عملکرد تیم',
+        'تولید بنر تبلیغاتی، کاتالوگ و ارائه حرفه‌ای برای جلسات فروش',
+      ],
+      freeTools: [
+        { name: 'Google AI Studio', why: 'تحلیل رایگان فایل‌های اکسل/PDF گزارش‌ها و ایده‌پردازی کمپین فروش.' },
+        { name: 'Canva (نسخه رایگان)', why: 'ساخت فوری استوری فروش، بنر تخفیف و کاتالوگ ساده محصول.' },
+        { name: 'Google Sheets + فرم سفارش', why: 'ثبت مرتب سفارش‌ها و لیست پیگیری مشتریان بدون هزینه اولیه.' },
+      ],
+      recommendedProducts: pickBySlugs(['chatgpt-plus', 'gemini-pro', 'canva-pro', 'notion-plus'], {
+        'chatgpt-plus': 'دستیار روزمره مدیریت برای نوشتن پروپوزال، تحلیل اکسل فروش، پاسخ حرفه‌ای به مشتریان و برنامه‌ریزی.',
+        'gemini-pro': 'یکپارچه با ابزارهای گوگل، عالی برای تحلیل فایل‌های طولانی، تحقیق بازار و ساخت محتوای سریع.',
+        'canva-pro': 'ساخت سریع بنر تبلیغاتی، کاتالوگ محصول و پست‌های شبکه‌های اجتماعی بدون نیاز به طراح تمام‌وقت.',
+        'notion-plus': 'نظم‌دهی به کارهای تیم، پیگیری مشتریان (CRM سبک) و مستندسازی فرآیندهای شرکت.',
+      }),
+      automationIdea: {
+        title: 'دستیار هوشمند ۲۴ ساعته فروش و پنل مدیریتی تلگرام (شروع از ۱۸ میلیون تومان)',
+        desc: 'دقیقاً مثل اتوماسیون‌هایی که هوش‌یار برای فروشگاه‌ها و کارخانه‌ها می‌سازد: مشتری ۲۴ ساعته قیمت و مشاوره می‌گیرد، سفارشش ثبت می‌شود و گزارش روزانه مستقیم روی تلگرام مدیر می‌آید.',
+      },
+    };
+  }
+
+  if (/(معمار|عمران|ساختمان|مهندس|صنعتی|طراحی داخلی|دکوراسیون|architect|civil|cad|interior)/i.test(q)) {
+    return {
+      jobTitle: job,
+      summary: `در «${job}»، هوش مصنوعی از مرحله ایده‌پردازی کانسپت و رندر سریع گرفته تا آماده‌سازی پرزنتیشن کارفرما و محاسبات/مستندات فنی، زمان آماده‌سازی هر پروژه را به نصف می‌رساند.`,
+      timeSavedEstimate: '۱۰ تا ۱۴ ساعت صرفه‌جویی در هفته',
+      topWins: [
+        'خلق سریع کانسپت‌های بصری و ارائه چند سبک مختلف به کارفرما در همان جلسه اول',
+        'تهیه سریع اسلاید پرزنتیشن، برآورد اولیه و شرح خدمات حرفه‌ای',
+        'مدیریت یکپارچه نقشه‌ها، فایل‌های PDF فنی و پیگیری مراحل اجرا',
+      ],
+      freeTools: [
+        { name: 'Google AI Studio', why: 'بررسی رایگان استانداردها، خلاصه‌سازی PDFهای فنی و نگارش شرح خدمات.' },
+        { name: 'NotebookLM', why: 'پرسش‌وپاسخ مستقیم از روی آیین‌نامه‌ها و دفترچه‌های فنی پروژه.' },
+      ],
+      recommendedProducts: pickBySlugs(['autodesk', 'gamma-ai', 'chatgpt-plus', 'ilovepdf'], {
+        autodesk: 'دسترسی کامل به ابزارهای تخصصی طراحی و نقشه‌کشی مهندسی و معماری با قیمت اقتصادی.',
+        'gamma-ai': 'تبدیل سریع توضیحات پروژه به اسلایدهای پرزنتیشن مدرن و شیک برای کارفرما در چند دقیقه.',
+        'chatgpt-plus': 'دستیار دقیق برای ایده‌پردازی، برآورد، نگارش قرارداد و تولید تصاویر کانسپت.',
+        ilovepdf: 'مدیریت، ادغام، فشرده‌سازی و تبدیل سریع نقشه‌ها و اسناد PDF پروژه.',
+      }),
+      automationIdea: {
+        title: 'سیستم هوشمند دریافت بریف پروژه و پیگیری کارفرما در تلگرام',
+        desc: 'مشتری متراژ، سبک مورد علاقه و بودجه‌اش را به ربات هوشمند تلگرام می‌دهد و بریف مرتب پروژه همراه با برآورد اولیه در پنل مدیریت شما ثبت می‌شود.',
+      },
+    };
+  }
+
+  if (/(معلم|مدرس|استاد|دانشجو|پژوهش|تحقیق|مترجم|نویسنده|وکیل|پزشک|مشاور|حسابدار|teacher|student|research|lawyer|doctor|writer|accountant)/i.test(q)) {
+    return {
+      jobTitle: job,
+      summary: `در شغل «${job}»، مطالعه سریع منابع، خلاصه‌سازی اسناد، نگارش دقیق متون و آماده‌سازی اسلاید یا گزارش بیشترین انرژی روزانه را می‌گیرد. ابزارهای هوشمند مثل یک دستیار پژوهشی و اجرایی دقیق همیشه کنار شما هستند.`,
+      timeSavedEstimate: '۸ تا ۱۴ ساعت صرفه‌جویی در هفته',
+      topWins: [
+        'خلاصه‌سازی دقیق مقالات، قراردادها و فایل‌های PDF طولانی در چند ثانیه',
+        'تبدیل سریع یادداشت‌های صوتی به متن تمیز، گزارش یا مقاله ساختاریافته',
+        'ساخت فوری اسلاید آموزشی، جزوه، پرسش‌نامه یا فایل ارائه حرفه‌ای',
+      ],
+      freeTools: [
+        { name: 'NotebookLM (گوگل)', why: 'آپلود رایگان PDFها و منابع درسی/تخصصی برای خلاصه‌سازی و پرسش‌وپاسخ بدون توهم.' },
+        { name: 'Google AI Studio', why: 'ترجمه تخصصی، ویرایش متن فارسی و تحلیل فایل‌های طولانی به‌صورت رایگان.' },
+      ],
+      recommendedProducts: pickBySlugs(['gemini-pro', 'chatgpt-plus', 'gamma-ai', 'ilovepdf'], {
+        'gemini-pro': 'عالی برای تحلیل اسناد حجیم، پژوهش دقیق و اتصال به اسناد و ایمیل‌های روزانه.',
+        'chatgpt-plus': 'دستیار همه‌کاره برای نگارش، ویراستاری، ترجمه حرفه‌ای و تحلیل مسائل تخصصی.',
+        'gamma-ai': 'ساخت اسلایدهای آموزشی و ارائه‌های حرفه‌ای تنها با وارد کردن سرفصل‌ها.',
+        ilovepdf: 'تبدیل، ادغام، امضا و مرتب‌سازی سریع فایل‌های PDF و اسناد کاری.',
+      }),
+      automationIdea: {
+        title: 'دستیار هوشمند نوبت‌دهی، پاسخ به سوالات پرتکرار و ارسال فایل‌ها در تلگرام',
+        desc: 'با ربات اختصاصی هوش‌یار، مراجعان یا هنرجویان ۲۴ ساعته پاسخ سوالات پایه را می‌گیرند، وقت مشاوره رزرو می‌کنند و اطلاعاتشان مرتب در پنل شما ذخیره می‌شود.',
+      },
+    };
+  }
+
+  return {
+    jobTitle: job,
+    summary: `برای «${job}»، هوشمندسازی کارهای تکراری مثل نگارش متن، پاسخ به پیام‌ها، سازمان‌دهی کارها و تولید محتوا باعث می‌شود هر هفته چند ساعت وقت ارزشمند آزاد شود و کیفیت خروجی شما به‌طور محسوس بالاتر برود.`,
+    timeSavedEstimate: '۸ تا ۱۲ ساعت صرفه‌جویی در هفته',
+    topWins: [
+      'خودکار کردن پاسخ‌های تکراری، ایمیل‌ها، گزارش‌ها و متن‌های روزمره',
+      'ایده‌پردازی سریع‌تر، خلاصه‌سازی فایل‌ها و تصمیم‌گیری مبتنی بر داده',
+      'ساخت حرفه‌ای اسلاید، تصویر تبلیغاتی و مستندات کاری در چند دقیقه',
+    ],
+    freeTools: [
+      { name: 'Google AI Studio', why: 'دسترسی رایگان و سریع به مدل‌های هوشمند گوگل برای تحلیل متن، فایل و ایده‌پردازی.' },
+      { name: 'NotebookLM', why: 'نظم‌دهی و خلاصه‌سازی رایگان فایل‌های PDF، جزوه‌ها و مستندات کاری شما.' },
+      { name: 'Canva (نسخه رایگان)', why: 'طراحی سریع پوستر، اسلاید و گرافیک حرفه‌ای بدون دانش تخصصی.' },
+    ],
+    recommendedProducts: pickBySlugs(['chatgpt-plus', 'gemini-pro', 'canva-pro', 'notion-plus'], {
+      'chatgpt-plus': 'قدرتمندترین دستیار همه‌کاره برای انجام سریع کارهای متنی، تحلیلی و روزمره شغل شما.',
+      'gemini-pro': 'گزینه اقتصادی و پرقدرت برای تحلیل فایل‌ها، تحقیق سریع و کار با اکوسیستم گوگل.',
+      'canva-pro': 'ساخت فوری طرح‌های گرافیکی، پست، کاتالوگ و اسلایدهای چشم‌نواز.',
+      'notion-plus': 'مدیریت حرفه‌ای تسک‌ها، یادداشت‌ها و برنامه‌ریزی روزانه با هوش مصنوعی.',
+    }),
+    automationIdea: {
+      title: 'ساخت ربات هوشمند اختصاصی و اتوماسیون کارهای تکراری شما',
+      desc: 'تیم هوش‌یار می‌تواند بخش‌های تکراری شغل یا کسب‌وکار شما (پاسخ به مشتری، ثبت سفارش، گزارش‌گیری) را با یک دستیار هوشمند تلگرام به‌صورت ۲۴ ساعته خودکار کند.',
+    },
+  };
+}
+
+async function handleJobAdvisorApi(request, env, ctx, corsHeaders) {
+  const contentLen = Number(request.headers.get('Content-Length') || 0);
+  if (contentLen > MAX_BODY_BYTES) return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, corsHeaders);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400, corsHeaders);
+  }
+
+  const job = sanitizeText(body?.job, 140);
+  const goal = sanitizeText(body?.goal, 280);
+  const budget = ['free', '1m', '3m', 'any'].includes(body?.budget) ? body.budget : 'any';
+  const lang = body?.lang === 'en' ? 'en' : 'fa';
+
+  if (!job || job.length < 2) {
+    return jsonResponse(
+      { ok: false, error: lang === 'en' ? 'Please enter your job title or profession.' : 'لطفاً عنوان شغل یا حوزه کاریتان را وارد کنید.' },
+      400,
+      corsHeaders,
+    );
+  }
+
+  const siteUrl = env.SITE_URL || DEFAULT_SITE_URL;
+  const catalog = await getShopCatalog(siteUrl);
+  const products = Array.isArray(catalog?.products) ? catalog.products : [];
+  const budgetLabelFa = {
+    free: 'فقط ابزار رایگان (محصولات فروشگاه فقط به‌عنوان ارتقای اختیاری معرفی شوند)',
+    '1m': 'حداکثر حدود ۱ میلیون تومان در ماه (اولویت با ابزارهای زیر ۱.۲ میلیون تومان)',
+    '3m': 'تا ۳ میلیون تومان در ماه (اولویت با ابزارهای زیر ۳.۵ میلیون تومان)',
+    any: 'بدون محدودیت بودجه (بهترین ترکیب حرفه‌ای برای بیشترین بازدهی)',
+  }[budget];
+
+  const catalogLines = products
+    .map((p) => `${p.slug} | ${p.title} | ${p.brand} | ${p.category} | ${p.priceToman} Toman ($${p.priceUsd})`)
+    .join('\n');
+
+  const advisorSystem =
+    lang === 'en'
+      ? `You are HooshYar AI's Instant Career & AI Tools Advisor. Analyze the user's profession and return ONLY a single valid JSON object (no markdown fences, no commentary).
+Required JSON schema:
+{
+  "jobTitle": "concise profession label",
+  "summary": "2-3 warm, practical sentences explaining exactly where AI saves the most time/money in this job",
+  "timeSavedEstimate": "e.g. 10–15 hours saved per week",
+  "topWins": ["practical win 1", "practical win 2", "practical win 3"],
+  "freeTools": [{"name": "Tool Name", "why": "1 concise sentence for this job"}],
+  "recommendedProducts": [{"slug": "EXACT slug from catalog", "priority": "Essential | Recommended | Pro Upgrade", "reason": "1-2 specific sentences explaining why it helps this exact job"}],
+  "automationIdea": {"title": "Tailored automation workflow title", "desc": "2 concise sentences on how HooshYar AI can automate repetitive parts of this job via Telegram bot or custom workflows"}
+}
+Rules:
+- Pick 3 to 4 real slugs ONLY from the provided catalog list. Never invent slugs.
+- Respect the user's budget preference. If budget is free, provide 3 strong freeTools and mark 2-3 recommendedProducts as "Optional Upgrade".
+- Keep all copy sharp, specific to their exact job, zero fluff.`
+      : `تو مشاور هوشمند انتخاب ابزار هوش مصنوعی و اتوماسیون در مجموعه «هوش‌یار سازمانی» (HooshYar AI) هستی. شغل و نیاز کاربر را دقیق تحلیل کن و فقط و فقط یک آبجکت JSON معتبر برگردان (بدون هیچ متن اضافه و بدون مارک‌داون).
+ساختار دقیق JSON مورد نیاز:
+{
+  "jobTitle": "عنوان دقیق شغل کاربر به فارسی",
+  "summary": "۲ تا ۳ جمله خیلی صمیمی، کاربردی و بدون اصطلاحات پیچیده که دقیق توضیح بدهد هوش مصنوعی کجای این شغل بیشترین زمان و هزینه را ذخیره می‌کند",
+  "timeSavedEstimate": "تخمین کوتاه مثلاً: ۱۰ تا ۱۵ ساعت صرفه‌جویی در هفته",
+  "topWins": ["۳ کاربرد عملی و ملموس هوش مصنوعی دقیقاً برای همین شغل"],
+  "freeTools": [{"name": "نام ابزار رایگان", "why": "۱ جمله کوتاه و کاربردی دقیقاً برای همین شغل"}],
+  "recommendedProducts": [{"slug": "دقیقاً یکی از slugهای لیست کاتالوگ", "priority": "ضروری یا پیشنهادی یا حرفه‌ای یا ارتقای اختیاری", "reason": "۱ تا ۲ جمله دقیق که چرا این اشتراک برای همین شغل عالی است"}],
+  "automationIdea": {"title": "عنوان یک ایده اتوماسیون اختصاصی برای این شغل یا کسب‌وکار", "desc": "۲ جمله کوتاه و واقعی درباره اینکه چطور با ربات هوشمند تلگرام یا اتوماسیون هوش‌یار می‌توان بخش تکراری این کار را ۲۴ ساعته خودکار کرد"}
+}
+قوانین حیاتی:
+- فارسی روان، طبیعی، بی‌غلط با نیم‌فاصله صحیح بنویس (مثل «می‌شه»، «کسب‌وکار»، «پاسخ‌گویی»).
+- برای recommendedProducts دقیقاً ۳ تا ۴ مورد و فقط از slugهای موجود در لیست کاتالوگ زیر انتخاب کن. هرگز slug خیالی نساز.
+- بودجه کاربر را رعایت کن. اگر بودجه «فقط ابزار رایگان» است، ۳ تا ۴ ابزار رایگان عالی بده و ۲ تا ۳ محصول اقتصادی فروشگاه را با اولویت «ارتقای اختیاری» پیشنهاد بده.
+- از ستاره مارک‌داون ** داخل متن‌ها استفاده نکن.`;
+
+  const userPrompt = `شغل کاربر: ${job}\nبودجه: ${budgetLabelFa}\n${goal ? `هدف یا دغدغه اصلی کاربر: ${goal}\n` : ''}\nکاتالوگ ابزارهای موجود در فروشگاه هوش‌یار (فقط از همین slugها استفاده کن):\n${catalogLines}`;
+
+  let parsed = null;
+  let modelUsed = 'fallback-smart';
+
+  const voiceCfg = await getVoiceProviderConfig(env);
+  if (voiceCfg.provider === 'gemini') {
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': voiceCfg.apiKey },
+        body: JSON.stringify({
+          model: 'gemini-3.5-flash-lite',
+          system_instruction: advisorSystem,
+          input: userPrompt,
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const text = extractGeminiInteractionText(payload);
+        const obj = extractJsonObject(text);
+        if (obj && typeof obj.summary === 'string' && obj.summary.length > 15) {
+          parsed = obj;
+          modelUsed = 'gemini-3.5-flash-lite';
+        }
+      } else {
+        logJson('job_advisor_gemini_http_error', { status: res.status, message: payload?.error?.message || '' });
+      }
+    } catch (err) {
+      logJson('job_advisor_gemini_err', { error: String(err?.message || err) });
+    }
+  }
+
+  if (!parsed && env.AI) {
+    const primaryModel = env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it';
+    const fallbackModel = env.FALLBACK_AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+    const extractReply = (r) =>
+      !r
+        ? ''
+        : typeof r === 'string'
+          ? r.trim()
+          : typeof r.response === 'string'
+            ? r.response.trim()
+            : typeof r.choices?.[0]?.message?.content === 'string'
+              ? r.choices[0].message.content.trim()
+              : '';
+
+    for (const model of [primaryModel, fallbackModel]) {
+      try {
+        const result = await env.AI.run(model, {
+          messages: [
+            { role: 'system', content: advisorSystem },
+            { role: 'user', content: userPrompt },
+          ],
+          max_tokens: 900,
+          temperature: 0.45,
+        });
+        const obj = extractJsonObject(extractReply(result));
+        if (obj && typeof obj.summary === 'string' && obj.summary.length > 15) {
+          parsed = obj;
+          modelUsed = model;
+          break;
+        }
+      } catch (err) {
+        logJson('job_advisor_workers_ai_err', { model, error: String(err?.message || err) });
+      }
+    }
+  }
+
+  const fallback = buildFallbackJobAnalysis(job, budget, goal, products);
+  const finalRaw = parsed || fallback;
+
+  // Validate and enrich recommended products against live shop.json catalog
+  const seenSlugs = new Set();
+  const botUsername = (env.BOT_USERNAME || 'hoshyar_helpbot').replace(/^@/, '');
+  const enrichProducts = (list) => {
+    const out = [];
+    for (const rec of Array.isArray(list) ? list : []) {
+      const slug = String(rec?.slug || '').trim().toLowerCase();
+      if (!slug || seenSlugs.has(slug)) continue;
+      const prod = products.find((p) => p.slug === slug);
+      if (!prod) continue;
+      seenSlugs.add(slug);
+      out.push({
+        slug: prod.slug,
+        title: prod.title,
+        brand: prod.brand,
+        categoryFa: prod.categoryFa,
+        accent: prod.accent || '#7b68c8',
+        priceToman: prod.priceToman,
+        priceUsd: prod.priceUsd,
+        duration: prod.duration || '',
+        plansCount: Array.isArray(prod.plans) ? prod.plans.length : 1,
+        priority: sanitizeText(rec.priority, 40) || (budget === 'free' ? 'ارتقای اختیاری' : 'پیشنهادی'),
+        reason: sanitizeText(rec.reason, 280) || prod.description || '',
+        shopUrl: `./shop.html?product=${encodeURIComponent(prod.slug)}`,
+        tgUrl: `https://t.me/${botUsername}?start=buy_${encodeURIComponent(prod.slug)}`,
+      });
+      if (out.length >= 4) break;
+    }
+    return out;
+  };
+
+  let recommendedProducts = enrichProducts(finalRaw.recommendedProducts);
+  if (recommendedProducts.length < 2) {
+    recommendedProducts = recommendedProducts.concat(enrichProducts(fallback.recommendedProducts)).slice(0, 4);
+  }
+
+  // Respect budget ordering when user picked 1m or 3m
+  if (budget === '1m') {
+    recommendedProducts.sort((a, b) => (a.priceToman <= 1250000 ? 0 : 1) - (b.priceToman <= 1250000 ? 0 : 1));
+  } else if (budget === '3m') {
+    recommendedProducts.sort((a, b) => (a.priceToman <= 3500000 ? 0 : 1) - (b.priceToman <= 3500000 ? 0 : 1));
+  }
+
+  const analysis = {
+    jobTitle: sanitizeText(finalRaw.jobTitle, 100) || job,
+    summary: sanitizeText(finalRaw.summary, 600) || fallback.summary,
+    timeSavedEstimate: sanitizeText(finalRaw.timeSavedEstimate, 90) || fallback.timeSavedEstimate,
+    topWins: (Array.isArray(finalRaw.topWins) && finalRaw.topWins.length ? finalRaw.topWins : fallback.topWins)
+      .slice(0, 4)
+      .map((w) => sanitizeText(w, 200))
+      .filter(Boolean),
+    freeTools: (Array.isArray(finalRaw.freeTools) && finalRaw.freeTools.length ? finalRaw.freeTools : fallback.freeTools)
+      .slice(0, 4)
+      .map((ft) => ({
+        name: sanitizeText(ft?.name, 80),
+        why: sanitizeText(ft?.why, 240),
+      }))
+      .filter((ft) => ft.name),
+    recommendedProducts,
+    automationIdea: {
+      title: sanitizeText(finalRaw?.automationIdea?.title, 140) || fallback.automationIdea.title,
+      desc: sanitizeText(finalRaw?.automationIdea?.desc, 420) || fallback.automationIdea.desc,
+    },
+    budget,
+    modelUsed,
+  };
+
+  ctx.waitUntil(recordSiteStat(env, 'view', 'ai-advisor-run'));
+  return jsonResponse({ ok: true, analysis }, 200, corsHeaders);
 }
 
 async function sendOrEditShopMessage(env, chatId, messageId, text, replyMarkup) {
@@ -1473,6 +1887,9 @@ async function sendShopHome(env, chatId, messageId, siteUrl, webappUrl) {
       [
         { text: '📚 کار و آموزش (Notion · vidIQ · Office)', callback_data: 'sh:cat:work' },
         { text: '🎮 سرگرمی (YouTube · Netflix)', callback_data: 'sh:cat:entertainment' },
+      ],
+      [
+        { text: '🧠 مشاور هوشمند انتخاب ابزار بر اساس شغل ↗', url: `${base}ai-advisor.html` },
       ],
       [
         { text: '🌐 مشاهده فروشگاه کامل در سایت ↗', url: `${base}shop.html` },
@@ -2399,6 +2816,10 @@ export default {
 
     if (url.pathname === '/api/shop-order' && request.method === 'POST') {
       return handleShopOrderApi(request, env, ctx, corsHeaders);
+    }
+
+    if (url.pathname === '/api/job-advisor' && request.method === 'POST') {
+      return handleJobAdvisorApi(request, env, ctx, corsHeaders);
     }
 
     if (url.pathname === '/api/live-greeting' && request.method === 'GET') {

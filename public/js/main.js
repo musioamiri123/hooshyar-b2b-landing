@@ -462,7 +462,7 @@ function renderPortfolio(t) {
   grid.innerHTML = t.portfolio.items
     .map(
       (item) => `
-      <article class="case-card surface-panel" data-case-id="${item.id}">
+      <article class="case-card surface-panel ${item.featured ? 'case-card-featured' : ''}" data-case-id="${item.id}">
         <div class="case-media">
           <img
             src="./assets/images/${item.image}.jpg"
@@ -472,6 +472,7 @@ function renderPortfolio(t) {
             decoding="async"
           />
           <span class="case-industry-badge">${item.industry}</span>
+          ${item.liveBadge ? `<span class="case-live-badge">${item.liveBadge}</span>` : ''}
         </div>
 
         <div class="case-body">
@@ -479,6 +480,26 @@ function renderPortfolio(t) {
             <h3>${item.company}</h3>
             <p class="case-scope">${item.scope}</p>
           </div>
+
+          ${
+            Array.isArray(item.automations) && item.automations.length
+              ? `
+          <div class="case-automations">
+            ${item.automationsTitle ? `<p class="case-automations-title">${item.automationsTitle}</p>` : ''}
+            <ul class="case-automations-list">
+              ${item.automations
+                .map(
+                  (bullet) => `
+                <li>
+                  <span class="service-check" aria-hidden="true">${CHECK_SVG}</span>
+                  <span>${bullet}</span>
+                </li>`,
+                )
+                .join('')}
+            </ul>
+          </div>`
+              : ''
+          }
 
           <div class="case-metrics">
             ${item.metrics
@@ -491,6 +512,22 @@ function renderPortfolio(t) {
               )
               .join('')}
           </div>
+
+          ${
+            item.liveUrl
+              ? `
+          <div class="case-actions">
+            <a href="${item.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              <span>${item.liveCta || 'مشاهده پروژه زنده ↗'}</span>
+            </a>
+            ${
+              item.advisorCta
+                ? `<a href="./ai-advisor.html" class="btn btn-ghost btn-sm"><span>${item.advisorCta}</span></a>`
+                : ''
+            }
+          </div>`
+              : ''
+          }
 
           <div class="case-quote">
             <blockquote>${item.quote}</blockquote>

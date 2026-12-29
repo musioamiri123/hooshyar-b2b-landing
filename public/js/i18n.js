@@ -12,6 +12,7 @@ export const TRANSLATIONS = {
       services: 'خدمات',
       journal: 'مجله',
       shop: 'فروشگاه AI',
+      advisor: 'مشاور هوشمند شغل',
       classic: 'نمای کلاسیک',
       liveDemo: 'تست زنده هوش‌آوا',
       cases: 'نمونه‌کارها',
@@ -277,8 +278,37 @@ export const TRANSLATIONS = {
       title: 'ببین سیستم‌سازی و محتوای هوشمند برای کارخونه‌ها و برندها چه کرده',
       subtitle:
         'تمرکز ما روی کارهای واقعی کسب‌وکارهاست؛ از مدیریت خط تولید و فروش کارخانه شوینده گرفته تا استودیو محتوا و کانال‌های فروش برندهای بهداشتی و غذایی.',
-      badgeNote: 'سناریوهای نمایشی برگرفته از ساختار واقعی صنایع',
+      badgeNote: 'شامل پروژه واقعی زنده + سناریوهای ساختار واقعی صنایع',
       items: [
+        {
+          id: 'jetacc-ai-store',
+          featured: true,
+          liveBadge: 'پروژه واقعی و فعال',
+          liveUrl: 'https://jetacc.ir/',
+          liveCta: 'مشاهده پروژه زنده jetacc.ir ↗',
+          advisorCta: 'تست مشاور هوشمند شغل ✨',
+          image: 'case-jetacc',
+          alt: 'پلتفرم تمام‌خودکار فروش اشتراک ابزارهای هوش مصنوعی جت اکانت با داشبورد قیمت‌گذاری لحظه‌ای و دستیار هوشمند',
+          industry: 'پلتفرم فروشگاه هوشمند AI',
+          company: 'جت اکانت (JetAcc.ir) — فروشگاه تمام‌خودکار ابزارهای هوش مصنوعی',
+          scope: 'اتوماتیک‌سازی سرتاسری فروشگاه اشتراک‌های هوش مصنوعی؛ از قیمت‌گذاری لحظه‌ای دلاری و انبارداری تا تحویل آنی، مشاور هوش مصنوعی شغل و انتشار محتوا',
+          automationsTitle: 'بخش‌های اتوماتیک‌سازی‌شده در پروژه:',
+          automations: [
+            'قیمت‌گذاری خودکار لحظه‌ای: اتصال به نرخ روز دلار و محاسبه خودکار قیمت تومانی برای بیش از ۴۰ ابزار و پلن اشتراکی بدون ویرایش دستی.',
+            'انبار و تحویل خودکار آنی: کنترل لحظه‌ای موجودی و ارسال خودکار اکانت‌های آماده بلافاصله پس از تأیید پرداخت.',
+            'مشاور هوشمند انتخاب ابزار (AI): تحلیل فوری شغل و بودجه کاربر و پیشنهاد ابزارهای رایگان و اشتراکی منطبق با موجودی زنده فروشگاه.',
+            'اتصال پشتیبانی تلگرام و تولید محتوا: پیگیری سریع سفارش‌ها در تلگرام در کنار سیستم نیمه‌خودکار مجله AI و گالری پرامپت.',
+          ],
+          metrics: [
+            { value: '۴۰+ ابزار', label: 'همگام‌سازی خودکار قیمت و موجودی لحظه‌ای' },
+            { value: 'تحویل آنی', label: 'ارسال خودکار اشتراک‌های آماده بدون انتظار دستی' },
+          ],
+          quote:
+            '«از به‌روزرسانی قیمت‌ها با تغییر نرخ ارز گرفته تا راهنمایی مشتری برای انتخاب ابزار مناسب شغلش و تحویل سریع سفارش‌ها، بخش اصلی فرآیندهای روزمره فروشگاه به‌صورت خودکار و شبانه‌روزی اجرا می‌شود.»',
+          author: 'تیم اجرایی هوش‌یار سازمانی',
+          role: 'طراحی و پیاده‌سازی اتوماسیون‌های پلتفرم جت اکانت',
+          initials: 'JT',
+        },
         {
           id: 'detergent-factory',
           image: 'case-detergent',
@@ -829,6 +859,7 @@ export const TRANSLATIONS = {
       services: 'Solutions',
       journal: 'Journal',
       shop: 'AI Store',
+      advisor: 'AI Job Advisor',
       classic: 'Classic View',
       cases: 'Case Studies',
       portfolio: 'Case Studies',
@@ -1093,8 +1124,37 @@ export const TRANSLATIONS = {
       title: 'See How Smart Systems & Content Transformed Real-Style Industries',
       subtitle:
         'Focused on real operational and brand impact—from detergent manufacturing plants to hygiene brands and food distribution networks.',
-      badgeNote: 'Representative showcase scenarios based on industrial workflows',
+      badgeNote: 'Includes live production project + representative industrial workflows',
       items: [
+        {
+          id: 'jetacc-ai-store',
+          featured: true,
+          liveBadge: 'Live Production Project',
+          liveUrl: 'https://jetacc.ir/',
+          liveCta: 'Visit Live Site jetacc.ir ↗',
+          advisorCta: 'Try Instant AI Job Advisor ✨',
+          image: 'case-jetacc',
+          alt: 'Automated AI subscription storefront platform JetAcc with dynamic currency pricing, inventory sync, and smart advisor',
+          industry: 'Automated AI Commerce Platform',
+          company: 'JetAcc (jetacc.ir) — End-to-End Automated AI Tools Store',
+          scope: 'Full-funnel automation across live FX pricing, stock sync, instant account delivery, AI job-based tool advisor, Telegram bridge, and content studio',
+          automationsTitle: 'Key Automated Modules Built:',
+          automations: [
+            'Live USD Pricing Engine: Auto-recalculates local Toman pricing across 40+ AI tools and multi-tier plans in sync with live FX rates.',
+            'Smart Inventory & Instant Delivery: Real-time stock tracking with automated instant delivery of ready accounts right after payment verification.',
+            'AI Job & Budget Advisor: Instant profession analysis recommending matching free tools and in-stock subscriptions tailored to user workflows.',
+            'Telegram Support & Content Pipeline: Direct Telegram order/support routing paired with automated AI magazine and Prompt Studio publishing.',
+          ],
+          metrics: [
+            { value: '40+ Tools', label: 'Automated live pricing & inventory sync' },
+            { value: 'Instant', label: 'Zero-touch automated delivery for stocked plans' },
+          ],
+          quote:
+            '“From live exchange-rate pricing across dozens of AI plans to instant job-based recommendations and automated fulfillment, the core storefront operations run seamlessly 24/7.”',
+          author: 'HooshYar AI Engineering',
+          role: 'Automation Architecture & Rollout for JetAcc',
+          initials: 'JT',
+        },
         {
           id: 'detergent-factory',
           image: 'case-detergent',

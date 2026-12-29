@@ -872,8 +872,9 @@
           roiBtn: 'ثبت این برآورد برای گپ رایگان ۳۰ دقیقه‌ای',
           unitStaff: 'نفر',
           unitHour: 'ساعت',
-          casesHeading: 'نمونه کسب‌وکارها (سناریوهای نمایشی)',
+          casesHeading: 'نمونه‌کارهای واقعی و سناریوهای کسب‌وکار',
           cases: [
+            { img: '../assets/images/case-jetacc.jpg', tag: 'پروژه واقعی زنده · فروشگاه AI', t: 'جت اکانت (JetAcc.ir) — فروشگاه تمام‌خودکار ابزارهای AI', d: 'قیمت‌گذاری لحظه‌ای دلاری ۴۰+ ابزار · تحویل خودکار آنی · مشاور هوشمند شغل · پل پشتیبانی تلگرام و تولید محتوا', q: '«بخش اصلی عملیات روزمره فروشگاه از به‌روزرسانی قیمت ارز تا راهنمایی شغل کاربر و تحویل سفارش‌ها به‌صورت خودکار ۲۴ ساعته اجرا می‌شود.»', a: 'تیم اجرایی هوش‌یار · پروژه فعال jetacc.ir', url: 'https://jetacc.ir/' },
             { img: '../assets/images/case-detergent.jpg', tag: 'کارخانه مواد شوینده', t: 'گروه تولیدی پاک‌سازان سپهر', d: '۴۸٪ کاهش تاخیر هماهنگی تولید و فروش · ۱۸ ساعت صرفه‌جویی هفتگی مدیران', q: '«از وقتی سیستم‌سازی شما اومد تو کارخونه، همه‌چیز شفاف و خودکاره؛ انگار یه مدیر عملیات همیشه بیدار کنارمونه!»', a: 'مهندس بهرام کریمی · مدیرعامل' },
             { img: '../assets/images/case-hygiene.jpg', tag: 'محصولات بهداشتی', t: 'برند بهداشتی طراوت‌پاک آریا', d: '۳.۴ برابر رشد تعامل خریداران · پاسخ هوشمند زیر ۲ دقیقه', q: '«هم عکس و تیزرهامون جون گرفت، هم مدیریت سایت و دایرکت‌ها افتاد رو غلتک!»', a: 'سارا معتمدی · مدیر برند' },
             { img: '../assets/images/case-food.jpg', tag: 'صنایع غذایی و پخش', t: 'مجموعه غذایی طعم‌ناب پارس', d: '۶۵٪ سرعت بیشتر ثبت سفارش نمایندگان · ۹۴٪ رضایت تیم', q: '«ظرف سه هفته خود پرسنل با لبخند پیشنهادهای اتوماسیون جدید می‌دادن!»', a: 'رضا شریفی · مدیر عملیات' },
@@ -931,8 +932,9 @@
           roiBtn: 'Attach Estimate & Book Free Chat',
           unitStaff: 'staff',
           unitHour: 'hrs',
-          casesHeading: 'Industry Showcases (Representative)',
+          casesHeading: 'Live Projects & Industry Showcases',
           cases: [
+            { img: '../assets/images/case-jetacc.jpg', tag: 'Live Production · AI Store', t: 'JetAcc (jetacc.ir) — Automated AI Tools Store', d: 'Live FX pricing for 40+ AI tools · Instant stock delivery · AI job advisor · Telegram support & content automation', q: '“Core storefront workflows from live USD pricing to AI job recommendations and instant fulfillment run 24/7.”', a: 'HooshYar AI · Live Project jetacc.ir', url: 'https://jetacc.ir/' },
             { img: '../assets/images/case-detergent.jpg', tag: 'Detergent Plant', t: 'Sepehr CleanTech Industries', d: '48% fewer production-to-sales delays · 18 hrs/wk saved for leads', q: '“Since your system went live, everything flows transparently—like having a tireless ops partner beside us.”', a: 'Eng. Bahram Karimi · Managing Director' },
             { img: '../assets/images/case-hygiene.jpg', tag: 'Hygiene & Skincare', t: 'TaravatPak Personal Care', d: '3.4x buyer engagement lift · Under 2-min AI replies', q: '“Our shoots gave the brand real sparkle, and automated channel care turned viewers into steady orders.”', a: 'Sara Motamedi · Head of Brand' },
             { img: '../assets/images/case-food.jpg', tag: 'Food & Distribution', t: 'TamNab Foods Group', d: '65% faster distributor orders · 94% daily team adoption', q: '“Within three weeks our own veteran team was suggesting new automations!”', a: 'Reza Sharifi · Operations Director' },
@@ -1074,6 +1076,7 @@
                 <h3 style="margin-top:6px;">${cs.t}</h3>
                 <p style="font-size:0.78rem;color:var(--teal);font-weight:700;margin-top:3px;">${cs.d}</p>
                 <div class="case-quote">${cs.q}<span class="case-author">${cs.a}</span></div>
+                ${cs.url ? `<a href="${cs.url}" target="_blank" rel="noopener" class="srv-action" style="margin-top:10px;text-decoration:none;justify-content:center;">${lang === 'fa' ? 'مشاهده پروژه زنده ↗' : 'Visit Live Site ↗'}</a>` : ''}
               </div>
             </article>`,
           )

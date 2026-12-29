@@ -254,6 +254,7 @@ function updateSitemap(posts) {
   const staticUrls = [
     { loc: `${SITE_BASE}/`, freq: 'weekly', prio: '1.0' },
     { loc: `${SITE_BASE}/shop.html`, freq: 'daily', prio: '0.98' },
+    { loc: `${SITE_BASE}/ai-advisor.html`, freq: 'weekly', prio: '0.96' },
     { loc: `${SITE_BASE}/blog.html`, freq: 'daily', prio: '0.95' },
     { loc: `${SITE_BASE}/live-demo.html`, freq: 'weekly', prio: '0.95' },
     { loc: `${SITE_BASE}/pricing.html`, freq: 'weekly', prio: '0.90' },

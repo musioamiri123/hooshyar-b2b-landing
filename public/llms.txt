@@ -29,11 +29,13 @@
 7. **ساخت بنر، کاتالوگ و تبلیغات خلاقانه با هوش مصنوعی:**
    - https://hooshyar-ai.pages.dev/service.html?id=ai-creation
 
-## دموهای زنده و راه‌های ارتباطی (Live Demos & Contact)
+## دموهای زنده، فروشگاه ابزارها و راه‌های ارتباطی (Live Demos, AI Store & Contact)
 - **برج سه‌بعدی آینده‌نگر هوش‌یار (دفتر فرماندهی تا کارخانه ربات‌ها):** https://hooshyar-ai.pages.dev/
+- **فروشگاه خرید ابزارها و اشتراک‌های هوش مصنوعی («جعبه ابزارتو پر کن» — ۳۷ ابزار با پرداخت کارت‌به‌کارت و کریپتو USDT روی ERC20/BEP20 و USDC):** https://hooshyar-ai.pages.dev/shop.html
+- **مشاور هوشمند فوری انتخاب ابزار AI بر اساس شغل (فرم سریع با آنالیز لحظه‌ای هوش مصنوعی):** https://hooshyar-ai.pages.dev/ai-advisor.html
 - **مجله و مقاله‌های روزانه (انتشار ۲ پست جدید هر روز ساعت ۱۰ صبح و ۱۰ شب درباره AI، اتوماسیون، یوتیوب و اینستاگرام):** https://hooshyar-ai.pages.dev/blog.html
 - **گفت‌وگوی زنده با ربات صوتی سه‌بعدی هوش‌آوا (تست رایگان، به‌زودی ویژه اعضای VIP):** https://hooshyar-ai.pages.dev/live-demo.html
-- **ماشین‌حساب صرفه‌جویی و نمونه‌کارها:** https://hooshyar-ai.pages.dev/cases.html
+- **ماشین‌حساب صرفه‌جویی و نمونه‌کارها (شامل پروژه فعال جت اکانت jetacc.ir با اتوماسیون قیمت‌گذاری دلاری، تحویل آنی و مشاور هوشمند):** https://hooshyar-ai.pages.dev/cases.html
 - **رزرو مشاوره رایگان ۳۰ دقیقه‌ای:** https://hooshyar-ai.pages.dev/contact.html
 - **چت مستقیم صوتی و متنی ۲۴ ساعته در تلگرام:** https://t.me/hoshyar_helpbot
 

@@ -130,6 +130,7 @@ export function mountSiteShell(activePage = 'home') {
                 <div class="drawer-links">
                   <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
                   <a href="./shop.html" class="${activePage === 'shop' ? 'is-active' : ''}" data-i18n="nav.shop">فروشگاه AI</a>
+                  <a href="./ai-advisor.html" class="${activePage === 'advisor' ? 'is-active' : ''}" data-i18n="nav.advisor">مشاور هوشمند شغل</a>
                   <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کارها</a>
                   <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها</a>
                   <a href="./blog.html" data-i18n="nav.journal">مجله</a>
@@ -164,6 +165,8 @@ export function mountSiteShell(activePage = 'home') {
 
             <nav class="footer-nav" aria-label="Footer navigation">
               <a href="./" data-i18n="nav.home">خانه</a>
+              <a href="./shop.html" data-i18n="nav.shop">فروشگاه AI</a>
+              <a href="./ai-advisor.html" data-i18n="nav.advisor">مشاور هوشمند شغل</a>
               <a href="./service.html?id=automation" data-i18n="nav.services">خدمات</a>
               <a href="./cases.html" data-i18n="nav.cases">نمونه‌کارها</a>
               <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها</a>
