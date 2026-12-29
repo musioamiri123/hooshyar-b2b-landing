@@ -635,6 +635,21 @@
         border-color: var(--teal);
         background: rgba(15, 118, 110, 0.16);
       }
+      .service-icon-tile {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
+      }
+      .service-icon-tile svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
     </style>
   </head>
   <body>
@@ -1184,7 +1199,12 @@
 
       /* ================= MINI-APP AI TOOLS STORE ================= */
       const SHOP_API_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/shop-order';
-      const miniShop = { data: null, cat: 'all', q: '', prod: null, planIdx: 0, pay: 'card', coin: 'USDT', net: 'BEP20' };
+      const miniShop = { data: null, cat: 'all', q: '', prod: null, planIdx: 0, pay: 'card', coin: 'USDT', net: 'BEP20', iconFn: null };
+
+      function renderMiniIcon(p) {
+        if (miniShop.iconFn) return miniShop.iconFn(p.slug, p.accent);
+        return '';
+      }
 
       function renderMiniShopCats() {
         const el = document.getElementById('tg-shop-cats');
@@ -1218,7 +1238,10 @@
         box.hidden = false;
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong>🛒 ${p.title}</strong>
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              ${renderMiniIcon(p)}
+              <strong style="font-size:0.86rem;">${p.title}</strong>
+            </div>
             <button type="button" id="tg-close-checkout" style="border:0;background:transparent;color:var(--ink);font-size:1.2rem;cursor:pointer;">×</button>
           </div>
           <div style="margin-top:8px;">
@@ -1330,10 +1353,13 @@
         listEl.innerHTML = items.map((p) => `
           <article class="glass-card" style="margin-bottom:10px;">
             <div class="srv-top">
-              <span class="srv-tag">${p.brand} · ${p.duration}</span>
+              <div style="display:flex;align-items:center;gap:9px;">
+                ${renderMiniIcon(p)}
+                <span class="srv-tag">${p.brand} · ${p.duration}</span>
+              </div>
               <span style="font-size:0.75rem;color:var(--teal);font-weight:800;">$${p.priceUsd}</span>
             </div>
-            <h3 style="font-size:0.9rem;">${p.title}</h3>
+            <h3 style="font-size:0.9rem;margin-top:6px;">${p.title}</h3>
             <p style="font-size:0.76rem;">${p.description}</p>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
               <strong style="font-size:0.86rem;">${Number(p.priceToman).toLocaleString('fa-IR')} تومان</strong>
@@ -1356,10 +1382,13 @@
         renderMiniShopList();
       });
 
-      fetch('../data/shop.json', { cache: 'no-cache' })
-        .then((r) => r.json())
-        .then((d) => {
+      Promise.all([
+        fetch('../data/shop.json', { cache: 'no-cache' }).then((r) => r.json()),
+        import('../js/shop-icons.js').catch(() => null),
+      ])
+        .then(([d, iconMod]) => {
           miniShop.data = d;
+          if (iconMod?.renderServiceIconHtml) miniShop.iconFn = iconMod.renderServiceIconHtml;
           renderMiniShopCats();
           renderMiniShopList();
         })

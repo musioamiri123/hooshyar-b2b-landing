@@ -564,9 +564,51 @@ textarea {
 
 .card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.card-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.service-icon-tile {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(15, 14, 34, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.service-icon-tile svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.service-icon-tile.is-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+}
+
+.service-icon-tile.is-lg svg {
+  width: 25px;
+  height: 25px;
+}
+
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
 }
 
 .brand-chip {

@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from './config.js';
+import { renderServiceIconHtml } from './shop-icons.js';
 
 const WORKER_BASE = (SITE_CONFIG.telegram?.webhookUrl || '').replace(/\/api\/consultation$/, '');
 const BOT_USERNAME = SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot';
@@ -27,6 +28,7 @@ const els = {
   themeToggle: document.getElementById('theme-toggle'),
   modal: document.getElementById('order-modal'),
   modalClose: document.getElementById('modal-close'),
+  modalIcon: document.getElementById('modal-icon'),
   modalBrand: document.getElementById('modal-brand'),
   modalTitle: document.getElementById('modal-title'),
   modalDesc: document.getElementById('modal-desc'),
@@ -147,10 +149,12 @@ function renderProducts() {
       return `
         <article class="product-card" data-slug="${escapeHtml(p.slug)}">
           <div class="card-head">
-            <span class="brand-chip">
-              <span class="brand-dot-sm" style="background:${escapeHtml(p.accent || '#7b68c8')}"></span>
-              ${escapeHtml(p.brand)}
-            </span>
+            <div class="card-identity">
+              ${renderServiceIconHtml(p.slug, p.accent)}
+              <span class="brand-chip">
+                ${escapeHtml(p.brand)}
+              </span>
+            </div>
             <span class="status-badge">موجود · ${escapeHtml(p.duration)}</span>
           </div>
           <h3 class="card-title">${escapeHtml(p.title)}</h3>
@@ -270,6 +274,7 @@ function openProductModal(slug) {
   if (!product) return;
   state.activeProduct = product;
   state.selectedPlanIndex = 0;
+  if (els.modalIcon) els.modalIcon.innerHTML = renderServiceIconHtml(product.slug, product.accent, 'is-lg');
   els.modalBrand.textContent = `${product.brand} · ${product.categoryFa}`;
   els.modalTitle.textContent = product.title;
   els.modalDesc.textContent = product.description;
