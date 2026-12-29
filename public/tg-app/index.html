@@ -614,6 +614,10 @@
         border-color: var(--teal);
         background: rgba(15, 118, 110, 0.16);
       }
+      .mini-pay-btn:disabled {
+        opacity: 0.46;
+        cursor: not-allowed;
+      }
       .mini-plan-btn {
         width: 100%;
         text-align: right;
@@ -791,7 +795,7 @@
         <div class="glass-card" style="margin-bottom:12px;">
           <span class="srv-tag">✦ جعبه ابزارتو پر کن</span>
           <h3 style="margin-top:6px;">فروشگاه خرید ابزارهای هوش مصنوعی</h3>
-          <p style="font-size:0.8rem;margin-top:4px;">پرداخت <b>کارت‌به‌کارت</b> یا <b>کریپتو</b> (فقط <b>USDT</b> روی <b>ERC20 / BEP20</b> و <b>USDC</b>) — سفارش ثبت می‌شود و ادمین شماره کارت یا ولت را برایتان می‌فرستد.</p>
+          <p style="font-size:0.8rem;margin-top:4px;">⭐ روش پیشنهادی: <b>کارت‌به‌کارت ریالی</b> برای همه مبالغ · پرداخت <b>کریپتو</b> ویژه خریدهای <b>بالای ۱۰ دلار</b> (<b>USDT</b> روی <b>ERC20 / BEP20</b> و <b>USDC</b>). با زدن دکمه خرید مستقیم وارد ربات می‌شوید.</p>
         </div>
 
         <input type="search" id="tg-shop-search" class="mini-shop-search" placeholder="جستجو: ChatGPT، جمینای، کلود، کرسر، Veo 3…" />
@@ -1201,8 +1205,19 @@
       render();
 
       /* ================= MINI-APP AI TOOLS STORE ================= */
-      const SHOP_API_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/shop-order';
+      const SHOP_BOT_USERNAME = 'hoshyar_helpbot';
+      const CRYPTO_MIN_USD = 10;
       const miniShop = { data: null, cat: 'all', q: '', prod: null, planIdx: 0, pay: 'card', coin: 'USDT', net: 'BEP20', iconFn: null };
+
+      function buildMiniTgDeepLink(p, plan) {
+        const safePlanId = String(plan?.id || p?.slug || 'shop').replace(/[^a-zA-Z0-9_-]/g, '');
+        const cryptoAllowed = Number(plan?.priceUsd || 0) >= CRYPTO_MIN_USD;
+        let suffix = 'card';
+        if (miniShop.pay === 'crypto' && cryptoAllowed) {
+          suffix = miniShop.coin === 'USDC' ? 'usdc' : miniShop.net === 'ERC20' ? 'usdt_erc20' : 'usdt_bep20';
+        }
+        return `https://t.me/${SHOP_BOT_USERNAME}?start=${encodeURIComponent(`pay_${safePlanId}_${suffix}`)}`;
+      }
 
       function renderMiniIcon(p) {
         if (miniShop.iconFn) return miniShop.iconFn(p.slug, p.accent);
@@ -1232,11 +1247,19 @@
           box.hidden = true;
           return;
         }
-        const plans = p.plans?.length ? p.plans : [{ name: p.title, priceToman: p.priceToman, priceUsd: p.priceUsd }];
+        const plans = p.plans?.length ? p.plans : [{ id: p.slug, name: p.title, priceToman: p.priceToman, priceUsd: p.priceUsd }];
         const plan = plans[miniShop.planIdx] || plans[0];
-        const tgUser = tg?.initDataUnsafe?.user;
-        const defName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '';
-        const defContact = tgUser?.username ? `@${tgUser.username}` : '';
+        const planUsd = Number(plan.priceUsd || 0);
+        const cryptoAllowed = planUsd >= CRYPTO_MIN_USD;
+        if (!cryptoAllowed && miniShop.pay === 'crypto') miniShop.pay = 'card';
+        const isCrypto = miniShop.pay === 'crypto' && cryptoAllowed;
+        const deepLink = buildMiniTgDeepLink(p, plan);
+
+        const ctaLabel = !isCrypto
+          ? `✈️ پرداخت کارت‌به‌کارت در ربات (${Number(plan.priceToman).toLocaleString('fa-IR')} تومان)`
+          : miniShop.coin === 'USDT'
+            ? `✈️ پرداخت با USDT (${miniShop.net}) در ربات ($${plan.priceUsd})`
+            : `✈️ پرداخت با USDC در ربات ($${plan.priceUsd})`;
 
         box.hidden = false;
         box.innerHTML = `
@@ -1255,10 +1278,11 @@
               </button>`).join('')}
           </div>
           <div class="mini-pay-row">
-            <button type="button" class="mini-pay-btn ${miniShop.pay === 'card' ? 'is-active' : ''}" data-mpay="card">💳 کارت‌به‌کارت</button>
-            <button type="button" class="mini-pay-btn ${miniShop.pay === 'crypto' ? 'is-active' : ''}" data-mpay="crypto">💎 کریپتو (USDT / USDC)</button>
+            <button type="button" class="mini-pay-btn ${!isCrypto ? 'is-active' : ''}" data-mpay="card">⭐ کارت‌به‌کارت (پیشنهادی)</button>
+            <button type="button" class="mini-pay-btn ${isCrypto ? 'is-active' : ''}" data-mpay="crypto" ${cryptoAllowed ? '' : 'disabled'}>💎 کریپتو (${cryptoAllowed ? 'بالای ۱۰$' : 'فقط بالای ۱۰$'})</button>
           </div>
-          ${miniShop.pay === 'crypto' ? `
+          ${!cryptoAllowed ? `<p style="font-size:0.73rem;margin-top:6px;color:var(--ink-2);">ℹ️ این پلن $${planUsd} است؛ پرداخت کریپتو فقط برای خریدهای بالای ۱۰ دلار فعال است و کارت‌به‌کارت پیشنهاد می‌شود.</p>` : ''}
+          ${isCrypto ? `
             <div class="mini-pay-row">
               <button type="button" class="mini-pay-btn ${miniShop.coin === 'USDT' ? 'is-active' : ''}" data-mcoin="USDT">💵 USDT</button>
               <button type="button" class="mini-pay-btn ${miniShop.coin === 'USDC' ? 'is-active' : ''}" data-mcoin="USDC">🔵 USDC</button>
@@ -1272,10 +1296,10 @@
             ` : ''}
           ` : ''}
           <div style="display:grid;gap:8px;margin-top:10px;">
-            <input type="text" id="tg-ord-name" class="mini-shop-search" style="margin:0" value="${defName}" placeholder="نام شما *" />
-            <input type="text" id="tg-ord-contact" class="mini-shop-search" style="margin:0" value="${defContact}" placeholder="آیدی تلگرام یا شماره تماس *" />
-            <button type="button" class="btn-primary" id="tg-ord-submit">ثبت سفارش (${miniShop.pay === 'card' ? Number(plan.priceToman).toLocaleString('fa-IR') + ' تومان' : '$' + plan.priceUsd + ' ' + miniShop.coin})</button>
-            <div id="tg-ord-msg" class="form-msg" hidden></div>
+            <p style="font-size:0.75rem;color:var(--ink-2);line-height:1.7;">
+              با زدن دکمه زیر مستقیم وارد ربات <b>@hoshyar_helpbot</b> می‌شوید، اطلاعات پرداخت برایتان ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش جهت تایید و تحویل اکانت ثبت می‌گردد.
+            </p>
+            <button type="button" class="btn-primary" id="tg-ord-submit">${ctaLabel}</button>
           </div>
         `;
 
@@ -1287,7 +1311,11 @@
           b.onclick = () => { miniShop.planIdx = Number(b.dataset.mplan); renderMiniCheckout(); };
         });
         box.querySelectorAll('[data-mpay]').forEach((b) => {
-          b.onclick = () => { miniShop.pay = b.dataset.mpay; renderMiniCheckout(); };
+          b.onclick = () => {
+            if (b.disabled) return;
+            miniShop.pay = b.dataset.mpay;
+            renderMiniCheckout();
+          };
         });
         box.querySelectorAll('[data-mcoin]').forEach((b) => {
           b.onclick = () => { miniShop.coin = b.dataset.mcoin; renderMiniCheckout(); };
@@ -1295,51 +1323,13 @@
         box.querySelectorAll('[data-mnet]').forEach((b) => {
           b.onclick = () => { miniShop.net = b.dataset.mnet; renderMiniCheckout(); };
         });
-        document.getElementById('tg-ord-submit').onclick = async () => {
-          const msgEl = document.getElementById('tg-ord-msg');
-          const btn = document.getElementById('tg-ord-submit');
-          const customerName = document.getElementById('tg-ord-name').value.trim();
-          const contact = document.getElementById('tg-ord-contact').value.trim();
-          if (customerName.length < 2 || contact.length < 4) {
-            msgEl.className = 'form-msg is-err';
-            msgEl.textContent = 'نام و آیدی تلگرام یا شماره تماس را وارد کنید.';
-            msgEl.hidden = false;
-            return;
-          }
-          btn.disabled = true;
-          btn.textContent = 'در حال ثبت سفارش…';
-          try {
-            const r = await fetch(SHOP_API_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                productSlug: p.slug,
-                productTitle: p.title,
-                planName: plan.name,
-                priceToman: plan.priceToman,
-                priceUsd: plan.priceUsd,
-                paymentMethod: miniShop.pay,
-                cryptoCoin: miniShop.pay === 'crypto' ? miniShop.coin : '',
-                cryptoNetwork: miniShop.pay === 'crypto' && miniShop.coin === 'USDT' ? miniShop.net : '',
-                customerName,
-                contact,
-                telegramChatId: tg?.initDataUnsafe?.user?.id || '',
-                source: 'telegram_miniapp',
-              }),
-            });
-            const d = await r.json();
-            if (!r.ok || !d.ok) throw new Error('err');
-            msgEl.className = 'form-msg is-ok';
-            msgEl.textContent = `✅ سفارش با کد ${d.orderId} ثبت شد! ادمین الان شماره کارت یا آدرس ولت را برایتان ارسال می‌کند.`;
-            msgEl.hidden = false;
-            tg?.HapticFeedback?.notificationOccurred?.('success');
-          } catch {
-            msgEl.className = 'form-msg is-err';
-            msgEl.textContent = 'خطا در ارسال؛ لطفاً مستقیماً در چت ربات سفارش بدهید.';
-            msgEl.hidden = false;
-          } finally {
-            btn.disabled = false;
-            btn.textContent = 'ثبت سفارش مجدد';
+        document.getElementById('tg-ord-submit').onclick = () => {
+          tg?.HapticFeedback?.impactOccurred?.('medium');
+          if (typeof tg?.openTelegramLink === 'function') {
+            tg.openTelegramLink(deepLink);
+            setTimeout(() => tg?.close?.(), 250);
+          } else {
+            window.open(deepLink, '_blank', 'noopener');
           }
         };
       }

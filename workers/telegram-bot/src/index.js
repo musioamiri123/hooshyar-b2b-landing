@@ -41,9 +41,16 @@ const CRM_STATUS_META = {
   won: { emoji: '✅', label: 'تبدیل به مشتری شد' },
 };
 
+const CRYPTO_MIN_USD = 10;
+
 const ORDER_STATUS_META = {
-  new: { emoji: '🆕', label: 'سفارش جدید (در انتظار ارسال کارت/ولت)' },
-  pay_sent: { emoji: '💳', label: 'شماره کارت یا ولت ارسال شد' },
+  awaiting_receipt: { emoji: '⏳', label: 'در انتظار ارسال اسکرین‌شات پرداخت' },
+  receipt_sent: { emoji: '🧾', label: 'رسید ارسال شد — در انتظار تایید مدیریت' },
+  payment_approved: { emoji: '✅', label: 'پرداخت تایید شد — در انتظار ارسال دیتای اکانت' },
+  delivered: { emoji: '🎉', label: 'تایید و دیتای اکانت تحویل داده شد' },
+  rejected: { emoji: '⚠️', label: 'رسید رد شد — در انتظار رسید مجدد' },
+  new: { emoji: '🆕', label: 'سفارش جدید' },
+  pay_sent: { emoji: '💳', label: 'اطلاعات پرداخت ارسال شد' },
   paid: { emoji: '✅', label: 'پرداخت تایید و اکانت تحویل شد' },
   cancelled: { emoji: '❌', label: 'لغو شد' },
 };
@@ -68,11 +75,10 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - آدرس مستقیم فروشگاه: https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html (و دستور /shop در همین ربات)
 - بیش از ۳۷ ابزار و اکانت آماده و موجود شامل: ChatGPT Plus و Business (شروع از ۲ میلیون و ۳۵۸ هزار تومان / ۸ دلار)، Gemini Plus و Google AI Pro (از ۱ میلیون و ۱۷۹ هزار تومان / ۴ دلار)، Claude Pro و اعتبار API (از ۶۰۷ هزار تومان)، Cursor Pro (از ۴ میلیون و ۴۱۶ هزار تومان)، Grok Plus و xAI API (از ۱ میلیون و ۴۸۳ هزار تومان)، Codex API (از ۶۵۷ هزار تومان)، CapCut Pro (۸۳۷ هزار تومان)، ElevenLabs (از ۸۷۵ هزار تومان)، Adobe Creative Cloud (از ۳ میلیون و ۳۱۳ هزار تومان)، Canva Pro (از ۱۷۰ هزار تومان)، Notion (از ۳۴۲ هزار تومان)، Veo 3 با ۴۵ هزار کردیت (۲ میلیون و ۶۳ هزار تومان)، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ، YouTube Premium، Spotify، Netflix 4K، Amazon Prime، Autodesk، LinkedIn Premium، Linear، Muse AI، Coursera، Wispr Flow، Picsart، CorelDRAW 2026، iLovePDF و Steam.
 - قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
-  ۱) فعلاً دو روش پرداخت فعال است: «کارت‌به‌کارت ریالی» و «پرداخت با کریپتو».
-  ۲) در روش کریپتو، فقط ارزهای USDT و USDC پذیرفته می‌شود.
-  ۳) ارز USDT فقط روی شبکه‌های ERC20 و BEP20 دریافت می‌شود (شبکه‌های دیگر برای USDT پشتیبانی نمی‌شود).
-  ۴) فعلاً سفارش مشتری ثبت می‌شود و بلافاصله بر اساس روش پرداختی که انتخاب کرده، ادمین شماره کارت یا آدرس کیف‌پول را برایش ارسال می‌کند.
-  ۵) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، حتماً به او بگو از دکمه‌های دو روش پرداخت (کارت‌به‌کارت یا کریپتو) و دکمه فروشگاه زیر پیام استفاده کند تا سفارشش فوری ثبت شود.
+  ۱) روش پیشنهادی برای همه خریدها، «کارت‌به‌کارت ریالی» است.
+  ۲) پرداخت با کریپتو فقط ویژه خریدهای بالای ۱۰ دلار است و فقط ارزهای USDT (فقط روی شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود.
+  ۳) پس از انتخاب روش پرداخت در سایت یا ربات، اطلاعات پرداخت (شماره کارت یا آدرس ولت) همینجا ارسال می‌شود و مشتری اسکرین‌شات رسید واریز را می‌فرستد تا پس از تایید مدیریت، اطلاعات اکانت مستقیم همینجا تحویل داده شود.
+  ۴) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، او را به دکمه‌های فروشگاه و پرداخت زیر پیام راهنمایی کن.
 
 شروع قیمت خدمات سازمانی:
 - پکیج شروع سریع «ساخت اتوماسیون و پنل مدیریتی در تلگرام برای پاسخ‌گویی هوشمند به مشتریان» از ۱۸ میلیون تومان شروع می‌شود.
@@ -1253,51 +1259,435 @@ async function saveShopOrderRecord(env, order) {
   await env.BOT_STATE.put('orders:recent', JSON.stringify(updated), { expirationTtl: LEAD_TTL_SECONDS });
 }
 
+async function getPaymentDetails(env) {
+  const defaults = {
+    cardNumber: (env.PAYMENT_CARD_NUMBER || '').trim(),
+    cardHolder: (env.PAYMENT_CARD_HOLDER || '').trim(),
+    usdtBep20: (env.PAYMENT_USDT_BEP20 || '').trim(),
+    usdtErc20: (env.PAYMENT_USDT_ERC20 || '').trim(),
+    usdc: (env.PAYMENT_USDC || '').trim(),
+  };
+  if (!env.BOT_STATE) return defaults;
+  try {
+    const stored = await env.BOT_STATE.get('config:payment_details', 'json');
+    if (stored && typeof stored === 'object') {
+      return {
+        cardNumber: (stored.cardNumber ?? defaults.cardNumber ?? '').trim(),
+        cardHolder: (stored.cardHolder ?? defaults.cardHolder ?? '').trim(),
+        usdtBep20: (stored.usdtBep20 ?? defaults.usdtBep20 ?? '').trim(),
+        usdtErc20: (stored.usdtErc20 ?? defaults.usdtErc20 ?? '').trim(),
+        usdc: (stored.usdc ?? defaults.usdc ?? '').trim(),
+      };
+    }
+  } catch {}
+  return defaults;
+}
+
+async function savePaymentDetails(env, patch) {
+  const current = await getPaymentDetails(env);
+  const next = { ...current };
+  for (const key of ['cardNumber', 'cardHolder', 'usdtBep20', 'usdtErc20', 'usdc']) {
+    if (patch[key] !== undefined) next[key] = sanitizeText(patch[key], 180);
+  }
+  if (env.BOT_STATE) {
+    await env.BOT_STATE.put('config:payment_details', JSON.stringify(next));
+  }
+  return next;
+}
+
+async function getDeliveryChannelId(env) {
+  return getSecretFromEnvOrKv(env, 'DELIVERY_CHANNEL_ID', 'config:delivery_channel_id');
+}
+
+async function sendOwnerPaymentInfo(env, chatId) {
+  const [pd, deliveryChannel] = await Promise.all([getPaymentDetails(env), getDeliveryChannelId(env)]);
+  const show = (val) => (val ? `<code>${escapeHtml(val)}</code>` : '<i>هنوز ثبت نشده</i>');
+  const text =
+    '💳 <b>تنظیمات فعلی پرداخت و تحویل فروشگاه هوش‌یار</b>\n\n' +
+    `🏦 <b>شماره کارت (⭐ پیشنهادی):</b> ${show(pd.cardNumber)}\n` +
+    `👤 <b>نام صاحب کارت:</b> ${pd.cardHolder ? escapeHtml(pd.cardHolder) : '<i>ثبت نشده</i>'}\n` +
+    `🟡 <b>ولت USDT (شبکه BEP20):</b> ${show(pd.usdtBep20)}\n` +
+    `🔷 <b>ولت USDT (شبکه ERC20):</b> ${show(pd.usdtErc20)}\n` +
+    `🔵 <b>ولت USDC:</b> ${show(pd.usdc)}\n` +
+    `📢 <b>کانال تحویل دستی (اختیاری):</b> ${deliveryChannel ? `<code>${escapeHtml(deliveryChannel)}</code>` : '<i>همین گروه مدیریت</i>'}\n\n` +
+    '🛠️ <b>دستورهای سریع تنظیم / ویرایش (کافیست همینجا بفرستید):</b>\n' +
+    '• <code>/setcard 6037-9911-0000-0000 | مصطفی امیری</code>\n' +
+    '• <code>/setusdt_bep20 0x...</code>\n' +
+    '• <code>/setusdt_erc20 0x...</code>\n' +
+    '• <code>/setusdc 0x...</code>\n' +
+    '• <code>/setdeliverychannel -100...</code> (یا داخل کانال بفرستید <code>/setdeliverychannel</code>)\n' +
+    '• <code>/deliver ORD-XXXXXX اطلاعات اکانت</code>';
+
+  await telegramApi(env, 'sendMessage', { chat_id: chatId, parse_mode: 'HTML', text });
+}
+
 function buildShopOrderOwnerText(order) {
   const meta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.new;
   const payLabel = formatPaymentMethodLabel(order.paymentMethod, order.cryptoCoin, order.cryptoNetwork);
   const actionHint =
-    order.paymentMethod === 'crypto'
-      ? order.cryptoCoin === 'USDT'
-        ? `⚡ <b>اقدام لازم:</b> آدرس کیف‌پول <b>USDT (${escapeHtml(order.cryptoNetwork)})</b> را برای مشتری ارسال کنید.`
-        : '⚡ <b>اقدام لازم:</b> آدرس کیف‌پول <b>USDC</b> را برای مشتری ارسال کنید.'
-      : '⚡ <b>اقدام لازم:</b> شماره کارت بانکی را برای مشتری ارسال کنید.';
+    order.status === 'delivered'
+      ? '🎉 دیتای اکانت برای مشتری ارسال شده است.'
+      : order.status === 'payment_approved'
+        ? '👇 پرداخت تایید شده؛ دیتای اکانت را همینجا (یا در کانال تحویل) بفرستید تا ربات برای مشتری ارسال کند.'
+        : order.status === 'receipt_sent'
+          ? '⚡ اسکرین‌شات رسید بررسی شود؛ در صورت تایید دکمه «✅ تایید پرداخت و ارسال دیتای اکانت» را بزنید.'
+          : '⏳ در انتظار واریز و ارسال اسکرین‌شات رسید توسط مشتری.';
 
   const lines = [
-    `🛒 <b>سفارش جدید فروشگاه ابزارهای AI</b>  |  ${meta.emoji} <b>${meta.label}</b>`,
+    `🛒 <b>سفارش فروشگاه AI</b>  |  ${meta.emoji} <b>${meta.label}</b>`,
     `🆔 کد سفارش: <code>${escapeHtml(order.orderId)}</code>`,
     `📦 محصول: <b>${escapeHtml(order.productTitle)}</b>`,
     `🧩 پلن: <b>${escapeHtml(order.planName)}</b>`,
     `💰 مبلغ: <b>${formatTomanFa(order.priceToman)}</b> (${formatUsdVal(order.priceUsd)})`,
-    `💳 روش پرداخت انتخابی: <b>${escapeHtml(payLabel)}</b>`,
-    `👤 مشتری: <b>${escapeHtml(order.customerName)}</b>`,
-    `📱 ارتباط: <code>${escapeHtml(order.contact)}</code>`,
+    `💳 روش پرداخت: <b>${escapeHtml(payLabel)}</b>`,
+    `👤 مشتری: <b>${escapeHtml(order.customerName)}</b> (${escapeHtml(order.contact)})`,
   ];
   if (order.telegramChatId) {
-    lines.push(`🆔 چت تلگرام مشتری: <code>${escapeHtml(String(order.telegramChatId))}</code>`);
+    lines.push(`🆔 چت مشتری: <code>${escapeHtml(String(order.telegramChatId))}</code>`);
+  }
+  if (order.receiptCaption) {
+    lines.push(`💬 توضیح رسید مشتری: ${escapeHtml(order.receiptCaption.slice(0, 220))}`);
   }
   if (order.note) {
     lines.push(`📝 توضیح: ${escapeHtml(order.note)}`);
   }
-  lines.push(`📍 منبع: ${order.source === 'telegram_bot' ? 'ربات تلگرام' : order.source === 'telegram_miniapp' ? 'مینی‌اپ تلگرام' : 'وب‌سایت فروشگاه'}`);
   if (order.updatedBy) {
     lines.push(`🛠️ آخرین تغییر: ${escapeHtml(order.updatedBy)}`);
   }
   lines.push('', actionHint);
-  return lines.join('\n');
+  return lines.join('\n').slice(0, 1000);
 }
 
-function buildShopOrderOwnerKeyboard(orderId, currentStatus = 'new') {
-  const btn = (st, label) => ({
-    text: currentStatus === st ? `● ${label}` : label,
-    callback_data: `ord:${st}:${orderId}`,
-  });
+function buildShopOrderOwnerKeyboard(orderId, currentStatus = 'receipt_sent') {
+  if (currentStatus === 'delivered') {
+    return {
+      inline_keyboard: [[{ text: '🎉 تحویل داده شد ✅', callback_data: `ord:noop:${orderId}` }]],
+    };
+  }
+  if (currentStatus === 'payment_approved') {
+    return {
+      inline_keyboard: [
+        [{ text: '📩 آماده دریافت دیتای اکانت (ارسال پیام/عکس)', callback_data: `ord:approve:${orderId}` }],
+        [{ text: '❌ لغو سفارش', callback_data: `ord:cancelled:${orderId}` }],
+      ],
+    };
+  }
   return {
     inline_keyboard: [
-      [btn('pay_sent', '💳 کارت/ولت ارسال شد'), btn('paid', '✅ تایید و تحویل شد')],
-      [btn('cancelled', '❌ لغو سفارش')],
+      [{ text: '✅ تایید پرداخت و ارسال دیتای اکانت', callback_data: `ord:approve:${orderId}` }],
+      [
+        { text: '❌ رد رسید / بررسی مجدد', callback_data: `ord:reject:${orderId}` },
+        { text: '🚫 لغو سفارش', callback_data: `ord:cancelled:${orderId}` },
+      ],
     ],
   };
+}
+
+async function editOwnerOrderMessage(env, chatId, messageId, hasMedia, text, replyMarkup) {
+  if (!messageId) return;
+  if (hasMedia) {
+    try {
+      await telegramApi(env, 'editMessageCaption', {
+        chat_id: chatId,
+        message_id: messageId,
+        parse_mode: 'HTML',
+        caption: text.slice(0, 1000),
+        reply_markup: replyMarkup,
+      });
+      return;
+    } catch {}
+  }
+  await telegramApi(env, 'editMessageText', {
+    chat_id: chatId,
+    message_id: messageId,
+    parse_mode: 'HTML',
+    text: text.slice(0, 3900),
+    reply_markup: replyMarkup,
+  }).catch(() => {});
+}
+
+async function deliverAccountToCustomer(env, order, srcMsg, confirmChatId) {
+  if (!order?.telegramChatId) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: confirmChatId,
+      parse_mode: 'HTML',
+      text: `⚠️ سفارش <code>${escapeHtml(order?.orderId || '')}</code> شناسه چت تلگرام مشتری ندارد؛ لطفاً مستقیم به <code>${escapeHtml(order?.contact || '')}</code> پیام دهید.`,
+    }).catch(() => {});
+    return false;
+  }
+
+  const header =
+    `🎉 <b>اطلاعات اکانت شما آماده و تحویل داده شد!</b>\n\n` +
+    `🆔 کد سفارش: <code>${escapeHtml(order.orderId)}</code>\n` +
+    `📦 محصول: <b>${escapeHtml(order.productTitle)}</b>\n` +
+    `🧩 پلن: <b>${escapeHtml(order.planName)}</b>\n\n` +
+    `🔐 <b>مشخصات و دیتای اکانت:</b>\n`;
+  const footer = `\n\n✨ مبارکت باشه! هر سوالی درباره ورود یا فعال‌سازی داشتی همینجا پیام بده 🙌`;
+
+  const bodyText = (srcMsg.text || srcMsg.caption || '').trim();
+  const cleanBody = bodyText.replace(/^\/deliver(?:@\S+)?\s+ORD-[A-Z0-9]+\s*/i, '').trim();
+
+  try {
+    if (srcMsg.photo?.length) {
+      const fileId = srcMsg.photo[srcMsg.photo.length - 1].file_id;
+      const caption = `${header}${cleanBody ? escapeHtml(cleanBody) : 'تصویر مشخصات اکانت پیوست شد.'}${footer}`.slice(0, 1000);
+      await telegramApi(env, 'sendPhoto', {
+        chat_id: order.telegramChatId,
+        photo: fileId,
+        parse_mode: 'HTML',
+        caption,
+      });
+    } else if (srcMsg.document?.file_id) {
+      const caption = `${header}${cleanBody ? escapeHtml(cleanBody) : 'فایل مشخصات اکانت پیوست شد.'}${footer}`.slice(0, 1000);
+      await telegramApi(env, 'sendDocument', {
+        chat_id: order.telegramChatId,
+        document: srcMsg.document.file_id,
+        parse_mode: 'HTML',
+        caption,
+      });
+    } else {
+      await telegramApi(env, 'sendMessage', {
+        chat_id: order.telegramChatId,
+        parse_mode: 'HTML',
+        text: `${header}${escapeHtml(cleanBody)}${footer}`.slice(0, 3950),
+      });
+    }
+  } catch (err) {
+    logJson('account_delivery_failed', { orderId: order.orderId, error: String(err?.message || err) });
+    await telegramApi(env, 'sendMessage', {
+      chat_id: confirmChatId,
+      parse_mode: 'HTML',
+      text: `❌ خطا در ارسال دیتای اکانت به مشتری (سفارش <code>${escapeHtml(order.orderId)}</code>): <code>${escapeHtml(String(err?.message || err))}</code>`,
+    }).catch(() => {});
+    return false;
+  }
+
+  order.status = 'delivered';
+  order.deliveredAt = new Date().toISOString();
+  order.updatedAt = order.deliveredAt;
+  await saveShopOrderRecord(env, order);
+
+  const ownerChatId = await getOwnerChatId(env);
+  if (env.BOT_STATE) {
+    if (ownerChatId) await env.BOT_STATE.delete(`owner:delivering:${ownerChatId}`).catch(() => {});
+    await env.BOT_STATE.delete(`owner:delivering:${confirmChatId}`).catch(() => {});
+    const pendingLatest = await env.BOT_STATE.get('delivery:pending_latest', 'json').catch(() => null);
+    if (pendingLatest?.orderId === order.orderId) {
+      await env.BOT_STATE.delete('delivery:pending_latest').catch(() => {});
+    }
+    await env.BOT_STATE.delete(`user:awaiting_receipt:${order.telegramChatId}`).catch(() => {});
+  }
+
+  const confirmText =
+    `🚀 <b>دیتای اکانت با موفقیت برای مشتری ارسال شد! ✅</b>\n` +
+    `🆔 سفارش: <code>${escapeHtml(order.orderId)}</code>\n` +
+    `👤 مشتری: <b>${escapeHtml(order.customerName)}</b> (${escapeHtml(order.contact)})\n` +
+    `📦 پلن: <b>${escapeHtml(order.planName)}</b>`;
+
+  await telegramApi(env, 'sendMessage', {
+    chat_id: confirmChatId,
+    parse_mode: 'HTML',
+    text: confirmText,
+  }).catch(() => {});
+
+  if (ownerChatId && String(ownerChatId) !== String(confirmChatId)) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: ownerChatId,
+      parse_mode: 'HTML',
+      text: `${confirmText}\n📢 ارسال‌شده از کانال تحویل`,
+    }).catch(() => {});
+  }
+
+  return true;
+}
+
+function parsePayDeepLink(arg = '') {
+  if (!arg.startsWith('pay_')) return null;
+  const rest = arg.slice(4);
+  if (rest.endsWith('_usdt_bep20')) {
+    return { planId: rest.slice(0, -'_usdt_bep20'.length), payType: 'usdt', usdtNet: 'BEP20' };
+  }
+  if (rest.endsWith('_usdt_erc20')) {
+    return { planId: rest.slice(0, -'_usdt_erc20'.length), payType: 'usdt', usdtNet: 'ERC20' };
+  }
+  if (rest.endsWith('_usdc')) {
+    return { planId: rest.slice(0, -'_usdc'.length), payType: 'usdc', usdtNet: '' };
+  }
+  if (rest.endsWith('_card')) {
+    return { planId: rest.slice(0, -'_card'.length), payType: 'card', usdtNet: '' };
+  }
+  return { planId: rest, payType: 'card', usdtNet: '' };
+}
+
+function findPlanInCatalog(catalog, planIdOrSlug = '') {
+  const key = String(planIdOrSlug || '').trim().toLowerCase();
+  if (!key) return null;
+  for (const product of catalog?.products || []) {
+    const plans = Array.isArray(product.plans) && product.plans.length
+      ? product.plans
+      : [{ id: product.slug, name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd }];
+    const idx = plans.findIndex((pl) => String(pl.id || '').toLowerCase() === key);
+    if (idx !== -1) return { product, plan: plans[idx], planIdx: idx };
+  }
+  for (const product of catalog?.products || []) {
+    if (String(product.slug || '').toLowerCase() === key) {
+      const plans = Array.isArray(product.plans) && product.plans.length
+        ? product.plans
+        : [{ id: product.slug, name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd }];
+      return { product, plan: plans[0], planIdx: 0 };
+    }
+  }
+  return null;
+}
+
+async function startTelegramOrderCheckout(env, ctx, { chatId, messageId = null, from, siteUrl, product, plan, planIdx = 0, payType = 'card', usdtNet = '', source = 'telegram_bot' }) {
+  if (!product || !plan || !chatId) return;
+
+  const isCryptoReq = payType === 'usdt' || payType === 'usdc';
+  const planUsd = Number(plan.priceUsd || 0);
+
+  // Enforce $10 minimum rule for Crypto payments
+  if (isCryptoReq && planUsd < CRYPTO_MIN_USD) {
+    const warnText =
+      `🔒 <b>پرداخت کریپتو فقط برای خریدهای بالای ۱۰ دلار فعال است</b>\n\n` +
+      `📦 محصول: <b>${escapeHtml(product.title)}</b>\n` +
+      `🧩 پلن: <b>${escapeHtml(plan.name)}</b> (${formatUsdVal(planUsd)})\n\n` +
+      `⭐ برای این پلن می‌تونی خیلی سریع با <b>کارت‌به‌کارت ریالی (روش پیشنهادی)</b> به مبلغ <b>${formatTomanFa(plan.priceToman)}</b> پرداخت کنی 👇`;
+    await sendOrEditShopMessage(env, chatId, messageId, warnText, {
+      inline_keyboard: [
+        [{ text: '⭐ پرداخت کارت‌به‌کارت ریالی (پیشنهادی)', callback_data: `sh:ok:${product.slug}:${planIdx}:card` }],
+        [{ text: '🔙 انتخاب پلن دیگر', callback_data: `sh:p:${product.slug}` }],
+      ],
+    });
+    return;
+  }
+
+  const paymentMethod = isCryptoReq ? 'crypto' : 'card';
+  const cryptoCoin = payType === 'usdt' ? 'USDT' : payType === 'usdc' ? 'USDC' : '';
+  const cryptoNetwork = payType === 'usdt' ? (usdtNet === 'ERC20' ? 'ERC20' : 'BEP20') : '';
+
+  const customerName = [from?.first_name, from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
+  const contact = from?.username ? `@${from.username}` : `Telegram ID: ${from?.id || chatId}`;
+
+  const orderId = `ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+  const order = {
+    orderId,
+    createdAt: new Date().toISOString(),
+    status: 'awaiting_receipt',
+    productSlug: product.slug,
+    productTitle: product.title,
+    planId: plan.id || product.slug,
+    planName: plan.name,
+    priceToman: plan.priceToman,
+    priceUsd: plan.priceUsd,
+    paymentMethod,
+    cryptoCoin,
+    cryptoNetwork,
+    customerName,
+    contact,
+    note: '',
+    source,
+    telegramChatId: String(chatId),
+  };
+
+  await saveShopOrderRecord(env, order);
+  ctx.waitUntil(recordSiteStat(env, 'lead'));
+
+  // Arm customer chat to capture next screenshot/photo as payment receipt!
+  if (env.BOT_STATE) {
+    await env.BOT_STATE.put(`user:awaiting_receipt:${chatId}`, orderId, { expirationTtl: 60 * 60 * 24 });
+  }
+
+  const pd = await getPaymentDetails(env);
+  const payLabel = formatPaymentMethodLabel(paymentMethod, cryptoCoin, cryptoNetwork);
+
+  let paymentBlock = '';
+  let missingPaymentDetail = false;
+
+  if (paymentMethod === 'card') {
+    if (pd.cardNumber) {
+      paymentBlock =
+        `🏦 <b>شماره کارت جهت واریز (با یک لمس کپی می‌شه):</b>\n` +
+        `<code>${escapeHtml(pd.cardNumber)}</code>` +
+        (pd.cardHolder ? `\n👤 به نام: <b>${escapeHtml(pd.cardHolder)}</b>` : '') +
+        `\n💰 مبلغ دقیق قابل واریز: <b>${formatTomanFa(plan.priceToman)}</b>`;
+    } else {
+      missingPaymentDetail = true;
+      paymentBlock =
+        `🏦 <b>شماره کارت بانکی:</b>\n` +
+        `⏳ سفارشت الان ثبت شد و مدیریت تا لحظاتی دیگر شماره کارت را همینجا برات ارسال می‌کنه (و برای سفارش‌های بعدی به‌صورت خودکار نمایش داده می‌شه).`;
+    }
+  } else if (cryptoCoin === 'USDT') {
+    const wallet = cryptoNetwork === 'ERC20' ? pd.usdtErc20 : pd.usdtBep20;
+    if (wallet) {
+      paymentBlock =
+        `💎 <b>آدرس ولت USDT — فقط شبکه ${cryptoNetwork} (با یک لمس کپی می‌شه):</b>\n` +
+        `<code>${escapeHtml(wallet)}</code>\n` +
+        `💰 مبلغ دقیق قابل انتقال: <b>${formatUsdVal(plan.priceUsd)} USDT</b>\n` +
+        `⚠️ <b>مهم:</b> حتماً انتقال را دقیقاً روی شبکه <b>${cryptoNetwork}</b> انجام دهید.`;
+    } else {
+      missingPaymentDetail = true;
+      paymentBlock =
+        `💎 <b>آدرس ولت USDT (شبکه ${cryptoNetwork}):</b>\n` +
+        `⏳ سفارشت ثبت شد و مدیریت تا لحظاتی دیگر آدرس کیف‌پول <b>USDT (${cryptoNetwork})</b> را همینجا برات ارسال می‌کنه.`;
+    }
+  } else {
+    if (pd.usdc) {
+      paymentBlock =
+        `🔵 <b>آدرس ولت USDC (با یک لمس کپی می‌شه):</b>\n` +
+        `<code>${escapeHtml(pd.usdc)}</code>\n` +
+        `💰 مبلغ دقیق قابل انتقال: <b>${formatUsdVal(plan.priceUsd)} USDC</b>`;
+    } else {
+      missingPaymentDetail = true;
+      paymentBlock =
+        `🔵 <b>آدرس ولت USDC:</b>\n` +
+        `⏳ سفارشت ثبت شد و مدیریت تا لحظاتی دیگر آدرس کیف‌پول <b>USDC</b> را همینجا برات ارسال می‌کنه.`;
+    }
+  }
+
+  const checkoutMsg =
+    `🛒 <b>فاکتور و اطلاعات پرداخت سفارش شما</b>\n\n` +
+    `🆔 کد سفارش: <code>${orderId}</code>\n` +
+    `📦 محصول: <b>${escapeHtml(product.title)}</b>\n` +
+    `🧩 پلن: <b>${escapeHtml(plan.name)}</b>\n` +
+    `💳 روش پرداخت: <b>${payLabel}</b>\n\n` +
+    `${paymentBlock}\n\n` +
+    `📸 <b>صفحه آماده دریافت رسید است!</b>\n` +
+    `بعد از انجام پرداخت، <b>اسکرین‌شات یا عکس رسید واریز</b>${paymentMethod === 'crypto' ? ' (یا کد تراکنش TXID)' : ''} رو همینجا بفرست تا بلافاصله برای تایید به مدیریت ارسال بشه و دیتای اکانتت تحویل داده بشه ✨`;
+
+  await sendOrEditShopMessage(env, chatId, messageId, checkoutMsg, {
+    inline_keyboard: [
+      [{ text: '🔄 تغییر روش پرداخت', callback_data: `sh:pl:${product.slug}:${planIdx}` }],
+      [
+        { text: '❌ لغو این سفارش', callback_data: `sh:cancel_ord:${orderId}` },
+        { text: '🛒 فروشگاه', callback_data: 'sh:home' },
+      ],
+    ],
+  });
+
+  // Notify owner group right away if payment credentials aren't configured yet
+  const ownerChatId = await getOwnerChatId(env);
+  if (ownerChatId && missingPaymentDetail) {
+    const setupCmd =
+      paymentMethod === 'card'
+        ? '/setcard شماره_کارت | نام_صاحب_کارت'
+        : cryptoCoin === 'USDT'
+          ? cryptoNetwork === 'ERC20'
+            ? '/setusdt_erc20 آدرس_ولت'
+            : '/setusdt_bep20 آدرس_ولت'
+          : '/setusdc آدرس_ولت';
+    ctx.waitUntil(
+      telegramApi(env, 'sendMessage', {
+        chat_id: ownerChatId,
+        parse_mode: 'HTML',
+        text:
+          `⚠️ <b>مشتری وارد صفحه پرداخت شد ولی اطلاعات پرداخت هنوز ثبت نشده!</b>\n\n` +
+          `${buildShopOrderOwnerText(order)}\n\n` +
+          `💡 برای اینکه از این به بعد ربات خودش خودکار بفرسته، همینجا بزن:\n<code>${setupCmd}</code>`,
+        reply_markup: buildShopOrderOwnerKeyboard(orderId, 'awaiting_receipt'),
+      }).catch(() => {}),
+    );
+  }
 }
 
 async function handleOwnerOrdersReport(env, chatId) {
@@ -1409,8 +1799,8 @@ function getShopAiReplyKeyboard(siteUrl, webappUrl) {
   return {
     inline_keyboard: [
       [
-        { text: '💳 سفارش با کارت‌به‌کارت', callback_data: 'sh:qpay:card' },
-        { text: '💎 سفارش با کریپتو (USDT/USDC)', callback_data: 'sh:qpay:crypto' },
+        { text: '⭐ سفارش کارت‌به‌کارت (پیشنهادی)', callback_data: 'sh:qpay:card' },
+        { text: '💎 کریپتو (بالای ۱۰ دلار)', callback_data: 'sh:qpay:crypto' },
       ],
       [
         { text: '🛒 ورود به فروشگاه (۳۷ ابزار AI)', callback_data: 'sh:home' },
@@ -1866,8 +2256,8 @@ async function sendShopHome(env, chatId, messageId, siteUrl, webappUrl) {
     `🛒 <b>فروشگاه ابزارهای هوش مصنوعی هوش‌یار</b>\n` +
     `✨ <b>جعبه ابزارتو پر کن!</b> (${count} ابزار آماده سفارش)\n\n` +
     `💳 <b>روش‌های پرداخت فعال:</b>\n` +
-    `• کارت‌به‌کارت ریالی\n` +
-    `• کریپتو: فقط <b>USDT</b> (شبکه‌های <b>ERC20</b> و <b>BEP20</b>) و <b>USDC</b>\n\n` +
+    `• ⭐ <b>کارت‌به‌کارت ریالی (روش پیشنهادی)</b> — برای همه مبالغ\n` +
+    `• 💎 <b>کریپتو (ویژه خریدهای بالای ۱۰ دلار):</b> فقط <b>USDT</b> (شبکه‌های <b>ERC20</b> و <b>BEP20</b>) و <b>USDC</b>\n\n` +
     `دسته‌بندی مورد نظرت رو انتخاب کن تا ابزارها و قیمت‌ها رو ببینی 👇`;
 
   const markup = {
@@ -1910,7 +2300,7 @@ async function sendShopCategory(env, chatId, messageId, siteUrl, catId) {
   const items = (catalog.products || []).filter((p) => p.category === catId);
   const text =
     `📂 <b>دسته: ${escapeHtml(cat?.fa || catId)}</b> (${items.length} محصول موجود)\n\n` +
-    `روی هر ابزار بزن تا پلن‌ها، قیمت تومانی/دلاری و دکمه‌های پرداخت <b>کارت‌به‌کارت</b> و <b>کریپتو</b> رو ببینی 👇`;
+    `روی هر ابزار بزن تا پلن‌ها، قیمت تومانی/دلاری و روش‌های پرداخت (<b>کارت‌به‌کارت پیشنهادی</b> و <b>کریپتو بالای ۱۰ دلار</b>) رو ببینی 👇`;
 
   const rows = items.map((p) => [
     {
@@ -1933,7 +2323,7 @@ async function sendShopProduct(env, chatId, messageId, siteUrl, slug) {
 
   const plans = Array.isArray(product.plans) && product.plans.length
     ? product.plans
-    : [{ name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
+    : [{ id: product.slug, name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
 
   if (plans.length === 1) {
     await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 0);
@@ -1966,8 +2356,9 @@ async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 
   if (!product) return;
   const plans = Array.isArray(product.plans) && product.plans.length
     ? product.plans
-    : [{ name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
+    : [{ id: product.slug, name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
   const plan = plans[planIdx] || plans[0];
+  const cryptoAllowed = Number(plan.priceUsd || 0) >= CRYPTO_MIN_USD;
 
   const text =
     `✅ <b>انتخاب شما:</b>\n` +
@@ -1975,12 +2366,14 @@ async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 
     `🧩 پلن: <b>${escapeHtml(plan.name)}</b>\n` +
     (plan.note ? `ℹ️ ${escapeHtml(plan.note)}\n` : '') +
     `💰 مبلغ ریالی: <b>${formatTomanFa(plan.priceToman)}</b>\n` +
-    `💎 معادل کریپتو: <b>${formatUsdVal(plan.priceUsd)} USDT / USDC</b>\n\n` +
-    `روش پرداخت مورد نظرت رو انتخاب کن تا سفارشت ثبت بشه و ادمین شماره کارت یا آدرس ولت رو برات بفرسته 👇`;
+    `💎 معادل دلاری: <b>${formatUsdVal(plan.priceUsd)}</b>${cryptoAllowed ? ' (قابل پرداخت با USDT / USDC)' : ' (پرداخت کریپتو فقط بالای ۱۰ دلار)'}\n\n` +
+    `روش پرداخت مورد نظرت رو انتخاب کن تا اطلاعات واریز همینجا برات ارسال بشه و اسکرین‌شات رسیدت رو بفرستی 👇`;
 
   const rows = [
-    [{ text: '💳 پرداخت کارت‌به‌کارت ریالی', callback_data: `sh:ok:${slug}:${planIdx}:card` }],
-    [{ text: '💎 پرداخت با کریپتو (USDT / USDC)', callback_data: `sh:pay:${slug}:${planIdx}:x` }],
+    [{ text: '⭐ پرداخت کارت‌به‌کارت ریالی (پیشنهادی)', callback_data: `sh:ok:${slug}:${planIdx}:card` }],
+    cryptoAllowed
+      ? [{ text: '💎 پرداخت با کریپتو (بالای ۱۰ دلار · USDT / USDC)', callback_data: `sh:pay:${slug}:${planIdx}:x` }]
+      : [{ text: '🔒 کریپتو (فقط برای خریدهای بالای ۱۰ دلار)', callback_data: `sh:crypto_min:${slug}:${planIdx}` }],
     [
       { text: '🔙 تغییر پلن / ابزار', callback_data: plans.length > 1 ? `sh:p:${slug}` : `sh:cat:${product.category}` },
       { text: '🛒 فروشگاه', callback_data: 'sh:home' },
@@ -1995,12 +2388,17 @@ async function sendShopCryptoCoins(env, chatId, messageId, siteUrl, slug, planId
   const product = (catalog.products || []).find((p) => p.slug === slug);
   if (!product) return;
   const plans = product.plans || [];
-  const plan = plans[planIdx] || { name: product.title, priceUsd: product.priceUsd };
+  const plan = plans[planIdx] || { id: product.slug, name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd };
+
+  if (Number(plan.priceUsd || 0) < CRYPTO_MIN_USD) {
+    await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, planIdx);
+    return;
+  }
 
   const text =
-    `💎 <b>پرداخت با کریپتو</b>\n` +
+    `💎 <b>پرداخت با کریپتو (خرید بالای ۱۰ دلار)</b>\n` +
     `🧩 ${escapeHtml(plan.name)} — <b>${formatUsdVal(plan.priceUsd)}</b>\n\n` +
-    `در حال حاضر فقط دو ارز دیجیتال <b>USDT</b> و <b>USDC</b> پذیرفته می‌شود.\n` +
+    `فقط دو ارز دیجیتال <b>USDT</b> و <b>USDC</b> پذیرفته می‌شود.\n` +
     `⚠️ توجه: ارز <b>USDT</b> فقط روی شبکه‌های <b>ERC20</b> و <b>BEP20</b> دریافت می‌شود.\n\n` +
     `ارز مورد نظرت رو انتخاب کن 👇`;
 
@@ -2018,12 +2416,17 @@ async function sendShopUsdtNetworks(env, chatId, messageId, siteUrl, slug, planI
   const product = (catalog.products || []).find((p) => p.slug === slug);
   if (!product) return;
   const plans = product.plans || [];
-  const plan = plans[planIdx] || { name: product.title, priceUsd: product.priceUsd };
+  const plan = plans[planIdx] || { id: product.slug, name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd };
+
+  if (Number(plan.priceUsd || 0) < CRYPTO_MIN_USD) {
+    await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, planIdx);
+    return;
+  }
 
   const text =
     `💵 <b>انتخاب شبکه انتقال USDT (تتر)</b>\n` +
     `🧩 ${escapeHtml(plan.name)} — <b>${formatUsdVal(plan.priceUsd)} USDT</b>\n\n` +
-    `⚠️ توجه: ارز USDT <b>فقط</b> روی دو شبکه زیر دریافت می‌شود. شبکه مورد نظرت رو انتخاب کن تا سفارشت ثبت بشه و آدرس ولت برات ارسال بشه 👇`;
+    `⚠️ توجه: ارز USDT <b>فقط</b> روی دو شبکه زیر دریافت می‌شود. شبکه مورد نظرت رو انتخاب کن تا آدرس ولت برات ارسال بشه و رسیدت رو بفرستی 👇`;
 
   const rows = [
     [{ text: '🟡 شبکه BEP20 (BNB Smart Chain)', callback_data: `sh:ok:${slug}:${planIdx}:usdt:BEP20` }],
@@ -2043,74 +2446,20 @@ async function finalizeTelegramShopOrder(env, ctx, cb, siteUrl, slug, planIdx, p
 
   const plans = Array.isArray(product.plans) && product.plans.length
     ? product.plans
-    : [{ name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd }];
+    : [{ id: product.slug, name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd }];
   const plan = plans[planIdx] || plans[0];
 
-  const paymentMethod = payType === 'card' ? 'card' : 'crypto';
-  const cryptoCoin = payType === 'usdt' ? 'USDT' : payType === 'usdc' ? 'USDC' : '';
-  const cryptoNetwork = payType === 'usdt' ? (usdtNet === 'ERC20' ? 'ERC20' : 'BEP20') : '';
-
-  const customerName = [cb.from?.first_name, cb.from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
-  const contact = cb.from?.username ? `@${cb.from.username}` : `Telegram ID: ${cb.from?.id || chatId}`;
-
-  const orderId = `ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-  const order = {
-    orderId,
-    createdAt: new Date().toISOString(),
-    status: 'new',
-    productSlug: product.slug,
-    productTitle: product.title,
-    planName: plan.name,
-    priceToman: plan.priceToman,
-    priceUsd: plan.priceUsd,
-    paymentMethod,
-    cryptoCoin,
-    cryptoNetwork,
-    customerName,
-    contact,
-    note: '',
+  await startTelegramOrderCheckout(env, ctx, {
+    chatId,
+    messageId,
+    from: cb.from,
+    siteUrl,
+    product,
+    plan,
+    planIdx,
+    payType,
+    usdtNet,
     source: 'telegram_bot',
-    telegramChatId: String(chatId),
-  };
-
-  ctx.waitUntil(saveShopOrderRecord(env, order));
-  ctx.waitUntil(recordSiteStat(env, 'lead'));
-
-  const ownerChatId = await getOwnerChatId(env);
-  if (ownerChatId) {
-    ctx.waitUntil(
-      telegramApi(env, 'sendMessage', {
-        chat_id: ownerChatId,
-        parse_mode: 'HTML',
-        text: buildShopOrderOwnerText(order),
-        reply_markup: buildShopOrderOwnerKeyboard(orderId, 'new'),
-      }).catch(() => {}),
-    );
-  }
-
-  const payLabel = formatPaymentMethodLabel(paymentMethod, cryptoCoin, cryptoNetwork);
-  const nextStep =
-    paymentMethod === 'card'
-      ? 'ادمین هوش‌یار همین الان سفارشت رو دید و به‌زودی <b>شماره کارت</b> رو برات می‌فرسته.'
-      : cryptoCoin === 'USDT'
-        ? `ادمین هوش‌یار همین الان سفارشت رو دید و به‌زودی آدرس کیف‌پول <b>USDT روی شبکه ${cryptoNetwork}</b> رو برات می‌فرسته.`
-        : 'ادمین هوش‌یار همین الان سفارشت رو دید و به‌زودی آدرس کیف‌پول <b>USDC</b> رو برات می‌فرسته.';
-
-  const receipt =
-    `🎉 <b>سفارش شما با موفقیت ثبت شد!</b>\n\n` +
-    `🆔 کد پیگیری: <code>${orderId}</code>\n` +
-    `📦 محصول: <b>${escapeHtml(product.title)}</b>\n` +
-    `🧩 پلن: <b>${escapeHtml(plan.name)}</b>\n` +
-    `💰 مبلغ: <b>${formatTomanFa(plan.priceToman)}</b> (${formatUsdVal(plan.priceUsd)})\n` +
-    `💳 روش پرداخت: <b>${payLabel}</b>\n\n` +
-    `✨ ${nextStep}\n` +
-    `💡 اگر ایمیل شخصی یا توضیح خاصی برای فعال‌سازی داری، همینجا بنویس تا مستقیم به سفارشت اضافه بشه.`;
-
-  await sendOrEditShopMessage(env, chatId, messageId, receipt, {
-    inline_keyboard: [
-      [{ text: '🛒 مشاهده سایر ابزارهای فروشگاه', callback_data: 'sh:home' }],
-      [{ text: '🏠 بازگشت به منوی اصلی', callback_data: 'panel_home' }],
-    ],
   });
 }
 
@@ -2119,32 +2468,209 @@ async function handleTelegramUpdate(update, env, ctx) {
   const webappUrl = env.WEBAPP_URL || DEFAULT_WEBAPP_URL;
   const botUsername = (env.BOT_USERNAME || 'hoshyar_helpbot').toLowerCase();
 
+  // Support manual account data delivery posted in a connected private Telegram Channel
+  if (update.channel_post && update.channel_post.chat?.id) {
+    const post = update.channel_post;
+    const chId = String(post.chat.id);
+    const postText = (post.text || post.caption || '').trim();
+
+    if (/^\/setdeliverychannel(?:@\S+)?$/i.test(postText)) {
+      if (env.BOT_STATE) await env.BOT_STATE.put('config:delivery_channel_id', chId);
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chId,
+        parse_mode: 'HTML',
+        text: `✅ <b>این کانال به‌عنوان کانال تحویل دستی اکانت‌ها ثبت شد!</b>\n🆔 شناسه کانال: <code>${chId}</code>\n\nهر زمان پرداخت سفارشی رو در گروه مدیریت تایید کنی، دیتای اکانت رو اینجا بفرست تا ربات بلافاصله برای مشتری بفرسته 🚀`,
+      }).catch(() => {});
+      return;
+    }
+
+    const [ownerChatId, deliveryChannelId] = await Promise.all([getOwnerChatId(env), getDeliveryChannelId(env)]);
+    const isAuthorizedChannel =
+      (deliveryChannelId && String(deliveryChannelId) === chId) ||
+      (ownerChatId && String(ownerChatId) === chId);
+    if (!isAuthorizedChannel) return;
+
+    if (postText.startsWith('/') && !/^\/deliver(?:@\S+)?\s+/i.test(postText)) return;
+
+    const explicitMatch = postText.match(/\b(ORD-[A-Z0-9]{6})\b/i);
+    let targetOrderId = explicitMatch ? explicitMatch[1].toUpperCase() : '';
+    if (!targetOrderId && env.BOT_STATE) {
+      const pending = await env.BOT_STATE.get('delivery:pending_latest', 'json').catch(() => null);
+      if (pending?.orderId) targetOrderId = pending.orderId;
+    }
+    if (!targetOrderId) return;
+
+    const order = await env.BOT_STATE?.get(`order:${targetOrderId}`, 'json').catch(() => null);
+    if (!order || order.status === 'delivered' || order.status === 'cancelled') return;
+    await deliverAccountToCustomer(env, order, post, chId);
+    return;
+  }
+
   if (update.callback_query) {
     const cb = update.callback_query;
     const chatId = cb.message?.chat?.id;
     const messageId = cb.message?.message_id;
     const key = cb.data || '';
 
-    // Owner CRM order status updates (ord:<status>:<orderId>)
+    // Owner CRM order actions (ord:<action>:<orderId>)
     if (key.startsWith('ord:')) {
-      const [, nextStatus, orderId] = key.split(':');
+      const [, action, orderId] = key.split(':');
       const ownerChatId = await getOwnerChatId(env);
-      if (!ownerChatId || String(ownerChatId) !== String(chatId) || !ORDER_STATUS_META[nextStatus] || !orderId) {
+      if (!ownerChatId || String(ownerChatId) !== String(chatId) || !orderId) {
         ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'دسترسی مجاز نیست.' }).catch(() => {}));
         return;
       }
+
+      if (action === 'noop') {
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'این سفارش قبلاً تحویل داده شده است ✅' }).catch(() => {}));
+        return;
+      }
+
+      if (action === 'cancel_deliver') {
+        if (env.BOT_STATE) {
+          await env.BOT_STATE.delete(`owner:delivering:${chatId}`).catch(() => {});
+          const pendingLatest = await env.BOT_STATE.get('delivery:pending_latest', 'json').catch(() => null);
+          if (pendingLatest?.orderId === orderId) {
+            await env.BOT_STATE.delete('delivery:pending_latest').catch(() => {});
+          }
+        }
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'حالت ارسال دیتا متوقف شد.' }).catch(() => {}));
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text: `⏸️ حالت ارسال خودکار دیتای سفارش <code>${escapeHtml(orderId)}</code> متوقف شد. هر وقت آماده بودی دوباره دکمه تایید را بزن یا از <code>/deliver ${escapeHtml(orderId)} اطلاعات_اکانت</code> استفاده کن.`,
+        }).catch(() => {});
+        return;
+      }
+
       const order = await env.BOT_STATE?.get(`order:${orderId}`, 'json');
       if (!order) {
         ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'سفارش پیدا نشد.' }).catch(() => {}));
         return;
       }
+
       const actorName = [cb.from?.first_name, cb.from?.last_name].filter(Boolean).join(' ') || cb.from?.username || 'مدیر';
-      order.status = nextStatus;
+      const hasMedia = Boolean(cb.message?.photo?.length || cb.message?.document?.file_id);
+
+      if (action === 'approve') {
+        order.status = 'payment_approved';
+        order.updatedBy = actorName;
+        order.approvedAt = new Date().toISOString();
+        order.updatedAt = order.approvedAt;
+        await saveShopOrderRecord(env, order);
+
+        const deliveryState = {
+          orderId: order.orderId,
+          customerChatId: order.telegramChatId || '',
+          customerName: order.customerName,
+          planName: order.planName,
+        };
+        if (env.BOT_STATE) {
+          await env.BOT_STATE.put(`owner:delivering:${chatId}`, JSON.stringify(deliveryState), { expirationTtl: 3600 });
+          await env.BOT_STATE.put('delivery:pending_latest', JSON.stringify(deliveryState), { expirationTtl: 3600 });
+        }
+
+        ctx.waitUntil(
+          telegramApi(env, 'answerCallbackQuery', {
+            callback_query_id: cb.id,
+            text: '✅ پرداخت تایید شد! حالا دیتای اکانت را بفرستید.',
+          }).catch(() => {}),
+        );
+
+        await editOwnerOrderMessage(
+          env,
+          chatId,
+          messageId,
+          hasMedia,
+          buildShopOrderOwnerText(order),
+          buildShopOrderOwnerKeyboard(orderId, 'payment_approved'),
+        );
+
+        if (order.telegramChatId) {
+          ctx.waitUntil(
+            telegramApi(env, 'sendMessage', {
+              chat_id: order.telegramChatId,
+              parse_mode: 'HTML',
+              text:
+                `🎉 <b>پرداخت سفارش <code>${escapeHtml(order.orderId)}</code> تایید شد!</b>\n\n` +
+                `📦 محصول: <b>${escapeHtml(order.productTitle)}</b> (${escapeHtml(order.planName)})\n` +
+                `✨ مدیریت همین الان در حال ارسال اطلاعات اکانت شماست و تا لحظاتی دیگر همینجا دریافت می‌کنید.`,
+            }).catch(() => {}),
+          );
+        }
+
+        const deliveryChannelId = await getDeliveryChannelId(env);
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text:
+            `📩 <b>آماده ارسال دیتای اکانت برای سفارش <code>${escapeHtml(order.orderId)}</code></b>\n\n` +
+            `👤 مشتری: <b>${escapeHtml(order.customerName)}</b> (${escapeHtml(order.contact)})\n` +
+            `📦 پلن: <b>${escapeHtml(order.planName)}</b>\n\n` +
+            `👇 الان <b>دیتای اکانت</b> (ایمیل/رمز، لینک دعوت، متن یا عکس/فایل) رو همینجا${deliveryChannelId ? ' یا توی کانال تحویل متصل‌شده' : ''} بفرست تا ربات <b>بلافاصله و خودکار</b> برای مشتری ارسال کنه!\n` +
+            `💡 همچنین می‌تونی روی همین پیام Reply بزنی یا از دستور زیر استفاده کنی:\n<code>/deliver ${escapeHtml(order.orderId)} ایمیل و رمز اکانت</code>`,
+          reply_markup: {
+            inline_keyboard: [[{ text: '❌ انصراف از حالت ارسال دیتا', callback_data: `ord:cancel_deliver:${orderId}` }]],
+          },
+        }).catch(() => {});
+        return;
+      }
+
+      if (action === 'reject') {
+        order.status = 'rejected';
+        order.updatedBy = actorName;
+        order.updatedAt = new Date().toISOString();
+        await saveShopOrderRecord(env, order);
+
+        if (order.telegramChatId && env.BOT_STATE) {
+          await env.BOT_STATE.put(`user:awaiting_receipt:${order.telegramChatId}`, order.orderId, { expirationTtl: 60 * 60 * 24 });
+        }
+
+        ctx.waitUntil(
+          telegramApi(env, 'answerCallbackQuery', {
+            callback_query_id: cb.id,
+            text: '⚠️ رسید رد شد و به مشتری اطلاع داده شد.',
+          }).catch(() => {}),
+        );
+
+        await editOwnerOrderMessage(
+          env,
+          chatId,
+          messageId,
+          hasMedia,
+          buildShopOrderOwnerText(order),
+          buildShopOrderOwnerKeyboard(orderId, 'rejected'),
+        );
+
+        if (order.telegramChatId) {
+          ctx.waitUntil(
+            telegramApi(env, 'sendMessage', {
+              chat_id: order.telegramChatId,
+              parse_mode: 'HTML',
+              text:
+                `⚠️ <b>رسید سفارش <code>${escapeHtml(order.orderId)}</code> نیاز به بررسی مجدد دارد</b>\n\n` +
+                `لطفاً یک اسکرین‌شات واضح‌تر از رسید واریز${order.paymentMethod === 'crypto' ? ' یا کد تراکنش (TXID)' : ''} همینجا دوباره بفرست تا بلافاصله بررسی و تایید بشه 🙏`,
+            }).catch(() => {}),
+          );
+        }
+        return;
+      }
+
+      if (!ORDER_STATUS_META[action]) {
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'عملیات نامعتبر است.' }).catch(() => {}));
+        return;
+      }
+
+      order.status = action;
       order.updatedBy = actorName;
       order.updatedAt = new Date().toISOString();
       await saveShopOrderRecord(env, order);
 
-      const meta = ORDER_STATUS_META[nextStatus];
+      if (action === 'cancelled' && order.telegramChatId && env.BOT_STATE) {
+        await env.BOT_STATE.delete(`user:awaiting_receipt:${order.telegramChatId}`).catch(() => {});
+      }
+
+      const meta = ORDER_STATUS_META[action];
       ctx.waitUntil(
         telegramApi(env, 'answerCallbackQuery', {
           callback_query_id: cb.id,
@@ -2152,24 +2678,36 @@ async function handleTelegramUpdate(update, env, ctx) {
         }).catch(() => {}),
       );
 
-      if (messageId) {
-        await telegramApi(env, 'editMessageText', {
-          chat_id: chatId,
-          message_id: messageId,
-          parse_mode: 'HTML',
-          text: buildShopOrderOwnerText(order),
-          reply_markup: buildShopOrderOwnerKeyboard(orderId, nextStatus),
-        }).catch(() => {});
-      }
+      await editOwnerOrderMessage(
+        env,
+        chatId,
+        messageId,
+        hasMedia,
+        buildShopOrderOwnerText(order),
+        buildShopOrderOwnerKeyboard(orderId, action),
+      );
       return;
     }
 
     // Interactive AI Tools Store callbacks (sh:*)
     if (key.startsWith('sh:')) {
-      ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}));
-      if (!chatId) return;
       const parts = key.split(':');
       const action = parts[1];
+
+      if (action === 'crypto_min') {
+        ctx.waitUntil(
+          telegramApi(env, 'answerCallbackQuery', {
+            callback_query_id: cb.id,
+            text: 'پرداخت کریپتو فقط ویژه خریدهای بالای ۱۰ دلار است. لطفاً روش پیشنهادی کارت‌به‌کارت را انتخاب کنید.',
+            show_alert: true,
+          }).catch(() => {}),
+        );
+        return;
+      }
+
+      ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}));
+      if (!chatId) return;
+
       if (action === 'home') {
         await sendShopHome(env, chatId, messageId, siteUrl, webappUrl);
       } else if (action === 'cat' && parts[2]) {
@@ -2184,12 +2722,30 @@ async function handleTelegramUpdate(update, env, ctx) {
         await sendShopUsdtNetworks(env, chatId, messageId, siteUrl, parts[2], Number(parts[3] || 0));
       } else if (action === 'ok' && parts[2]) {
         await finalizeTelegramShopOrder(env, ctx, cb, siteUrl, parts[2], Number(parts[3] || 0), parts[4], parts[5] || '');
+      } else if (action === 'cancel_ord' && parts[2]) {
+        const orderId = parts[2];
+        if (env.BOT_STATE) {
+          await env.BOT_STATE.delete(`user:awaiting_receipt:${chatId}`).catch(() => {});
+          const order = await env.BOT_STATE.get(`order:${orderId}`, 'json').catch(() => null);
+          if (order && String(order.telegramChatId) === String(chatId) && order.status === 'awaiting_receipt') {
+            order.status = 'cancelled';
+            order.updatedAt = new Date().toISOString();
+            await saveShopOrderRecord(env, order);
+          }
+        }
+        await sendOrEditShopMessage(
+          env,
+          chatId,
+          messageId,
+          `❌ سفارش <code>${escapeHtml(orderId)}</code> لغو شد. هر زمان خواستی می‌تونی ابزار دیگری رو از فروشگاه انتخاب کنی 👇`,
+          { inline_keyboard: [[{ text: '🛒 بازگشت به فروشگاه AI', callback_data: 'sh:home' }]] },
+        );
       } else if (action === 'qpay') {
         const mode = parts[2] === 'crypto' ? 'crypto' : 'card';
         const info =
           mode === 'card'
-            ? '💳 <b>سفارش با کارت‌به‌کارت ریالی</b>\n\nلطفاً از بین دسته‌بندی‌های زیر ابزار مورد نظرت رو انتخاب کن تا سفارشت با روش <b>کارت‌به‌کارت</b> ثبت بشه و شماره کارت برات ارسال بشه 👇'
-            : '💎 <b>سفارش با پرداخت کریپتو (USDT / USDC)</b>\n\nتوجه: فقط ارزهای <b>USDT (شبکه‌های ERC20 و BEP20)</b> و <b>USDC</b> پذیرفته می‌شود.\nلطفاً ابزار مورد نظرت رو از فروشگاه زیر انتخاب کن تا سفارشت ثبت و آدرس ولت برات ارسال بشه 👇';
+            ? '⭐ <b>سفارش با کارت‌به‌کارت ریالی (روش پیشنهادی)</b>\n\nاز بین دسته‌بندی‌های زیر ابزار مورد نظرت رو انتخاب کن تا شماره کارت همینجا برات ارسال بشه و رسیدت رو بفرستی 👇'
+            : '💎 <b>سفارش با پرداخت کریپتو (ویژه خریدهای بالای ۱۰ دلار)</b>\n\nتوجه: فقط ارزهای <b>USDT (شبکه‌های ERC20 و BEP20)</b> و <b>USDC</b> پذیرفته می‌شود.\nابزار بالای ۱۰ دلار مورد نظرت رو از فروشگاه زیر انتخاب کن تا آدرس ولت برات ارسال بشه 👇';
         await telegramApi(env, 'sendMessage', {
           chat_id: chatId,
           parse_mode: 'HTML',
@@ -2302,6 +2858,8 @@ async function handleTelegramUpdate(update, env, ctx) {
         await handleOwnerOrdersReport(env, chatId);
       } else if (action === 'chats') {
         await handleOwnerChatsList(env, chatId);
+      } else if (action === 'paymentinfo') {
+        await sendOwnerPaymentInfo(env, chatId);
       }
       return;
     }
@@ -2351,6 +2909,112 @@ async function handleTelegramUpdate(update, env, ctx) {
 
   let rawText = (msg.text || msg.caption || '').trim();
   let incomingWasVoice = false;
+
+  // 1) Owner manual account delivery capture (supports text, photo, or file in owner group)
+  if (isOwnerChat && env.BOT_STATE && (!rawText.startsWith('/') || /^\/deliver(?:@\S+)?\s+/i.test(rawText))) {
+    const hasDeliverableContent = Boolean(rawText || msg.photo?.length || msg.document?.file_id);
+    if (hasDeliverableContent) {
+      let targetOrderId = '';
+      if (/^\/deliver(?:@\S+)?\s+(ORD-[A-Z0-9]{6})/i.test(rawText)) {
+        targetOrderId = rawText.match(/^\/deliver(?:@\S+)?\s+(ORD-[A-Z0-9]{6})/i)[1].toUpperCase();
+      } else if (msg.reply_to_message) {
+        const repliedText = `${msg.reply_to_message.text || ''} ${msg.reply_to_message.caption || ''}`;
+        const m = repliedText.match(/\b(ORD-[A-Z0-9]{6})\b/i);
+        if (m) targetOrderId = m[1].toUpperCase();
+      }
+      if (!targetOrderId && !awaitingCustomPost) {
+        const delivering = await env.BOT_STATE.get(`owner:delivering:${chatId}`, 'json').catch(() => null);
+        if (delivering?.orderId) targetOrderId = delivering.orderId;
+      }
+      if (targetOrderId) {
+        const order = await env.BOT_STATE.get(`order:${targetOrderId}`, 'json').catch(() => null);
+        if (order && order.status !== 'delivered' && order.status !== 'cancelled') {
+          await deliverAccountToCustomer(env, order, msg, chatId);
+          return;
+        }
+      }
+    }
+  }
+
+  // 2) Customer payment screenshot / PDF / TXID capture (runs BEFORE empty-text return!)
+  if (isPrivate && env.BOT_STATE && !rawText.startsWith('/')) {
+    const pendingOrderId = await env.BOT_STATE.get(`user:awaiting_receipt:${chatId}`).catch(() => '');
+    if (pendingOrderId) {
+      const hasPhoto = Boolean(msg.photo?.length);
+      const hasReceiptDoc = Boolean(
+        msg.document?.file_id && /^(image\/|application\/pdf)/i.test(msg.document.mime_type || ''),
+      );
+      const order = await env.BOT_STATE.get(`order:${pendingOrderId}`, 'json').catch(() => null);
+      const hasCryptoTxid = Boolean(
+        order?.paymentMethod === 'crypto' && /(0x[a-fA-F0-9]{40,}|^[a-fA-F0-9]{64}$)/i.test(rawText),
+      );
+
+      if (order && order.status !== 'cancelled' && order.status !== 'delivered' && (hasPhoto || hasReceiptDoc || hasCryptoTxid)) {
+        order.status = 'receipt_sent';
+        order.receiptAt = new Date().toISOString();
+        order.updatedAt = order.receiptAt;
+        if (rawText) order.receiptCaption = rawText.slice(0, 300);
+
+        if (hasPhoto) {
+          order.receiptKind = 'photo';
+          order.receiptFileId = msg.photo[msg.photo.length - 1].file_id;
+        } else if (hasReceiptDoc) {
+          order.receiptKind = 'document';
+          order.receiptFileId = msg.document.file_id;
+        } else {
+          order.receiptKind = 'txid';
+        }
+
+        await saveShopOrderRecord(env, order);
+        await env.BOT_STATE.delete(`user:awaiting_receipt:${chatId}`).catch(() => {});
+
+        const ownerChatId = ownerChatIdEarly;
+        if (ownerChatId) {
+          const ownerCaption = buildShopOrderOwnerText(order);
+          const ownerMarkup = buildShopOrderOwnerKeyboard(order.orderId, 'receipt_sent');
+          try {
+            if (order.receiptKind === 'photo' && order.receiptFileId) {
+              await telegramApi(env, 'sendPhoto', {
+                chat_id: ownerChatId,
+                photo: order.receiptFileId,
+                parse_mode: 'HTML',
+                caption: ownerCaption,
+                reply_markup: ownerMarkup,
+              });
+            } else if (order.receiptKind === 'document' && order.receiptFileId) {
+              await telegramApi(env, 'sendDocument', {
+                chat_id: ownerChatId,
+                document: order.receiptFileId,
+                parse_mode: 'HTML',
+                caption: ownerCaption,
+                reply_markup: ownerMarkup,
+              });
+            } else {
+              await telegramApi(env, 'sendMessage', {
+                chat_id: ownerChatId,
+                parse_mode: 'HTML',
+                text: `${ownerCaption}\n\n🔗 <b>کد تراکنش (TXID):</b>\n<code>${escapeHtml(rawText)}</code>`,
+                reply_markup: ownerMarkup,
+              });
+            }
+          } catch (err) {
+            logJson('receipt_forward_owner_failed', { orderId: order.orderId, error: String(err?.message || err) });
+          }
+        }
+
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text:
+            `✅ <b>رسید پرداخت سفارش <code>${escapeHtml(order.orderId)}</code> با موفقیت دریافت شد!</b>\n\n` +
+            `📦 محصول: <b>${escapeHtml(order.productTitle)}</b>\n` +
+            `🧩 پلن: <b>${escapeHtml(order.planName)}</b>\n\n` +
+            `🔔 اسکرین‌شات رسیدت همین الان برای مدیریت ارسال شد. به‌محض تایید پرداخت، اطلاعات اکانتت مستقیم همینجا برات ارسال می‌شه ✨`,
+        });
+        return;
+      }
+    }
+  }
 
   if (!rawText && (msg.voice?.file_id || msg.audio?.file_id)) {
     const isReplyToBot = msg.reply_to_message?.from?.username?.toLowerCase() === botUsername;
@@ -2413,6 +3077,89 @@ async function handleTelegramUpdate(update, env, ctx) {
     return;
   }
 
+  // Owner Payment & Delivery Configuration commands
+  if (
+    cmd === '/paymentinfo' ||
+    cmd === '/setcard' ||
+    cmd === '/setusdt_bep20' ||
+    cmd === '/setusdt_erc20' ||
+    cmd === '/setusdc' ||
+    cmd === '/setdeliverychannel' ||
+    cmd === '/deliver'
+  ) {
+    if (!isOwnerChat) {
+      await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'این دستور مخصوص گروه مدیریت است.' });
+      return;
+    }
+    const arg = rawText.replace(/^\/\S+\s*/, '').trim();
+    if (cmd === '/paymentinfo') {
+      await sendOwnerPaymentInfo(env, chatId);
+      return;
+    }
+    if (cmd === '/setcard') {
+      if (!arg) {
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text: 'فرمت ثبت شماره کارت:\n<code>/setcard 6037-9911-0000-0000 | مصطفی امیری</code>',
+        });
+        return;
+      }
+      const [cardNumber, cardHolder = ''] = arg.split('|').map((s) => s.trim());
+      await savePaymentDetails(env, { cardNumber, ...(cardHolder ? { cardHolder } : {}) });
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: `✅ <b>شماره کارت ذخیره شد!</b>\n🏦 <code>${escapeHtml(cardNumber)}</code>${cardHolder ? `\n👤 به نام: <b>${escapeHtml(cardHolder)}</b>` : ''}\n\nاز الان هر مشتری روی کارت‌به‌کارت بزنه خودکار این شماره کارت براش میره ✨`,
+      });
+      return;
+    }
+    if (cmd === '/setusdt_bep20' || cmd === '/setusdt_erc20' || cmd === '/setusdc') {
+      if (!arg) {
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text: `فرمت ثبت ولت:\n<code>${cmd} 0xYourWalletAddress</code>`,
+        });
+        return;
+      }
+      const field = cmd === '/setusdt_bep20' ? 'usdtBep20' : cmd === '/setusdt_erc20' ? 'usdtErc20' : 'usdc';
+      const label = cmd === '/setusdt_bep20' ? 'USDT (شبکه BEP20)' : cmd === '/setusdt_erc20' ? 'USDT (شبکه ERC20)' : 'USDC';
+      await savePaymentDetails(env, { [field]: arg });
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: `✅ <b>آدرس ولت ${label} ذخیره شد!</b>\n💎 <code>${escapeHtml(arg)}</code>`,
+      });
+      return;
+    }
+    if (cmd === '/setdeliverychannel') {
+      if (!arg) {
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text: 'برای اتصال یک کانال اختصاصی جهت ارسال دستی دیتای اکانت:\n۱) ربات را ادمین آن کانال کنید.\n۲) داخل همان کانال بنویسید <code>/setdeliverychannel</code> یا اینجا شناسه کانال را بفرستید: <code>/setdeliverychannel -1001234567890</code>',
+        });
+        return;
+      }
+      if (env.BOT_STATE) await env.BOT_STATE.put('config:delivery_channel_id', arg);
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: `✅ کانال تحویل دستی روی <code>${escapeHtml(arg)}</code> تنظیم شد!`,
+      });
+      return;
+    }
+    if (cmd === '/deliver') {
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: 'فرمت ارسال دستی دیتای اکانت به مشتری:\n<code>/deliver ORD-XXXXXX ایمیل و رمز اکانت</code>',
+      });
+      return;
+    }
+  }
+
   // Owner CRM & Chat Archive commands
   if (cmd === '/leads' || cmd === '/orders' || cmd === '/stats' || cmd === '/chats' || cmd === '/chat') {
     if (!isOwnerChat) {
@@ -2446,6 +3193,35 @@ async function handleTelegramUpdate(update, env, ctx) {
       return;
     }
     if (cmd === '/start' && startArg) {
+      if (startArg.startsWith('pay_')) {
+        const parsed = parsePayDeepLink(startArg);
+        const catalog = await getShopCatalog(siteUrl);
+        const match = parsed ? findPlanInCatalog(catalog, parsed.planId) : null;
+        if (isPrivate) {
+          await telegramApi(env, 'sendMessage', {
+            chat_id: chatId,
+            text: 'در حال آماده‌سازی اطلاعات پرداخت و صفحه ارسال رسید شما 👇',
+            reply_markup: getPersistentReplyKeyboard(webappUrl, true),
+          }).catch(() => {});
+        }
+        if (match) {
+          await startTelegramOrderCheckout(env, ctx, {
+            chatId,
+            messageId: null,
+            from: msg.from,
+            siteUrl,
+            product: match.product,
+            plan: match.plan,
+            planIdx: match.planIdx,
+            payType: parsed.payType,
+            usdtNet: parsed.usdtNet,
+            source: 'web_shop_deeplink',
+          });
+        } else {
+          await sendShopHome(env, chatId, null, siteUrl, webappUrl);
+        }
+        return;
+      }
       if (startArg === 'shop') {
         if (isPrivate) {
           await telegramApi(env, 'sendMessage', {
@@ -2462,7 +3238,7 @@ async function handleTelegramUpdate(update, env, ctx) {
         if (isPrivate) {
           await telegramApi(env, 'sendMessage', {
             chat_id: chatId,
-            text: 'در حال آماده‌سازی پلن‌ها و روش‌های پرداخت (کارت‌به‌کارت و کریپتو) 👇',
+            text: 'در حال آماده‌سازی پلن‌ها و روش‌های پرداخت (کارت‌به‌کارت پیشنهادی و کریپتو بالای ۱۰ دلار) 👇',
             reply_markup: getPersistentReplyKeyboard(webappUrl, true),
           });
         }
@@ -2681,9 +3457,10 @@ async function sendOwnerAdminPanel(env, chatId, siteUrl) {
         ],
         [
           { text: '🛒 سفارش‌های فروشگاه', callback_data: 'admin:orders' },
-          { text: '📋 سرنخ‌ها', callback_data: 'admin:leads' },
+          { text: '💳 تنظیمات کارت و ولت', callback_data: 'admin:paymentinfo' },
         ],
         [
+          { text: '📋 سرنخ‌ها', callback_data: 'admin:leads' },
           { text: '📊 آمار امروز', callback_data: 'admin:stats' },
           { text: '💬 چت‌ها', callback_data: 'admin:chats' },
         ],
@@ -2781,12 +3558,34 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const [ownerChatId, botToken, voiceCfg, ghToken] = await Promise.all([
+      const [ownerChatId, botToken, voiceCfg, ghToken, pd, deliveryChannelId] = await Promise.all([
         getOwnerChatId(env),
         getBotToken(env),
         getVoiceProviderConfig(env),
         getGhDispatchToken(env),
+        getPaymentDetails(env),
+        getDeliveryChannelId(env),
       ]);
+      let channelWebhookReady = false;
+      if (botToken && env.BOT_STATE) {
+        const synced = await env.BOT_STATE.get('webhook:channels_enabled_v1').catch(() => '');
+        if (synced === '1') {
+          channelWebhookReady = true;
+        } else {
+          try {
+            const secretToken = await getWebhookSecret(env);
+            await telegramApi(env, 'setWebhook', {
+              url: `${url.origin}/telegram/webhook`,
+              ...(secretToken ? { secret_token: secretToken } : {}),
+              allowed_updates: ['message', 'callback_query', 'channel_post'],
+            });
+            await env.BOT_STATE.put('webhook:channels_enabled_v1', '1');
+            channelWebhookReady = true;
+          } catch (err) {
+            logJson('webhook_channel_sync_err', { error: String(err?.message || err) });
+          }
+        }
+      }
       return jsonResponse(
         {
           ok: true,
@@ -2796,6 +3595,7 @@ export default {
           aiModel: voiceCfg.provider === 'gemini' ? 'gemini-3.5-flash-lite' : env.PRIMARY_AI_MODEL || '@cf/google/gemma-4-26b-a4b-it',
           telegramConfigured: Boolean(botToken),
           ownerConfigured: Boolean(ownerChatId),
+          channelWebhookReady,
           voiceSttPrimary: voiceCfg.provider === 'gemini' ? 'gemini-transcribe-1' : 'whisper-large-v3-turbo',
           voiceTtsConfigured: voiceCfg.provider !== 'none',
           voiceProvider: voiceCfg.provider,
@@ -2803,6 +3603,15 @@ export default {
           miniCrmEnabled: true,
           liveVoiceDemoEnabled: voiceCfg.provider !== 'none',
           adminPostDispatchReady: Boolean(ghToken),
+          shopCheckoutFlowReady: true,
+          cryptoMinUsd: CRYPTO_MIN_USD,
+          paymentDetailsConfigured: {
+            card: Boolean(pd.cardNumber),
+            usdtBep20: Boolean(pd.usdtBep20),
+            usdtErc20: Boolean(pd.usdtErc20),
+            usdc: Boolean(pd.usdc),
+            deliveryChannel: Boolean(deliveryChannelId),
+          },
           dailyTtsLimits: { telegram: TG_DAILY_TTS_LIMIT, webLiveDemo: WEB_LIVE_DAILY_VOICE_LIMIT },
         },
         200,
@@ -2960,6 +3769,41 @@ export default {
       }).catch(() => {});
 
       return jsonResponse({ ok: true, cacheFlushed: true }, 200, corsHeaders);
+    }
+
+    if (url.pathname === '/api/admin/payment-config' && request.method === 'POST') {
+      const expected = await getSecretFromEnvOrKv(env, 'BLOG_IMAGE_SECRET', 'secret:blog_image_key');
+      const provided = request.headers.get('X-Blog-Secret') || '';
+      if (!expected || !(await timingSafeEqualStr(provided, expected))) {
+        return jsonResponse({ ok: false, error: 'unauthorized' }, 401, corsHeaders);
+      }
+      const body = await request.json().catch(() => ({}));
+      const saved = await savePaymentDetails(env, {
+        cardNumber: body?.cardNumber,
+        cardHolder: body?.cardHolder,
+        usdtBep20: body?.usdtBep20,
+        usdtErc20: body?.usdtErc20,
+        usdc: body?.usdc,
+      });
+      if (body?.deliveryChannelId !== undefined && env.BOT_STATE) {
+        const ch = sanitizeText(body.deliveryChannelId, 60);
+        if (ch) await env.BOT_STATE.put('config:delivery_channel_id', ch);
+        else await env.BOT_STATE.delete('config:delivery_channel_id');
+      }
+      return jsonResponse(
+        {
+          ok: true,
+          configured: {
+            card: Boolean(saved.cardNumber),
+            cardHolder: Boolean(saved.cardHolder),
+            usdtBep20: Boolean(saved.usdtBep20),
+            usdtErc20: Boolean(saved.usdtErc20),
+            usdc: Boolean(saved.usdc),
+          },
+        },
+        200,
+        corsHeaders,
+      );
     }
 
     if (url.pathname === '/telegram/webhook' && request.method === 'POST') {

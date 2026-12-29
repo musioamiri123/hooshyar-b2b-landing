@@ -1211,6 +1211,132 @@ textarea {
   }
 }
 
+/* Unified Studio Hamburger Drawer & Payment Badges */
+.studio-menu-btn .menu-x {
+  display: none;
+}
+
+.studio-menu-btn[aria-expanded='true'] .menu-bars {
+  display: none;
+}
+
+.studio-menu-btn[aria-expanded='true'] .menu-x {
+  display: block;
+}
+
+.studio-drawer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.studio-drawer-inner {
+  padding: 16px 0 20px;
+}
+
+.studio-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+
+.studio-drawer-grid a {
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: border-color 0.2s, transform 0.18s;
+}
+
+.studio-drawer-grid a:hover,
+.studio-drawer-grid a.is-active {
+  border-color: var(--lavender);
+  background: var(--lavender-soft);
+  color: var(--lavender-deep);
+  transform: translateY(-1px);
+}
+
+:root[data-theme='dark'] .studio-drawer-grid a.is-active,
+:root[data-theme='dark'] .studio-drawer-grid a:hover {
+  color: var(--lavender);
+}
+
+.payment-title-row,
+.pay-btn-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.rec-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.15);
+  color: #0d9488;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+:root[data-theme='dark'] .rec-badge {
+  color: #2dd4bf;
+}
+
+.limit-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--lavender-soft);
+  color: var(--lavender-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+:root[data-theme='dark'] .limit-badge {
+  color: var(--lavender);
+}
+
+.payment-card.is-recommended {
+  border-color: rgba(13, 148, 136, 0.42);
+  box-shadow: 0 10px 26px rgba(13, 148, 136, 0.1);
+}
+
+.pay-btn.is-disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  background: var(--surface-soft);
+}
+
+.tg-checkout-wrap {
+  margin-top: 16px;
+}
+
+.btn-tg-checkout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+  padding: 15px 22px;
+  border-radius: 16px;
+  font-size: 0.96rem;
+  font-weight: 900;
+}
+
+.tg-flow-hint {
+  margin: 10px 2px 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.72;
+}
+
 @media (max-width: 640px) {
   .products-grid {
     grid-template-columns: 1fr;

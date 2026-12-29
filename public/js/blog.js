@@ -10,6 +10,24 @@ const WORKER_BASE_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem(key, next);
   });
+  const mBtn = document.getElementById('site-menu-btn');
+  const mDrawer = document.getElementById('site-drawer');
+  if (mBtn && mDrawer) {
+    const setOpen = (open) => {
+      mBtn.setAttribute('aria-expanded', String(open));
+      mDrawer.hidden = !open;
+    };
+    mBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(mDrawer.hidden);
+    });
+    document.addEventListener('click', (e) => {
+      if (!mDrawer.hidden && !mDrawer.contains(e.target) && !mBtn.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mDrawer.hidden) setOpen(false);
+    });
+  }
 })();
 
 // Track blog page visit in Telegram /stats

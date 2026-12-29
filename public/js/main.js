@@ -456,12 +456,11 @@ function renderServices(t) {
 }
 
 function renderPortfolio(t) {
+  const activeGrid = document.getElementById('active-case-grid');
   const grid = document.getElementById('portfolio-grid');
-  if (!grid || !t.portfolio) return;
+  if ((!grid && !activeGrid) || !t.portfolio) return;
 
-  grid.innerHTML = t.portfolio.items
-    .map(
-      (item) => `
+  const renderCard = (item) => `
       <article class="case-card surface-panel ${item.featured ? 'case-card-featured' : ''}" data-case-id="${item.id}">
         <div class="case-media">
           <img
@@ -540,9 +539,16 @@ function renderPortfolio(t) {
             </div>
           </div>
         </div>
-      </article>`,
-    )
-    .join('');
+      </article>`;
+
+  if (activeGrid) {
+    const activeItems = t.portfolio.items.filter((it) => it.featured);
+    const exampleItems = t.portfolio.items.filter((it) => !it.featured);
+    activeGrid.innerHTML = activeItems.map(renderCard).join('');
+    if (grid) grid.innerHTML = exampleItems.map(renderCard).join('');
+  } else if (grid) {
+    grid.innerHTML = t.portfolio.items.map(renderCard).join('');
+  }
 }
 
 function renderComparison(t) {

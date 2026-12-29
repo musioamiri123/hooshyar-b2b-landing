@@ -274,11 +274,16 @@ export const TRANSLATIONS = {
       ],
     },
     portfolio: {
-      kicker: 'نمونه‌کارها و قصه برندها',
-      title: 'ببین سیستم‌سازی و محتوای هوشمند برای کارخونه‌ها و برندها چه کرده',
+      activeKicker: 'نمونه‌کار واقعی و فعال',
+      activeTitle: 'پروژه زنده جت اکانت (JetAcc.ir) و بخش‌های اتوماتیک‌سازی‌شده',
+      activeSubtitle:
+        'یک نمونه واقعی و در حال کار که بخش اصلی قیمت‌گذاری لحظه‌ای، انبارداری، تحویل و مشاوره هوشمندش به‌صورت خودکار اجرا می‌شود.',
+      activeBadge: '🔴 پروژه واقعی و فعال',
+      kicker: 'مثال‌های نمایشی در صنایع دیگر',
+      title: 'نمونه‌های فرضی و سناریوهای کاربردی برای کارخانه‌ها و برندها',
       subtitle:
-        'تمرکز ما روی کارهای واقعی کسب‌وکارهاست؛ از مدیریت خط تولید و فروش کارخانه شوینده گرفته تا استودیو محتوا و کانال‌های فروش برندهای بهداشتی و غذایی.',
-      badgeNote: 'شامل پروژه واقعی زنده + سناریوهای ساختار واقعی صنایع',
+        'موارد زیر مثال‌های نمایشی برگرفته از ساختار واقعی کارخانه‌ها و برندها هستند تا ببینید سیستم‌سازی در صنایع مختلف چه خروجی‌هایی می‌دهد.',
+      badgeNote: 'مثال‌های نمایشی (سناریوی فرضی)',
       items: [
         {
           id: 'jetacc-ai-store',
@@ -1120,11 +1125,16 @@ export const TRANSLATIONS = {
       ],
     },
     portfolio: {
-      kicker: 'Client Stories & Showcases',
-      title: 'See How Smart Systems & Content Transformed Real-Style Industries',
+      activeKicker: 'Active Live Project',
+      activeTitle: 'JetAcc (jetacc.ir) — Live Automated AI Platform',
+      activeSubtitle:
+        'A real live production project featuring automated live FX pricing, smart stock sync, instant delivery, and an AI job advisor.',
+      activeBadge: '🔴 Live Active Project',
+      kicker: 'Illustrative Industry Scenarios',
+      title: 'Example Workflow Scenarios for Factories & Brands',
       subtitle:
-        'Focused on real operational and brand impact—from detergent manufacturing plants to hygiene brands and food distribution networks.',
-      badgeNote: 'Includes live production project + representative industrial workflows',
+        'Illustrative example scenarios modeled on real industrial workflows—from detergent plants to hygiene brands and food distribution.',
+      badgeNote: 'Illustrative example scenarios',
       items: [
         {
           id: 'jetacc-ai-store',

@@ -288,8 +288,29 @@ function copySummary() {
     .catch(() => {});
 }
 
+function initHamburgerMenu() {
+  const btn = document.getElementById('site-menu-btn');
+  const drawer = document.getElementById('site-drawer');
+  if (!btn || !drawer) return;
+  const setOpen = (open) => {
+    btn.setAttribute('aria-expanded', String(open));
+    drawer.hidden = !open;
+  };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(drawer.hidden);
+  });
+  document.addEventListener('click', (e) => {
+    if (!drawer.hidden && !drawer.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden) setOpen(false);
+  });
+}
+
 function init() {
   initTheme();
+  initHamburgerMenu();
   trackVisit();
   renderQuickChips();
 

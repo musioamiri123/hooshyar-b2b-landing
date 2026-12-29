@@ -74,8 +74,36 @@
           <a href="https://t.me/hoshyar_helpbot?start=shop" target="_blank" rel="noopener noreferrer" class="tg-pill">
             خرید در تلگرام
           </a>
+
+          <button type="button" class="icon-btn studio-menu-btn" id="site-menu-btn" aria-expanded="false" aria-controls="site-drawer" aria-label="باز کردن منو">
+            <svg class="menu-bars" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg class="menu-x" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
         </div>
       </div>
+      <nav class="studio-drawer" id="site-drawer" hidden aria-label="منوی کامل صفحات سایت">
+        <div class="container studio-drawer-inner">
+          <div class="studio-drawer-grid">
+            <a href="./">🏠 خانه</a>
+            <a href="./shop.html" class="is-active">🛒 فروشگاه ابزارهای AI</a>
+            <a href="./ai-advisor.html">✨ مشاور هوشمند شغل</a>
+            <a href="./cases.html">📁 نمونه‌کارها (جت اکانت)</a>
+            <a href="./service.html?id=automation">⚙️ خدمات اتوماسیون</a>
+            <a href="./pricing.html">💎 تعرفه‌ها</a>
+            <a href="./blog.html">📰 مجله و مقاله‌ها</a>
+            <a href="./live-demo.html">🎙️ تست زنده هوش‌آوا</a>
+            <a href="./contact.html">💬 مشاوره رایگان</a>
+            <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener noreferrer">✈️ ربات تلگرام @hoshyar_helpbot</a>
+          </div>
+        </div>
+      </nav>
     </header>
 
     <main class="container">
@@ -136,40 +164,46 @@
 
       <!-- Payment Rules, Trust Info & Quick FAQ (Below Products) -->
       <section class="shop-rules-section" id="shop-rules" aria-label="قوانین پرداخت و راهنمای خرید">
-        <h2 class="shop-rules-heading">شرایط پرداخت و راهنمای سریع خرید</h2>
+        <h2 class="shop-rules-heading">روش‌های دقیق پرداخت و راهنمای خرید</h2>
 
         <div class="payment-strip">
-          <div class="payment-card">
+          <div class="payment-card is-recommended">
             <span class="payment-ico" aria-hidden="true">💳</span>
             <div>
-              <strong>کارت‌به‌کارت ریالی</strong>
-              <p>سفارش را در سایت یا ربات ثبت کنید تا شماره کارت اختصاصی توسط ادمین برایتان ارسال شود.</p>
+              <div class="payment-title-row">
+                <strong>کارت‌به‌کارت ریالی</strong>
+                <span class="rec-badge">⭐ روش پیشنهادی</span>
+              </div>
+              <p>مناسب برای تمام سفارش‌ها در هر مبلغی. با انتخاب این روش، مستقیم وارد ربات تلگرام می‌شوید، شماره کارت ارسال می‌شود و پس از ارسال اسکرین‌شات و تایید، اکانت برایتان فرستاده می‌شود.</p>
             </div>
           </div>
           <div class="payment-card">
             <span class="payment-ico" aria-hidden="true">💎</span>
             <div>
-              <strong>پرداخت با کریپتو (USDT / USDC)</strong>
-              <p>ارزهای USDT (فقط شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود؛ آدرس ولت پس از ثبت سفارش ارسال می‌گردد.</p>
+              <div class="payment-title-row">
+                <strong>پرداخت با کریپتو (USDT / USDC)</strong>
+                <span class="limit-badge">ویژه خریدهای بالای ۱۰ دلار</span>
+              </div>
+              <p>فقط برای سفارش‌های <strong>بالای ۱۰ دلار ($10+)</strong> فعال است. تنها ارزهای <strong>USDT (فقط شبکه‌های ERC20 و BEP20)</strong> و <strong>USDC</strong> پذیرفته می‌شود و آدرس ولت در ربات تلگرام ارسال می‌گردد.</p>
             </div>
           </div>
           <div class="payment-card">
-            <span class="payment-ico" aria-hidden="true">⚡</span>
+            <span class="payment-ico" aria-hidden="true">✈️</span>
             <div>
-              <strong>پشتیبانی و تحویل مستقیم تلگرام</strong>
-              <p>تمام سفارش‌ها مستقیماً روی ربات هوشمند <bdi dir="ltr">@hoshyar_helpbot</bdi> و پنل ادمین ثبت و پیگیری می‌شوند.</p>
+              <strong>تکمیل سفارش و تحویل در تلگرام</strong>
+              <p>با کلیک روی هر روش پرداخت، دستور دقیق سفارش در <bdi dir="ltr">@hoshyar_helpbot</bdi> اجرا می‌شود؛ رسید پرداخت را همانجا می‌فرستید و پس از تایید، اطلاعات اکانت را مستقیم دریافت می‌کنید.</p>
             </div>
           </div>
         </div>
 
         <div class="faq-grid">
           <div class="faq-item">
-            <h3>چطور سفارش را پرداخت کنم؟</h3>
-            <p>بعد از انتخاب ابزار و پلن، روش پرداخت «کارت‌به‌کارت» یا «کریپتو (USDT / USDC)» را انتخاب و سفارش را ثبت کنید؛ بلافاصله شماره کارت یا آدرس کیف‌پول اختصاصی توسط ادمین برایتان ارسال می‌شود.</p>
+            <h3>فرآیند خرید و تحویل اکانت چطور است؟</h3>
+            <p>ابزار و پلن را انتخاب کنید و روی روش پرداخت بزنید تا مستقیم وارد ربات تلگرام شوید. ربات همان لحظه شماره کارت یا آدرس ولت را می‌دهد؛ اسکرین‌شات واریز را بفرستید تا پس از تایید مدیریت، دیتای اکانت مستقیم در چت برایتان ارسال شود.</p>
           </div>
           <div class="faq-item">
-            <h3>تتر (USDT) روی چه شبکه‌هایی قبول می‌شود؟</h3>
-            <p>برای پرداخت با ارز USDT فقط شبکه‌های <strong>ERC20 (Ethereum)</strong> و <strong>BEP20 (BNB Smart Chain)</strong> پشتیبانی می‌شود. همچنین پرداخت با ارز <strong>USDC</strong> نیز امکان‌پذیر است.</p>
+            <h3>شرایط پرداخت با کریپتو چیست؟</h3>
+            <p>پرداخت کریپتویی <strong>فقط برای خریدهای بالای ۱۰ دلار</strong> فعال است و شامل ارزهای <strong>USDT (فقط شبکه‌های ERC20 و BEP20)</strong> و <strong>USDC</strong> می‌شود. برای خریدهای زیر ۱۰ دلار، روش پیشنهادی <strong>کارت‌به‌کارت</strong> در دسترس است.</p>
           </div>
           <div class="faq-item">
             <h3>نمی‌دانم کدام ابزار به کارم می‌آید!</h3>
@@ -179,7 +213,7 @@
       </section>
     </main>
 
-    <!-- Order & Payment Modal -->
+    <!-- Order & Payment Modal (Direct Telegram Bot Checkout) -->
     <div class="modal-backdrop" id="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-dialog">
         <div class="modal-head">
@@ -198,15 +232,21 @@
         <span class="modal-section-label">۱. انتخاب پلن و مدت‌زمان:</span>
         <div class="plans-list" id="modal-plans"></div>
 
-        <span class="modal-section-label">۲. انتخاب روش پرداخت:</span>
+        <span class="modal-section-label">۲. انتخاب روش پرداخت (هدایت خودکار به ربات تلگرام):</span>
         <div class="pay-methods">
           <button type="button" class="pay-btn is-selected" id="pay-card-btn">
-            <strong>💳 کارت‌به‌کارت ریالی</strong>
-            <small>ارسال شماره کارت توسط ادمین پس از ثبت سفارش</small>
+            <div class="pay-btn-head">
+              <strong>💳 کارت‌به‌کارت ریالی</strong>
+              <span class="rec-badge">⭐ پیشنهادی</span>
+            </div>
+            <small>مناسب برای تمام مبالغ · دریافت شماره کارت و ارسال رسید در ربات</small>
           </button>
           <button type="button" class="pay-btn" id="pay-crypto-btn">
-            <strong>💎 پرداخت با کریپتو</strong>
-            <small>فقط ارزهای USDT (ERC20 / BEP20) و USDC</small>
+            <div class="pay-btn-head">
+              <strong>💎 پرداخت با کریپتو</strong>
+              <span class="limit-badge" id="crypto-limit-badge">بالای ۱۰ دلار</span>
+            </div>
+            <small id="crypto-btn-sub">فقط برای خریدهای بالای ۱۰ دلار · USDT (ERC20 / BEP20) و USDC</small>
           </button>
         </div>
 
@@ -228,31 +268,20 @@
 
         <div class="pay-note" id="pay-note"></div>
 
-        <form id="order-form">
-          <span class="modal-section-label">۳. اطلاعات تماس جهت ارسال شماره کارت / ولت و تحویل اکانت:</span>
-          <div class="order-form-grid">
-            <input type="text" id="cust-name" class="field-input" placeholder="نام و نام خانوادگی شما *" required />
-            <input type="text" id="cust-contact" class="field-input" placeholder="آیدی تلگرام (@username) یا شماره تماس *" required />
-          </div>
-          <input
-            type="text"
-            id="cust-note"
-            class="field-input"
-            style="margin-top:10px"
-            placeholder="توضیح اختیاری (مثلاً ایمیل شخصی جهت فعال‌سازی)"
-          />
-
-          <div class="modal-actions">
-            <button type="submit" class="btn-submit-order" id="submit-order-btn">
-              ثبت سفارش و دریافت اطلاعات پرداخت
-            </button>
-            <a href="https://t.me/hoshyar_helpbot?start=shop" target="_blank" rel="noopener noreferrer" class="btn-tg-direct" id="tg-direct-btn">
-              ✈️ خرید مستقیم در تلگرام
-            </a>
-          </div>
-        </form>
-
-        <div class="order-feedback" id="order-feedback" hidden></div>
+        <div class="tg-checkout-wrap">
+          <a
+            href="https://t.me/hoshyar_helpbot?start=shop"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-submit-order btn-tg-checkout"
+            id="tg-checkout-btn"
+          >
+            ✈️ ادامه و پرداخت در ربات تلگرام @hoshyar_helpbot ↗
+          </a>
+          <p class="tg-flow-hint">
+            با کلیک روی دکمه بالا، دستور دقیق همین پلن و روش پرداخت در ربات اجرا می‌شود، اطلاعات واریز برایتان ارسال می‌شود و پس از فرستادن اسکرین‌شات رسید و تایید ادمین، اکانت مستقیم در تلگرام تحویلتان داده می‌شود.
+          </p>
+        </div>
       </div>
     </div>
 

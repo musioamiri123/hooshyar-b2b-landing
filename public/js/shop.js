@@ -2,7 +2,8 @@ import { SITE_CONFIG } from './config.js';
 import { renderServiceIconHtml } from './shop-icons.js';
 
 const WORKER_BASE = (SITE_CONFIG.telegram?.webhookUrl || '').replace(/\/api\/consultation$/, '');
-const BOT_USERNAME = SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot';
+const BOT_USERNAME = (SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot').replace(/^@/, '');
+const CRYPTO_MIN_USD = 10;
 
 const state = {
   data: null,
@@ -26,6 +27,8 @@ const els = {
   usdRate: document.getElementById('usd-rate-badge'),
   currencyBtns: document.querySelectorAll('[data-currency]'),
   themeToggle: document.getElementById('theme-toggle'),
+  menuBtn: document.getElementById('site-menu-btn'),
+  drawer: document.getElementById('site-drawer'),
   modal: document.getElementById('order-modal'),
   modalClose: document.getElementById('modal-close'),
   modalIcon: document.getElementById('modal-icon'),
@@ -35,18 +38,14 @@ const els = {
   modalPlans: document.getElementById('modal-plans'),
   payCardBtn: document.getElementById('pay-card-btn'),
   payCryptoBtn: document.getElementById('pay-crypto-btn'),
+  cryptoLimitBadge: document.getElementById('crypto-limit-badge'),
+  cryptoBtnSub: document.getElementById('crypto-btn-sub'),
   cryptoSubbox: document.getElementById('crypto-subbox'),
   coinBtns: document.querySelectorAll('[data-coin]'),
   usdtNetWrap: document.getElementById('usdt-network-wrap'),
   netBtns: document.querySelectorAll('[data-network]'),
   payNote: document.getElementById('pay-note'),
-  orderForm: document.getElementById('order-form'),
-  custName: document.getElementById('cust-name'),
-  custContact: document.getElementById('cust-contact'),
-  custNote: document.getElementById('cust-note'),
-  submitBtn: document.getElementById('submit-order-btn'),
-  tgDirectBtn: document.getElementById('tg-direct-btn'),
-  feedback: document.getElementById('order-feedback'),
+  tgCheckoutBtn: document.getElementById('tg-checkout-btn'),
 };
 
 function fmtToman(n) {
@@ -74,6 +73,28 @@ function initTheme() {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem(SITE_CONFIG.themeStorageKey || 'b2b_landing_theme', next);
+  });
+}
+
+function initHamburgerMenu() {
+  const btn = els.menuBtn;
+  const drawer = els.drawer;
+  if (!btn || !drawer) return;
+  const setOpen = (open) => {
+    btn.setAttribute('aria-expanded', String(open));
+    drawer.hidden = !open;
+  };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(drawer.hidden);
+  });
+  document.addEventListener('click', (e) => {
+    if (!drawer.hidden && !drawer.contains(e.target) && !btn.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden) setOpen(false);
   });
 }
 
@@ -120,13 +141,11 @@ function getFilteredProducts() {
   });
 
   if (state.sort === 'cheapest') {
-    list = [...list].sort((a, b) => a.priceToman - b.priceToman);
+    list.sort((a, b) => a.priceToman - b.priceToman);
   } else if (state.sort === 'expensive') {
-    list = [...list].sort((a, b) => b.priceToman - a.priceToman);
+    list.sort((a, b) => b.priceToman - a.priceToman);
   } else if (state.sort === 'brand') {
-    list = [...list].sort((a, b) => a.brand.localeCompare(b.brand));
-  } else {
-    list = [...list].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    list.sort((a, b) => a.brand.localeCompare(b.brand));
   }
   return list;
 }
@@ -134,44 +153,53 @@ function getFilteredProducts() {
 function renderProducts() {
   const list = getFilteredProducts();
   if (els.count) {
-    els.count.innerHTML = `نمایش <strong>${list.length.toLocaleString('fa-IR')}</strong> ابزار موجود آماده سفارش`;
+    els.count.textContent = `نمایش ${list.length.toLocaleString('fa-IR')} ابزار آماده سفارش`;
   }
+
   if (!list.length) {
-    els.grid.innerHTML = `<div class="empty-state"><h3>ابزاری با این جستجو پیدا نشد</h3><p>نام ابزار دیگری را امتحان کنید یا مستقیماً از ربات تلگرام @${BOT_USERNAME} بخواهید برایتان تهیه کند.</p></div>`;
+    els.grid.innerHTML = `<div class="empty-state">هیچ ابزاری با عبارت «${escapeHtml(state.query)}» پیدا نشد. عبارت دیگری جستجو کنید یا روی «همه ابزارها» بزنید.</div>`;
     return;
   }
 
   els.grid.innerHTML = list
     .map((p) => {
-      const planCount = Array.isArray(p.plans) ? p.plans.length : 1;
-      const primaryPrice = state.currency === 'usd' ? fmtUsd(p.priceUsd) : fmtToman(p.priceToman);
-      const secondaryPrice = state.currency === 'usd' ? fmtToman(p.priceToman) : fmtUsd(p.priceUsd);
+      const plansCount = Array.isArray(p.plans) ? p.plans.length : 1;
+      const mainPrice = state.currency === 'usd' ? fmtUsd(p.priceUsd) : fmtToman(p.priceToman);
+      const subPrice = state.currency === 'usd' ? `معادل ${fmtToman(p.priceToman)}` : `معادل ${fmtUsd(p.priceUsd)}`;
+      const badgeHtml = p.badge ? `<span class="featured-badge">${escapeHtml(p.badge)}</span>` : '';
+      const plansChip = plansCount > 1 ? `<span>${plansCount.toLocaleString('fa-IR')} پلن</span>` : '';
+
       return `
-        <article class="product-card" data-slug="${escapeHtml(p.slug)}">
-          <div class="card-head">
-            <div class="card-identity">
+        <article class="product-card">
+          <div class="product-card-top">
+            <div class="product-brand-row">
               ${renderServiceIconHtml(p.slug, p.accent)}
               <span class="brand-chip">
-                ${escapeHtml(p.brand)}
+                <span class="brand-dot-sm" style="background:${escapeHtml(p.accent || '#7b68c8')}"></span>
+                <span>${escapeHtml(p.brand)}</span>
               </span>
             </div>
-            <span class="status-badge">موجود · ${escapeHtml(p.duration)}</span>
+            ${badgeHtml}
           </div>
-          <h3 class="card-title">${escapeHtml(p.title)}</h3>
-          <p class="card-desc">${escapeHtml(p.description)}</p>
-          <div class="card-tags">
-            <span class="meta-chip">${escapeHtml(p.categoryFa)}</span>
-            ${p.badge ? `<span class="meta-chip">✦ ${escapeHtml(p.badge)}</span>` : ''}
-            ${planCount > 1 ? `<span class="meta-chip">${planCount.toLocaleString('fa-IR')} پلن قابل انتخاب</span>` : ''}
+
+          <h3>${escapeHtml(p.title)}</h3>
+          <p class="product-desc">${escapeHtml(p.description)}</p>
+
+          <div class="product-meta-row">
+            <span>مدت: ${escapeHtml(p.duration || 'متنوع')}</span>
+            <span>${escapeHtml(p.categoryFa)}</span>
+            ${plansChip}
           </div>
-          <div class="card-foot">
-            <div class="price-wrap">
-              ${planCount > 1 ? '<span class="price-from">شروع از</span>' : ''}
-              <span class="price-main">${primaryPrice}</span>
-              <span class="price-sub">${secondaryPrice}</span>
+
+          <div class="product-price-box">
+            <div class="price-main">
+              <span class="price-label">${plansCount > 1 ? 'شروع قیمت از' : 'قیمت اشتراک'}</span>
+              <strong class="price-value">${mainPrice}</strong>
+              <span class="price-sub">${subPrice}</span>
             </div>
+
             <button type="button" class="btn-buy" data-open-product="${escapeHtml(p.slug)}">
-              ${planCount > 1 ? 'انتخاب پلن و خرید' : 'ثبت سفارش'}
+              خرید و پرداخت
             </button>
           </div>
         </article>
@@ -187,19 +215,56 @@ function renderProducts() {
 function getSelectedPlan() {
   const p = state.activeProduct;
   if (!p) return null;
-  const plans = Array.isArray(p.plans) && p.plans.length ? p.plans : [{
-    id: p.slug,
-    name: p.title,
-    duration: p.duration,
-    priceToman: p.priceToman,
-    priceUsd: p.priceUsd,
-    note: p.description,
-  }];
+  const plans =
+    Array.isArray(p.plans) && p.plans.length
+      ? p.plans
+      : [
+          {
+            id: p.slug,
+            name: p.title,
+            duration: p.duration,
+            priceToman: p.priceToman,
+            priceUsd: p.priceUsd,
+            note: p.description,
+          },
+        ];
   return plans[state.selectedPlanIndex] || plans[0];
 }
 
+function buildTelegramDeepLink(plan) {
+  const safePlanId = String(plan?.id || state.activeProduct?.slug || 'shop').replace(/[^a-zA-Z0-9_-]/g, '');
+  let suffix = 'card';
+  if (state.paymentMethod === 'crypto' && Number(plan?.priceUsd || 0) >= CRYPTO_MIN_USD) {
+    if (state.cryptoCoin === 'USDC') {
+      suffix = 'usdc';
+    } else {
+      suffix = state.usdtNetwork === 'ERC20' ? 'usdt_erc20' : 'usdt_bep20';
+    }
+  }
+  return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(`pay_${safePlanId}_${suffix}`)}`;
+}
+
 function updatePaymentUI() {
-  const isCrypto = state.paymentMethod === 'crypto';
+  const plan = getSelectedPlan();
+  const planUsd = Number(plan?.priceUsd || 0);
+  const cryptoAllowed = planUsd >= CRYPTO_MIN_USD;
+
+  if (!cryptoAllowed && state.paymentMethod === 'crypto') {
+    state.paymentMethod = 'card';
+  }
+
+  els.payCryptoBtn.disabled = !cryptoAllowed;
+  els.payCryptoBtn.classList.toggle('is-disabled', !cryptoAllowed);
+  if (els.cryptoLimitBadge) {
+    els.cryptoLimitBadge.textContent = cryptoAllowed ? 'بالای ۱۰ دلار ✓' : 'فقط بالای ۱۰ دلار';
+  }
+  if (els.cryptoBtnSub) {
+    els.cryptoBtnSub.textContent = cryptoAllowed
+      ? 'USDT (فقط شبکه‌های ERC20 و BEP20) و USDC'
+      : `این پلن $${Number.isInteger(planUsd) ? planUsd : planUsd.toFixed(2)} است؛ پرداخت کریپتو فقط بالای ۱۰ دلار فعال است.`;
+  }
+
+  const isCrypto = state.paymentMethod === 'crypto' && cryptoAllowed;
   els.payCardBtn.classList.toggle('is-selected', !isCrypto);
   els.payCryptoBtn.classList.toggle('is-selected', isCrypto);
   els.cryptoSubbox.hidden = !isCrypto;
@@ -215,32 +280,42 @@ function updatePaymentUI() {
     b.classList.toggle('is-selected', b.dataset.network === state.usdtNetwork);
   });
 
-  const plan = getSelectedPlan();
   if (!isCrypto) {
-    els.payNote.innerHTML = `💳 <strong>پرداخت کارت‌به‌کارت (${plan ? fmtToman(plan.priceToman) : ''}):</strong> پس از ثبت سفارش، شماره کارت اختصاصی توسط ادمین هوش‌یار برای شما ارسال می‌شود.`;
+    els.payNote.innerHTML = `💳 <strong>کارت‌به‌کارت ریالی — روش پیشنهادی (${plan ? fmtToman(plan.priceToman) : ''}):</strong> با زدن دکمه زیر مستقیم وارد ربات تلگرام می‌شوید، شماره کارت ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش برای تایید و تحویل اکانت ثبت می‌گردد.`;
   } else if (isUsdt) {
-    els.payNote.innerHTML = `💎 <strong>پرداخت تتر USDT (${plan ? fmtUsd(plan.priceUsd) : ''}) — شبکه ${state.usdtNetwork}:</strong> توجه کنید تتر (USDT) <strong>فقط روی شبکه‌های ERC20 و BEP20</strong> دریافت می‌شود. پس از ثبت سفارش، آدرس ولت توسط ادمین برایتان ارسال می‌شود.`;
+    els.payNote.innerHTML = `💎 <strong>پرداخت کریپتو USDT (${plan ? fmtUsd(plan.priceUsd) : ''}) — شبکه ${state.usdtNetwork}:</strong> تتر فقط روی شبکه‌های <strong>ERC20</strong> و <strong>BEP20</strong> پذیرفته می‌شود. با زدن دکمه زیر، آدرس ولت در ربات برایتان ارسال می‌شود تا رسید انتقال را بفرستید.`;
   } else {
-    els.payNote.innerHTML = `💎 <strong>پرداخت USDC (${plan ? fmtUsd(plan.priceUsd) : ''}):</strong> پس از ثبت سفارش، آدرس کیف‌پول USDC توسط ادمین هوش‌یار برای شما ارسال می‌شود.`;
+    els.payNote.innerHTML = `💎 <strong>پرداخت کریپتو USDC (${plan ? fmtUsd(plan.priceUsd) : ''}):</strong> با زدن دکمه زیر، آدرس کیف‌پول USDC در ربات تلگرام برایتان ارسال می‌شود تا رسید انتقال را بفرستید.`;
   }
 
-  if (state.activeProduct && els.tgDirectBtn) {
-    const startParam = `buy_${state.activeProduct.slug}`;
-    els.tgDirectBtn.href = `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(startParam)}`;
+  if (els.tgCheckoutBtn && plan) {
+    els.tgCheckoutBtn.href = buildTelegramDeepLink(plan);
+    if (!isCrypto) {
+      els.tgCheckoutBtn.textContent = '✈️ پرداخت کارت‌به‌کارت در ربات تلگرام (پیشنهادی) ↗';
+    } else if (isUsdt) {
+      els.tgCheckoutBtn.textContent = `✈️ پرداخت با USDT (${state.usdtNetwork}) در ربات تلگرام ↗`;
+    } else {
+      els.tgCheckoutBtn.textContent = '✈️ پرداخت با USDC در ربات تلگرام ↗';
+    }
   }
 }
 
 function renderModalPlans() {
   const p = state.activeProduct;
   if (!p) return;
-  const plans = Array.isArray(p.plans) && p.plans.length ? p.plans : [{
-    id: p.slug,
-    name: p.title,
-    duration: p.duration,
-    priceToman: p.priceToman,
-    priceUsd: p.priceUsd,
-    note: '',
-  }];
+  const plans =
+    Array.isArray(p.plans) && p.plans.length
+      ? p.plans
+      : [
+          {
+            id: p.slug,
+            name: p.title,
+            duration: p.duration,
+            priceToman: p.priceToman,
+            priceUsd: p.priceUsd,
+            note: '',
+          },
+        ];
 
   els.modalPlans.innerHTML = plans
     .map((pl, idx) => {
@@ -274,12 +349,11 @@ function openProductModal(slug) {
   if (!product) return;
   state.activeProduct = product;
   state.selectedPlanIndex = 0;
+  state.paymentMethod = 'card';
   if (els.modalIcon) els.modalIcon.innerHTML = renderServiceIconHtml(product.slug, product.accent, 'is-lg');
   els.modalBrand.textContent = `${product.brand} · ${product.categoryFa}`;
   els.modalTitle.textContent = product.title;
   els.modalDesc.textContent = product.description;
-  els.feedback.hidden = true;
-  els.feedback.className = 'order-feedback';
   renderModalPlans();
   updatePaymentUI();
   els.modal.hidden = false;
@@ -291,82 +365,9 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-async function handleOrderSubmit(e) {
-  e.preventDefault();
-  const product = state.activeProduct;
-  const plan = getSelectedPlan();
-  if (!product || !plan) return;
-
-  const customerName = els.custName.value.trim();
-  const contact = els.custContact.value.trim();
-  const note = els.custNote.value.trim();
-
-  if (customerName.length < 2 || contact.length < 4) {
-    els.feedback.hidden = false;
-    els.feedback.className = 'order-feedback is-err';
-    els.feedback.textContent = 'لطفاً نام و آیدی تلگرام یا شماره تماس خود را کامل وارد کنید تا ادمین بتواند شماره کارت یا آدرس ولت را برایتان بفرستد.';
-    return;
-  }
-
-  els.submitBtn.disabled = true;
-  els.submitBtn.textContent = 'در حال ثبت سفارش…';
-  els.feedback.hidden = true;
-
-  const payload = {
-    productSlug: product.slug,
-    productTitle: product.title,
-    planId: plan.id || product.slug,
-    planName: plan.name,
-    priceToman: plan.priceToman,
-    priceUsd: plan.priceUsd,
-    paymentMethod: state.paymentMethod, // 'card' | 'crypto'
-    cryptoCoin: state.paymentMethod === 'crypto' ? state.cryptoCoin : '',
-    cryptoNetwork: state.paymentMethod === 'crypto' && state.cryptoCoin === 'USDT' ? state.usdtNetwork : '',
-    customerName,
-    contact,
-    note,
-    source: 'web_shop',
-  };
-
-  try {
-    const res = await fetch(`${WORKER_BASE}/api/shop-order`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const json = await res.json();
-    if (!res.ok || !json.ok) {
-      throw new Error(json.error || 'خطا در ثبت سفارش');
-    }
-
-    const paySummary =
-      state.paymentMethod === 'card'
-        ? '💳 کارت‌به‌کارت ریالی'
-        : state.cryptoCoin === 'USDT'
-          ? `💎 کریپتو — USDT (شبکه ${state.usdtNetwork})`
-          : '💎 کریپتو — USDC';
-
-    els.feedback.hidden = false;
-    els.feedback.className = 'order-feedback is-ok';
-    els.feedback.innerHTML = `
-      <strong>✅ سفارش شما با کد پیگیری <code>${escapeHtml(json.orderId)}</code> ثبت شد!</strong><br />
-      محصول: ${escapeHtml(plan.name)}<br />
-      روش پرداخت انتخابی: ${paySummary}<br />
-      سفارش همین الان به ادمین هوش‌یار ارسال شد تا شماره کارت یا آدرس ولت را برایتان بفرستد. برای دریافت فوری‌تر می‌توانید روی دکمه <strong>«تکمیل در تلگرام»</strong> بزنید.
-    `;
-    els.orderForm.reset();
-  } catch (err) {
-    els.feedback.hidden = false;
-    els.feedback.className = 'order-feedback is-err';
-    els.feedback.innerHTML = `خطا در ارسال مستقیم سفارش. لطفاً با یک کلیک روی دکمه <strong>«خرید مستقیم در تلگرام»</strong> سفارش را در <a href="https://t.me/${BOT_USERNAME}?start=buy_${encodeURIComponent(product.slug)}" target="_blank" rel="noopener">@${BOT_USERNAME}</a> ثبت کنید.`;
-  } finally {
-    els.submitBtn.disabled = false;
-    els.submitBtn.textContent = 'ثبت سفارش و دریافت اطلاعات پرداخت';
-  }
-}
-
 async function init() {
   initTheme();
+  initHamburgerMenu();
   trackVisit();
 
   els.search?.addEventListener('input', (e) => {
@@ -401,6 +402,8 @@ async function init() {
   });
 
   els.payCryptoBtn?.addEventListener('click', () => {
+    const plan = getSelectedPlan();
+    if (Number(plan?.priceUsd || 0) < CRYPTO_MIN_USD) return;
     state.paymentMethod = 'crypto';
     updatePaymentUI();
   });
@@ -418,8 +421,6 @@ async function init() {
       updatePaymentUI();
     });
   });
-
-  els.orderForm?.addEventListener('submit', handleOrderSubmit);
 
   try {
     const res = await fetch('./data/shop.json', { cache: 'no-cache' });
