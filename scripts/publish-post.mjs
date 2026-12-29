@@ -165,7 +165,8 @@ function buildArticleHtml(post) {
         </a>
 
         <nav class="top-nav" aria-label="Main navigation">
-          <a href="../">برج سه‌بعدی</a>
+          <a href="../">خانه</a>
+          <a href="../shop.html">فروشگاه AI</a>
           <a href="../blog.html" class="is-active">مقاله‌ها و پست‌ها</a>
           <a href="../live-demo.html">هوش‌آوا ۳D</a>
           <a href="../pricing.html">تعرفه‌ها</a>
@@ -252,6 +253,7 @@ function updateSitemap(posts) {
   const today = new Date().toISOString().slice(0, 10);
   const staticUrls = [
     { loc: `${SITE_BASE}/`, freq: 'weekly', prio: '1.0' },
+    { loc: `${SITE_BASE}/shop.html`, freq: 'daily', prio: '0.98' },
     { loc: `${SITE_BASE}/blog.html`, freq: 'daily', prio: '0.95' },
     { loc: `${SITE_BASE}/live-demo.html`, freq: 'weekly', prio: '0.95' },
     { loc: `${SITE_BASE}/pricing.html`, freq: 'weekly', prio: '0.90' },

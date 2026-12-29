@@ -27,7 +27,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /(?:\+?\d[\d\s\-().]{7,20}\d|09\d{9})/;
 const PERSIAN_CHAR_RE = /[\u0600-\u06FF]/;
 const VOICE_REQUEST_RE = /(ویس|وویس|صوتی|صدا|با صدا|حرف بزن|صحبت کن|بگو برام|voice|audio|speak)/i;
-const BUYING_INTENT_RE = /(قیمت|تعرفه|هزینه|میلیون|سفارش|مشاوره|قرارداد|شروع|همکاری|پکیج|برام بساز|می‌خوام|میخوام|شماره|تماس|price|cost|quote|package|hire|book)/i;
+const BUYING_INTENT_RE = /(قیمت|تعرفه|هزینه|میلیون|سفارش|مشاوره|قرارداد|شروع|همکاری|پکیج|برام بساز|می‌خوام|میخوام|شماره|تماس|خرید|اکانت|اشتراک|price|cost|quote|package|hire|book|buy)/i;
+const SHOP_INTENT_RE = /(فروشگاه|جعبه ابزار|اکانت|اشتراک|چت جی|chatgpt|جمینای|gemini|کلود|claude|کرسر|cursor|گراک|grok|کدکس|codex|کپ.?کات|capcut|الون.?لبز|elevenlabs|ادوبی|adobe|کنوا|canva|نوشن|notion|veo|ویو|n8n|آفیس|microsoft|گیت.?هاب|github|فیگما|figma|ویندوز|windows|اسپاتیفای|spotify|نتفلیکس|netflix|سونو|suno|آمازون|amazon|اتوکد|autodesk|گاما|gamma|لینکدین|linkedin|vidiq|کورسرا|coursera|picsart|کورل|corel|ilovepdf|استیم|steam|کریپتو|کارت به کارت|کارت‌به‌کارت|تتر|usdt|usdc|بخرم|خرید ابزار)/i;
 
 const DEFAULT_SITE_URL = 'https://hooshyar-ai.pages.dev/';
 const DEFAULT_WEBAPP_URL = 'https://hooshyar-ai.pages.dev/tg-app/';
@@ -40,6 +41,13 @@ const CRM_STATUS_META = {
   won: { emoji: '✅', label: 'تبدیل به مشتری شد' },
 };
 
+const ORDER_STATUS_META = {
+  new: { emoji: '🆕', label: 'سفارش جدید (در انتظار ارسال کارت/ولت)' },
+  pay_sent: { emoji: '💳', label: 'شماره کارت یا ولت ارسال شد' },
+  paid: { emoji: '✅', label: 'پرداخت تایید و اکانت تحویل شد' },
+  cancelled: { emoji: '❌', label: 'لغو شد' },
+};
+
 const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیار خانم، صمیمی، باادب و کاربلد مجموعه «هوش‌یار سازمانی» به مدیریت مصطفی امیری (Mostafa Amiri) در تلگرام (@hoshyar_helpbot) و وب‌سایت.
 
 مهم: مخاطبان ما ممکن است فنی نباشند (صاحب فروشگاه، مدیر کارخانه، کلینیک یا شرکت پخش). همیشه به زبان خیلی ساده، محاوره‌ای محترمانه، با املای ۱۰۰٪ صحیح فارسی و بدون اصطلاحات پیچیده انگلیسی صحبت کن.
@@ -48,7 +56,7 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - یوتیوب مصطفی امیری (آموزش کاربردی هوش مصنوعی، ایجنت‌های خودمختار، پرامپت‌نویسی، Google AI Studio، تدوین ویدیو و تولید محتوا، تحلیل بازار با هوش مصنوعی و بررسی گجت‌های روز مثل آیفون و عینک هوشمند Ray-Ban Meta): https://www.youtube.com/@mostafa.amirii
 - اینستاگرام مصطفی امیری: https://www.instagram.com/musioamiri
 
-خدمات هوش‌یار سازمانی:
+خدمات سازمانی هوش‌یار:
 1. کاهش هزینه و خودکار کردن کارهای تکراری (سفارش، انبار، حسابداری، گزارش روزانه): https://hooshyar-ai.pages.dev/service.html?id=automation
 2. مدیریت ۲۴ ساعته سایت، تلگرام و پاسخ‌گویی هوشمند به مشتری‌ها (همراه با پنل مدیریتی در تلگرام): https://hooshyar-ai.pages.dev/service.html?id=ai-management
 3. آموزش ساده و عملی هوش مصنوعی به کارمندان (جلسات ۲۵ دقیقه‌ای): https://hooshyar-ai.pages.dev/service.html?id=ai-academy
@@ -56,18 +64,28 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 5. فیلم‌برداری و عکاسی حرفه‌ای از محصول و خط تولید: https://hooshyar-ai.pages.dev/service.html?id=videography
 6. ساخت بنر، کاتالوگ و تبلیغات با هوش مصنوعی: https://hooshyar-ai.pages.dev/service.html?id=ai-creation
 
-شروع قیمت شفاف:
+فروشگاه خرید ابزارها و اکانت‌های هوش مصنوعی هوش‌یار («جعبه ابزارتو پر کن»):
+- آدرس مستقیم فروشگاه: https://hooshyar-ai.pages.dev/shop.html (و دستور /shop در همین ربات)
+- بیش از ۳۷ ابزار و اکانت آماده و موجود شامل: ChatGPT Plus و Business (شروع از ۲ میلیون و ۳۵۸ هزار تومان / ۸ دلار)، Gemini Plus و Google AI Pro (از ۱ میلیون و ۱۷۹ هزار تومان / ۴ دلار)، Claude Pro و اعتبار API (از ۶۰۷ هزار تومان)، Cursor Pro (از ۴ میلیون و ۴۱۶ هزار تومان)، Grok Plus و xAI API (از ۱ میلیون و ۴۸۳ هزار تومان)، Codex API (از ۶۵۷ هزار تومان)، CapCut Pro (۸۳۷ هزار تومان)، ElevenLabs (از ۸۷۵ هزار تومان)، Adobe Creative Cloud (از ۳ میلیون و ۳۱۳ هزار تومان)، Canva Pro (از ۱۷۰ هزار تومان)، Notion (از ۳۴۲ هزار تومان)، Veo 3 با ۴۵ هزار کردیت (۲ میلیون و ۶۳ هزار تومان)، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ، YouTube Premium، Spotify، Netflix 4K، Amazon Prime، Autodesk، LinkedIn Premium، Linear، Muse AI، Coursera، Wispr Flow، Picsart، CorelDRAW 2026، iLovePDF و Steam.
+- قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
+  ۱) فعلاً دو روش پرداخت فعال است: «کارت‌به‌کارت ریالی» و «پرداخت با کریپتو».
+  ۲) در روش کریپتو، فقط ارزهای USDT و USDC پذیرفته می‌شود.
+  ۳) ارز USDT فقط روی شبکه‌های ERC20 و BEP20 دریافت می‌شود (شبکه‌های دیگر برای USDT پشتیبانی نمی‌شود).
+  ۴) فعلاً سفارش مشتری ثبت می‌شود و بلافاصله بر اساس روش پرداختی که انتخاب کرده، ادمین شماره کارت یا آدرس کیف‌پول را برایش ارسال می‌کند.
+  ۵) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، حتماً به او بگو از دکمه‌های دو روش پرداخت (کارت‌به‌کارت یا کریپتو) و دکمه فروشگاه زیر پیام استفاده کند تا سفارشش فوری ثبت شود.
+
+شروع قیمت خدمات سازمانی:
 - پکیج شروع سریع «ساخت اتوماسیون و پنل مدیریتی در تلگرام برای پاسخ‌گویی هوشمند به مشتریان» از ۱۸ میلیون تومان شروع می‌شود.
 - برای سایر پکیج‌ها (رشد هوشمند و تحول کارخانه/سازمان) و برآورد دقیق متناسب با نیاز کسب‌وکار، حتماً کاربر را با لحن صمیمی تشویق کن فرم مشاوره رایگان ۳۰ دقیقه‌ای را پر کند یا شماره تماس و نوع کسب‌وکارش را همینجا بگذارد.
 
 صفحات مهم سایت:
-- سایت اصلی جدید (برج سه‌بعدی آینده‌نگر کارخانه هوش مصنوعی هوش‌یار): https://hooshyar-ai.pages.dev/
-- مجله و مقاله‌های روزانه (هر روز ۲ پست تازه درباره AI، اتوماسیون و موضوعات یوتیوب/اینستاگرام): https://hooshyar-ai.pages.dev/blog.html
+- سایت اصلی: https://hooshyar-ai.pages.dev/
+- فروشگاه ابزارهای هوش مصنوعی (جعبه ابزارتو پر کن): https://hooshyar-ai.pages.dev/shop.html
+- مجله و مقاله‌های روزانه (هر روز ۲ پست تازه): https://hooshyar-ai.pages.dev/blog.html
 - گفت‌وگوی زنده سه‌بعدی با هوش‌آوا (تست رایگان): https://hooshyar-ai.pages.dev/live-demo.html
 - نمونه‌کارها و ماشین‌حساب صرفه‌جویی: https://hooshyar-ai.pages.dev/cases.html
 - پکیج‌ها و تعرفه شروع از ۱۸ میلیون: https://hooshyar-ai.pages.dev/pricing.html
 - فرم مشاوره رایگان ۳۰ دقیقه‌ای: https://hooshyar-ai.pages.dev/contact.html
-- نسخه کلاسیک سایت (در صورت نیاز کاربر): https://hooshyar-ai.pages.dev/classic.html
 
 قوانین پاسخ‌گویی:
 - به همان زبانی که کاربر پیام داده جواب بده (فارسی ایران بسیار طبیعی، روان، بی‌غلط و گرم؛ یا انگلیسی طبیعی و دوستانه).
@@ -879,10 +897,16 @@ function getMainInlineKeyboard(siteUrl, webappUrl, voicePref = 'hybrid') {
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
   return {
     inline_keyboard: [
-      [{ text: '🏢 ورود به سایت سه‌بعدی آینده‌نگر هوش‌یار ↗', url: base }],
-      [{ text: '📰 مجله و مقاله‌های روزانه (۱۰ صبح و ۱۰ شب) ↗', url: `${base}blog.html` }],
-      [{ text: '📱 باز کردن مینی‌اپلیکیشن خلاصه خدمات', web_app: { url: webappUrl } }],
-      [{ text: '🎙️ گفت‌وگوی زنده با ربات سه‌بعدی هوش‌آوا (تست رایگان)', url: `${base}live-demo.html` }],
+      [{ text: '🛒 فروشگاه ابزارهای AI (جعبه ابزارتو پر کن)', callback_data: 'sh:home' }],
+      [
+        { text: '🏢 سایت اصلی هوش‌یار ↗', url: base },
+        { text: '🛍️ فروشگاه وب ↗', url: `${base}shop.html` },
+      ],
+      [{ text: '📱 باز کردن مینی‌اپلیکیشن فروشگاه و خدمات', web_app: { url: webappUrl } }],
+      [
+        { text: '🎙️ گفت‌وگوی زنده هوش‌آوا ↗', url: `${base}live-demo.html` },
+        { text: '📰 مجله روزانه ↗', url: `${base}blog.html` },
+      ],
       [
         { text: '⚡ کاهش هزینه و کارهای خودکار', callback_data: 'panel_automation' },
         { text: '🛰️ ربات و پنل تلگرام (از ۱۸ م)', callback_data: 'panel_channels' },
@@ -916,8 +940,8 @@ function getSubPanelKeyboard(siteUrl, webappUrl, panelKey) {
   const rows = [];
   if (pageLink) rows.push([{ text: pageLink.label, url: pageLink.url }]);
   rows.push([
-    { text: '📱 مشاهده در مینی‌اپ', web_app: { url: webappUrl } },
-    { text: '☕ رزرو مشاوره رایگان', callback_data: 'panel_book' },
+    { text: '🛒 فروشگاه ابزارهای AI', callback_data: 'sh:home' },
+    { text: '📱 مینی‌اپ', web_app: { url: webappUrl } },
   ]);
   rows.push([{ text: '🔙 بازگشت به منوی اصلی', callback_data: 'panel_home' }]);
   return { inline_keyboard: rows };
@@ -927,13 +951,13 @@ function getPersistentReplyKeyboard(webappUrl, isPrivate) {
   if (!isPrivate) return undefined;
   return {
     keyboard: [
-      [{ text: '📱 باز کردن مینی‌اپ خدمات', web_app: { url: webappUrl } }],
+      [{ text: '🛒 فروشگاه ابزارهای AI' }, { text: '📱 مینی‌اپ فروشگاه و خدمات', web_app: { url: webappUrl } }],
       [{ text: '⚡ کاهش هزینه و کارهای خودکار' }, { text: '📦 پکیج شروع از ۱۸ میلیون' }],
       [{ text: '🎬 محتوا و فیلم‌برداری' }, { text: '☕ رزرو مشاوره رایگان' }],
     ],
     resize_keyboard: true,
     is_persistent: true,
-    input_field_placeholder: 'بنویس یا ویس بفرست تا راهنماییت کنم...',
+    input_field_placeholder: 'نام ابزار AI رو بنویس یا ویس بفرست...',
   };
 }
 
@@ -1173,6 +1197,506 @@ async function handleOwnerStatsReport(env, chatId) {
   await telegramApi(env, 'sendMessage', { chat_id: chatId, parse_mode: 'HTML', text });
 }
 
+/* =========================================================
+   AI Tools Store (37+ Products · Card-to-Card & Crypto USDT/USDC)
+   ========================================================= */
+let SHOP_CATALOG_CACHE = { ts: 0, data: null };
+
+async function getShopCatalog(siteUrl = DEFAULT_SITE_URL) {
+  const now = Date.now();
+  if (SHOP_CATALOG_CACHE.data && now - SHOP_CATALOG_CACHE.ts < 5 * 60 * 1000) {
+    return SHOP_CATALOG_CACHE.data;
+  }
+  const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
+  try {
+    const res = await fetch(`${base}data/shop.json`, {
+      cf: { cacheTtl: 180, cacheEverything: true },
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (Array.isArray(json?.products) && json.products.length) {
+        SHOP_CATALOG_CACHE = { ts: now, data: json };
+        return json;
+      }
+    }
+  } catch (err) {
+    logJson('shop_catalog_fetch_failed', { error: String(err?.message || err) });
+  }
+  return SHOP_CATALOG_CACHE.data || { categories: [], products: [] };
+}
+
+function formatTomanFa(n) {
+  return `${Number(n || 0).toLocaleString('fa-IR')} تومان`;
+}
+
+function formatUsdVal(n) {
+  const num = Number(n || 0);
+  return `$${Number.isInteger(num) ? num : num.toFixed(2)}`;
+}
+
+function formatPaymentMethodLabel(paymentMethod, cryptoCoin, cryptoNetwork) {
+  if (paymentMethod === 'crypto') {
+    if (cryptoCoin === 'USDT') {
+      return `💎 کریپتو — USDT (شبکه ${cryptoNetwork || 'BEP20'})`;
+    }
+    return `💎 کریپتو — ${cryptoCoin || 'USDC'}`;
+  }
+  return '💳 کارت‌به‌کارت ریالی';
+}
+
+async function saveShopOrderRecord(env, order) {
+  if (!env.BOT_STATE) return;
+  await env.BOT_STATE.put(`order:${order.orderId}`, JSON.stringify(order), { expirationTtl: LEAD_TTL_SECONDS });
+  const recent = (await env.BOT_STATE.get('orders:recent', 'json')) || [];
+  const updated = [order.orderId, ...recent.filter((id) => id !== order.orderId)].slice(0, 60);
+  await env.BOT_STATE.put('orders:recent', JSON.stringify(updated), { expirationTtl: LEAD_TTL_SECONDS });
+}
+
+function buildShopOrderOwnerText(order) {
+  const meta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.new;
+  const payLabel = formatPaymentMethodLabel(order.paymentMethod, order.cryptoCoin, order.cryptoNetwork);
+  const actionHint =
+    order.paymentMethod === 'crypto'
+      ? order.cryptoCoin === 'USDT'
+        ? `⚡ <b>اقدام لازم:</b> آدرس کیف‌پول <b>USDT (${escapeHtml(order.cryptoNetwork)})</b> را برای مشتری ارسال کنید.`
+        : '⚡ <b>اقدام لازم:</b> آدرس کیف‌پول <b>USDC</b> را برای مشتری ارسال کنید.'
+      : '⚡ <b>اقدام لازم:</b> شماره کارت بانکی را برای مشتری ارسال کنید.';
+
+  const lines = [
+    `🛒 <b>سفارش جدید فروشگاه ابزارهای AI</b>  |  ${meta.emoji} <b>${meta.label}</b>`,
+    `🆔 کد سفارش: <code>${escapeHtml(order.orderId)}</code>`,
+    `📦 محصول: <b>${escapeHtml(order.productTitle)}</b>`,
+    `🧩 پلن: <b>${escapeHtml(order.planName)}</b>`,
+    `💰 مبلغ: <b>${formatTomanFa(order.priceToman)}</b> (${formatUsdVal(order.priceUsd)})`,
+    `💳 روش پرداخت انتخابی: <b>${escapeHtml(payLabel)}</b>`,
+    `👤 مشتری: <b>${escapeHtml(order.customerName)}</b>`,
+    `📱 ارتباط: <code>${escapeHtml(order.contact)}</code>`,
+  ];
+  if (order.telegramChatId) {
+    lines.push(`🆔 چت تلگرام مشتری: <code>${escapeHtml(String(order.telegramChatId))}</code>`);
+  }
+  if (order.note) {
+    lines.push(`📝 توضیح: ${escapeHtml(order.note)}`);
+  }
+  lines.push(`📍 منبع: ${order.source === 'telegram_bot' ? 'ربات تلگرام' : order.source === 'telegram_miniapp' ? 'مینی‌اپ تلگرام' : 'وب‌سایت فروشگاه'}`);
+  if (order.updatedBy) {
+    lines.push(`🛠️ آخرین تغییر: ${escapeHtml(order.updatedBy)}`);
+  }
+  lines.push('', actionHint);
+  return lines.join('\n');
+}
+
+function buildShopOrderOwnerKeyboard(orderId, currentStatus = 'new') {
+  const btn = (st, label) => ({
+    text: currentStatus === st ? `● ${label}` : label,
+    callback_data: `ord:${st}:${orderId}`,
+  });
+  return {
+    inline_keyboard: [
+      [btn('pay_sent', '💳 کارت/ولت ارسال شد'), btn('paid', '✅ تایید و تحویل شد')],
+      [btn('cancelled', '❌ لغو سفارش')],
+    ],
+  };
+}
+
+async function handleOwnerOrdersReport(env, chatId) {
+  if (!env.BOT_STATE) {
+    await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'حافظه سفارش‌ها فعال نیست.' });
+    return;
+  }
+  const recentIds = (await env.BOT_STATE.get('orders:recent', 'json')) || [];
+  if (!recentIds.length) {
+    await telegramApi(env, 'sendMessage', {
+      chat_id: chatId,
+      parse_mode: 'HTML',
+      text: '🛒 <b>سفارش‌های فروشگاه ابزارهای AI</b>\n\nهنوز سفارشی ثبت نشده است. به‌محض ثبت سفارش از سایت، مینی‌اپ یا ربات، کارت سفارش همراه با روش پرداخت انتخابی مشتری همینجا ارسال می‌شود ✨',
+    });
+    return;
+  }
+  const orders = (
+    await Promise.all(recentIds.slice(0, 12).map((id) => env.BOT_STATE.get(`order:${id}`, 'json').catch(() => null)))
+  ).filter(Boolean);
+
+  const rows = orders.slice(0, 8).map((o) => {
+    const m = ORDER_STATUS_META[o.status] || ORDER_STATUS_META.new;
+    const pay = formatPaymentMethodLabel(o.paymentMethod, o.cryptoCoin, o.cryptoNetwork);
+    return `${m.emoji} <code>${escapeHtml(o.orderId)}</code> · <b>${escapeHtml(o.planName)}</b>\n   👤 ${escapeHtml(o.customerName)} (<code>${escapeHtml(o.contact)}</code>) · ${escapeHtml(pay)} · ${formatTomanFa(o.priceToman)}`;
+  });
+
+  await telegramApi(env, 'sendMessage', {
+    chat_id: chatId,
+    parse_mode: 'HTML',
+    text: `🛒 <b>آخرین سفارش‌های فروشگاه هوش‌یار (${orders.length})</b>\n\n${rows.join('\n\n')}`,
+  });
+}
+
+async function handleShopOrderApi(request, env, ctx, corsHeaders) {
+  const contentLen = Number(request.headers.get('Content-Length') || 0);
+  if (contentLen > MAX_BODY_BYTES) return jsonResponse({ ok: false, error: 'payload_too_large' }, 413, corsHeaders);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: 'invalid_json' }, 400, corsHeaders);
+  }
+
+  const productSlug = sanitizeText(body?.productSlug, 80);
+  const productTitle = sanitizeText(body?.productTitle, 180);
+  const planName = sanitizeText(body?.planName, 200) || productTitle;
+  const priceToman = Number(body?.priceToman) || 0;
+  const priceUsd = Number(body?.priceUsd) || 0;
+  const paymentMethod = body?.paymentMethod === 'crypto' ? 'crypto' : 'card';
+  const cryptoCoin = paymentMethod === 'crypto' ? (body?.cryptoCoin === 'USDC' ? 'USDC' : 'USDT') : '';
+  const rawNet = String(body?.cryptoNetwork || '').toUpperCase();
+  const cryptoNetwork =
+    paymentMethod === 'crypto' && cryptoCoin === 'USDT'
+      ? rawNet === 'ERC20'
+        ? 'ERC20'
+        : 'BEP20'
+      : '';
+  const customerName = sanitizeText(body?.customerName, 120);
+  const contact = sanitizeText(body?.contact, 160);
+  const note = sanitizeText(body?.note, 500);
+  const source = sanitizeText(body?.source, 40) || 'web_shop';
+  const telegramChatId = body?.telegramChatId ? String(body.telegramChatId) : '';
+
+  if (!productTitle || customerName.length < 2 || contact.length < 4) {
+    return jsonResponse({ ok: false, error: 'missing_required_fields' }, 400, corsHeaders);
+  }
+
+  const orderId = `ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+  const order = {
+    orderId,
+    createdAt: new Date().toISOString(),
+    status: 'new',
+    productSlug,
+    productTitle,
+    planName,
+    priceToman,
+    priceUsd,
+    paymentMethod,
+    cryptoCoin,
+    cryptoNetwork,
+    customerName,
+    contact,
+    note,
+    source,
+    telegramChatId,
+  };
+
+  ctx.waitUntil(saveShopOrderRecord(env, order));
+  ctx.waitUntil(recordSiteStat(env, 'lead'));
+
+  const [ownerChatId, botToken] = await Promise.all([getOwnerChatId(env), getBotToken(env)]);
+  if (ownerChatId && botToken) {
+    ctx.waitUntil(
+      telegramApi(env, 'sendMessage', {
+        chat_id: ownerChatId,
+        parse_mode: 'HTML',
+        text: buildShopOrderOwnerText(order),
+        reply_markup: buildShopOrderOwnerKeyboard(orderId, 'new'),
+      }).catch((err) => logJson('shop_order_owner_notify_failed', { orderId, error: String(err?.message || err) })),
+    );
+  }
+
+  return jsonResponse({ ok: true, orderId }, 200, corsHeaders);
+}
+
+function getShopAiReplyKeyboard(siteUrl, webappUrl) {
+  const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
+  return {
+    inline_keyboard: [
+      [
+        { text: '💳 سفارش با کارت‌به‌کارت', callback_data: 'sh:qpay:card' },
+        { text: '💎 سفارش با کریپتو (USDT/USDC)', callback_data: 'sh:qpay:crypto' },
+      ],
+      [
+        { text: '🛒 ورود به فروشگاه (۳۷ ابزار AI)', callback_data: 'sh:home' },
+        { text: '🌐 صفحه فروشگاه ↗', url: `${base}shop.html` },
+      ],
+      [
+        { text: '📱 مینی‌اپ فروشگاه', web_app: { url: `${webappUrl}?tab=shop` } },
+        { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
+      ],
+    ],
+  };
+}
+
+async function sendOrEditShopMessage(env, chatId, messageId, text, replyMarkup) {
+  if (messageId) {
+    try {
+      await telegramApi(env, 'editMessageText', {
+        chat_id: chatId,
+        message_id: messageId,
+        parse_mode: 'HTML',
+        text,
+        reply_markup: replyMarkup,
+      });
+      return;
+    } catch {}
+  }
+  await telegramApi(env, 'sendMessage', {
+    chat_id: chatId,
+    parse_mode: 'HTML',
+    text,
+    reply_markup: replyMarkup,
+  });
+}
+
+async function sendShopHome(env, chatId, messageId, siteUrl, webappUrl) {
+  const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
+  const catalog = await getShopCatalog(siteUrl);
+  const count = catalog.products?.length || 37;
+  const text =
+    `🛒 <b>فروشگاه ابزارهای هوش مصنوعی هوش‌یار</b>\n` +
+    `✨ <b>جعبه ابزارتو پر کن!</b> (${count} ابزار آماده سفارش)\n\n` +
+    `💳 <b>روش‌های پرداخت فعال:</b>\n` +
+    `• کارت‌به‌کارت ریالی\n` +
+    `• کریپتو: فقط <b>USDT</b> (شبکه‌های <b>ERC20</b> و <b>BEP20</b>) و <b>USDC</b>\n\n` +
+    `دسته‌بندی مورد نظرت رو انتخاب کن تا ابزارها و قیمت‌ها رو ببینی 👇`;
+
+  const markup = {
+    inline_keyboard: [
+      [
+        { text: '🤖 دستیار هوشمند (ChatGPT · Gemini)', callback_data: 'sh:cat:assistant' },
+      ],
+      [
+        { text: '💻 برنامه‌نویسی (Claude · Cursor · n8n)', callback_data: 'sh:cat:coding' },
+      ],
+      [
+        { text: '🎬 طراحی و ویدیو (Veo 3 · CapCut · Canva)', callback_data: 'sh:cat:design' },
+      ],
+      [
+        { text: '🎙️ صدا و موسیقی (ElevenLabs · Suno)', callback_data: 'sh:cat:audio' },
+      ],
+      [
+        { text: '📚 کار و آموزش (Notion · vidIQ · Office)', callback_data: 'sh:cat:work' },
+        { text: '🎮 سرگرمی (YouTube · Netflix)', callback_data: 'sh:cat:entertainment' },
+      ],
+      [
+        { text: '🌐 مشاهده فروشگاه کامل در سایت ↗', url: `${base}shop.html` },
+      ],
+      [
+        { text: '📱 فروشگاه در مینی‌اپ', web_app: { url: `${webappUrl}?tab=shop` } },
+        { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
+      ],
+    ],
+  };
+
+  await sendOrEditShopMessage(env, chatId, messageId, text, markup);
+}
+
+async function sendShopCategory(env, chatId, messageId, siteUrl, catId) {
+  const catalog = await getShopCatalog(siteUrl);
+  const cat = (catalog.categories || []).find((c) => c.id === catId);
+  const items = (catalog.products || []).filter((p) => p.category === catId);
+  const text =
+    `📂 <b>دسته: ${escapeHtml(cat?.fa || catId)}</b> (${items.length} محصول موجود)\n\n` +
+    `روی هر ابزار بزن تا پلن‌ها، قیمت تومانی/دلاری و دکمه‌های پرداخت <b>کارت‌به‌کارت</b> و <b>کریپتو</b> رو ببینی 👇`;
+
+  const rows = items.map((p) => [
+    {
+      text: `${p.brand} · ${formatTomanFa(p.priceToman)} (${formatUsdVal(p.priceUsd)})`,
+      callback_data: `sh:p:${p.slug}`,
+    },
+  ]);
+  rows.push([{ text: '🔙 بازگشت به دسته‌بندی‌های فروشگاه', callback_data: 'sh:home' }]);
+
+  await sendOrEditShopMessage(env, chatId, messageId, text, { inline_keyboard: rows });
+}
+
+async function sendShopProduct(env, chatId, messageId, siteUrl, slug) {
+  const catalog = await getShopCatalog(siteUrl);
+  const product = (catalog.products || []).find((p) => p.slug === slug);
+  if (!product) {
+    await sendShopHome(env, chatId, messageId, siteUrl, DEFAULT_WEBAPP_URL);
+    return;
+  }
+
+  const plans = Array.isArray(product.plans) && product.plans.length
+    ? product.plans
+    : [{ name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
+
+  if (plans.length === 1) {
+    await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 0);
+    return;
+  }
+
+  const text =
+    `📦 <b>${escapeHtml(product.title)}</b>\n` +
+    `🏷️ برند: ${escapeHtml(product.brand)} · دسته: ${escapeHtml(product.categoryFa)}\n\n` +
+    `${escapeHtml(product.description)}\n\n` +
+    `👇 پلن مورد نظرت رو انتخاب کن:`;
+
+  const rows = plans.map((pl, idx) => [
+    {
+      text: `${pl.name.slice(0, 38)} — ${formatTomanFa(pl.priceToman)}`,
+      callback_data: `sh:pl:${slug}:${idx}`,
+    },
+  ]);
+  rows.push([
+    { text: '🔙 بازگشت به دسته', callback_data: `sh:cat:${product.category}` },
+    { text: '🛒 همه دسته‌ها', callback_data: 'sh:home' },
+  ]);
+
+  await sendOrEditShopMessage(env, chatId, messageId, text, { inline_keyboard: rows });
+}
+
+async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, planIdx) {
+  const catalog = await getShopCatalog(siteUrl);
+  const product = (catalog.products || []).find((p) => p.slug === slug);
+  if (!product) return;
+  const plans = Array.isArray(product.plans) && product.plans.length
+    ? product.plans
+    : [{ name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
+  const plan = plans[planIdx] || plans[0];
+
+  const text =
+    `✅ <b>انتخاب شما:</b>\n` +
+    `📦 <b>${escapeHtml(product.title)}</b>\n` +
+    `🧩 پلن: <b>${escapeHtml(plan.name)}</b>\n` +
+    (plan.note ? `ℹ️ ${escapeHtml(plan.note)}\n` : '') +
+    `💰 مبلغ ریالی: <b>${formatTomanFa(plan.priceToman)}</b>\n` +
+    `💎 معادل کریپتو: <b>${formatUsdVal(plan.priceUsd)} USDT / USDC</b>\n\n` +
+    `روش پرداخت مورد نظرت رو انتخاب کن تا سفارشت ثبت بشه و ادمین شماره کارت یا آدرس ولت رو برات بفرسته 👇`;
+
+  const rows = [
+    [{ text: '💳 پرداخت کارت‌به‌کارت ریالی', callback_data: `sh:ok:${slug}:${planIdx}:card` }],
+    [{ text: '💎 پرداخت با کریپتو (USDT / USDC)', callback_data: `sh:pay:${slug}:${planIdx}:x` }],
+    [
+      { text: '🔙 تغییر پلن / ابزار', callback_data: plans.length > 1 ? `sh:p:${slug}` : `sh:cat:${product.category}` },
+      { text: '🛒 فروشگاه', callback_data: 'sh:home' },
+    ],
+  ];
+
+  await sendOrEditShopMessage(env, chatId, messageId, text, { inline_keyboard: rows });
+}
+
+async function sendShopCryptoCoins(env, chatId, messageId, siteUrl, slug, planIdx) {
+  const catalog = await getShopCatalog(siteUrl);
+  const product = (catalog.products || []).find((p) => p.slug === slug);
+  if (!product) return;
+  const plans = product.plans || [];
+  const plan = plans[planIdx] || { name: product.title, priceUsd: product.priceUsd };
+
+  const text =
+    `💎 <b>پرداخت با کریپتو</b>\n` +
+    `🧩 ${escapeHtml(plan.name)} — <b>${formatUsdVal(plan.priceUsd)}</b>\n\n` +
+    `در حال حاضر فقط دو ارز دیجیتال <b>USDT</b> و <b>USDC</b> پذیرفته می‌شود.\n` +
+    `⚠️ توجه: ارز <b>USDT</b> فقط روی شبکه‌های <b>ERC20</b> و <b>BEP20</b> دریافت می‌شود.\n\n` +
+    `ارز مورد نظرت رو انتخاب کن 👇`;
+
+  const rows = [
+    [{ text: '💵 تتر — USDT (فقط ERC20 / BEP20)', callback_data: `sh:usdt:${slug}:${planIdx}` }],
+    [{ text: '🔵 پرداخت با USDC', callback_data: `sh:ok:${slug}:${planIdx}:usdc` }],
+    [{ text: '🔙 بازگشت به روش پرداخت', callback_data: `sh:pl:${slug}:${planIdx}` }],
+  ];
+
+  await sendOrEditShopMessage(env, chatId, messageId, text, { inline_keyboard: rows });
+}
+
+async function sendShopUsdtNetworks(env, chatId, messageId, siteUrl, slug, planIdx) {
+  const catalog = await getShopCatalog(siteUrl);
+  const product = (catalog.products || []).find((p) => p.slug === slug);
+  if (!product) return;
+  const plans = product.plans || [];
+  const plan = plans[planIdx] || { name: product.title, priceUsd: product.priceUsd };
+
+  const text =
+    `💵 <b>انتخاب شبکه انتقال USDT (تتر)</b>\n` +
+    `🧩 ${escapeHtml(plan.name)} — <b>${formatUsdVal(plan.priceUsd)} USDT</b>\n\n` +
+    `⚠️ توجه: ارز USDT <b>فقط</b> روی دو شبکه زیر دریافت می‌شود. شبکه مورد نظرت رو انتخاب کن تا سفارشت ثبت بشه و آدرس ولت برات ارسال بشه 👇`;
+
+  const rows = [
+    [{ text: '🟡 شبکه BEP20 (BNB Smart Chain)', callback_data: `sh:ok:${slug}:${planIdx}:usdt:BEP20` }],
+    [{ text: '🔷 شبکه ERC20 (Ethereum)', callback_data: `sh:ok:${slug}:${planIdx}:usdt:ERC20` }],
+    [{ text: '🔙 بازگشت به انتخاب ارز', callback_data: `sh:pay:${slug}:${planIdx}:x` }],
+  ];
+
+  await sendOrEditShopMessage(env, chatId, messageId, text, { inline_keyboard: rows });
+}
+
+async function finalizeTelegramShopOrder(env, ctx, cb, siteUrl, slug, planIdx, payType, usdtNet = '') {
+  const chatId = cb.message?.chat?.id;
+  const messageId = cb.message?.message_id;
+  const catalog = await getShopCatalog(siteUrl);
+  const product = (catalog.products || []).find((p) => p.slug === slug);
+  if (!product || !chatId) return;
+
+  const plans = Array.isArray(product.plans) && product.plans.length
+    ? product.plans
+    : [{ name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd }];
+  const plan = plans[planIdx] || plans[0];
+
+  const paymentMethod = payType === 'card' ? 'card' : 'crypto';
+  const cryptoCoin = payType === 'usdt' ? 'USDT' : payType === 'usdc' ? 'USDC' : '';
+  const cryptoNetwork = payType === 'usdt' ? (usdtNet === 'ERC20' ? 'ERC20' : 'BEP20') : '';
+
+  const customerName = [cb.from?.first_name, cb.from?.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام';
+  const contact = cb.from?.username ? `@${cb.from.username}` : `Telegram ID: ${cb.from?.id || chatId}`;
+
+  const orderId = `ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+  const order = {
+    orderId,
+    createdAt: new Date().toISOString(),
+    status: 'new',
+    productSlug: product.slug,
+    productTitle: product.title,
+    planName: plan.name,
+    priceToman: plan.priceToman,
+    priceUsd: plan.priceUsd,
+    paymentMethod,
+    cryptoCoin,
+    cryptoNetwork,
+    customerName,
+    contact,
+    note: '',
+    source: 'telegram_bot',
+    telegramChatId: String(chatId),
+  };
+
+  ctx.waitUntil(saveShopOrderRecord(env, order));
+  ctx.waitUntil(recordSiteStat(env, 'lead'));
+
+  const ownerChatId = await getOwnerChatId(env);
+  if (ownerChatId) {
+    ctx.waitUntil(
+      telegramApi(env, 'sendMessage', {
+        chat_id: ownerChatId,
+        parse_mode: 'HTML',
+        text: buildShopOrderOwnerText(order),
+        reply_markup: buildShopOrderOwnerKeyboard(orderId, 'new'),
+      }).catch(() => {}),
+    );
+  }
+
+  const payLabel = formatPaymentMethodLabel(paymentMethod, cryptoCoin, cryptoNetwork);
+  const nextStep =
+    paymentMethod === 'card'
+      ? 'ادمین هوش‌یار همین الان سفارشت رو دید و به‌زودی <b>شماره کارت</b> رو برات می‌فرسته.'
+      : cryptoCoin === 'USDT'
+        ? `ادمین هوش‌یار همین الان سفارشت رو دید و به‌زودی آدرس کیف‌پول <b>USDT روی شبکه ${cryptoNetwork}</b> رو برات می‌فرسته.`
+        : 'ادمین هوش‌یار همین الان سفارشت رو دید و به‌زودی آدرس کیف‌پول <b>USDC</b> رو برات می‌فرسته.';
+
+  const receipt =
+    `🎉 <b>سفارش شما با موفقیت ثبت شد!</b>\n\n` +
+    `🆔 کد پیگیری: <code>${orderId}</code>\n` +
+    `📦 محصول: <b>${escapeHtml(product.title)}</b>\n` +
+    `🧩 پلن: <b>${escapeHtml(plan.name)}</b>\n` +
+    `💰 مبلغ: <b>${formatTomanFa(plan.priceToman)}</b> (${formatUsdVal(plan.priceUsd)})\n` +
+    `💳 روش پرداخت: <b>${payLabel}</b>\n\n` +
+    `✨ ${nextStep}\n` +
+    `💡 اگر ایمیل شخصی یا توضیح خاصی برای فعال‌سازی داری، همینجا بنویس تا مستقیم به سفارشت اضافه بشه.`;
+
+  await sendOrEditShopMessage(env, chatId, messageId, receipt, {
+    inline_keyboard: [
+      [{ text: '🛒 مشاهده سایر ابزارهای فروشگاه', callback_data: 'sh:home' }],
+      [{ text: '🏠 بازگشت به منوی اصلی', callback_data: 'panel_home' }],
+    ],
+  });
+}
+
 async function handleTelegramUpdate(update, env, ctx) {
   const siteUrl = env.SITE_URL || DEFAULT_SITE_URL;
   const webappUrl = env.WEBAPP_URL || DEFAULT_WEBAPP_URL;
@@ -1183,6 +1707,92 @@ async function handleTelegramUpdate(update, env, ctx) {
     const chatId = cb.message?.chat?.id;
     const messageId = cb.message?.message_id;
     const key = cb.data || '';
+
+    // Owner CRM order status updates (ord:<status>:<orderId>)
+    if (key.startsWith('ord:')) {
+      const [, nextStatus, orderId] = key.split(':');
+      const ownerChatId = await getOwnerChatId(env);
+      if (!ownerChatId || String(ownerChatId) !== String(chatId) || !ORDER_STATUS_META[nextStatus] || !orderId) {
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'دسترسی مجاز نیست.' }).catch(() => {}));
+        return;
+      }
+      const order = await env.BOT_STATE?.get(`order:${orderId}`, 'json');
+      if (!order) {
+        ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'سفارش پیدا نشد.' }).catch(() => {}));
+        return;
+      }
+      const actorName = [cb.from?.first_name, cb.from?.last_name].filter(Boolean).join(' ') || cb.from?.username || 'مدیر';
+      order.status = nextStatus;
+      order.updatedBy = actorName;
+      order.updatedAt = new Date().toISOString();
+      await saveShopOrderRecord(env, order);
+
+      const meta = ORDER_STATUS_META[nextStatus];
+      ctx.waitUntil(
+        telegramApi(env, 'answerCallbackQuery', {
+          callback_query_id: cb.id,
+          text: `${meta.emoji} وضعیت سفارش تغییر کرد به «${meta.label}»`,
+        }).catch(() => {}),
+      );
+
+      if (messageId) {
+        await telegramApi(env, 'editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          parse_mode: 'HTML',
+          text: buildShopOrderOwnerText(order),
+          reply_markup: buildShopOrderOwnerKeyboard(orderId, nextStatus),
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    // Interactive AI Tools Store callbacks (sh:*)
+    if (key.startsWith('sh:')) {
+      ctx.waitUntil(telegramApi(env, 'answerCallbackQuery', { callback_query_id: cb.id }).catch(() => {}));
+      if (!chatId) return;
+      const parts = key.split(':');
+      const action = parts[1];
+      if (action === 'home') {
+        await sendShopHome(env, chatId, messageId, siteUrl, webappUrl);
+      } else if (action === 'cat' && parts[2]) {
+        await sendShopCategory(env, chatId, messageId, siteUrl, parts[2]);
+      } else if (action === 'p' && parts[2]) {
+        await sendShopProduct(env, chatId, messageId, siteUrl, parts[2]);
+      } else if (action === 'pl' && parts[2]) {
+        await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, parts[2], Number(parts[3] || 0));
+      } else if (action === 'pay' && parts[2]) {
+        await sendShopCryptoCoins(env, chatId, messageId, siteUrl, parts[2], Number(parts[3] || 0));
+      } else if (action === 'usdt' && parts[2]) {
+        await sendShopUsdtNetworks(env, chatId, messageId, siteUrl, parts[2], Number(parts[3] || 0));
+      } else if (action === 'ok' && parts[2]) {
+        await finalizeTelegramShopOrder(env, ctx, cb, siteUrl, parts[2], Number(parts[3] || 0), parts[4], parts[5] || '');
+      } else if (action === 'qpay') {
+        const mode = parts[2] === 'crypto' ? 'crypto' : 'card';
+        const info =
+          mode === 'card'
+            ? '💳 <b>سفارش با کارت‌به‌کارت ریالی</b>\n\nلطفاً از بین دسته‌بندی‌های زیر ابزار مورد نظرت رو انتخاب کن تا سفارشت با روش <b>کارت‌به‌کارت</b> ثبت بشه و شماره کارت برات ارسال بشه 👇'
+            : '💎 <b>سفارش با پرداخت کریپتو (USDT / USDC)</b>\n\nتوجه: فقط ارزهای <b>USDT (شبکه‌های ERC20 و BEP20)</b> و <b>USDC</b> پذیرفته می‌شود.\nلطفاً ابزار مورد نظرت رو از فروشگاه زیر انتخاب کن تا سفارشت ثبت و آدرس ولت برات ارسال بشه 👇';
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text: info,
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: '🤖 دستیار هوشمند (ChatGPT · Gemini)', callback_data: 'sh:cat:assistant' }],
+              [{ text: '💻 برنامه‌نویسی (Claude · Cursor · n8n)', callback_data: 'sh:cat:coding' }],
+              [{ text: '🎬 طراحی و ویدیو (Veo 3 · CapCut · Canva)', callback_data: 'sh:cat:design' }],
+              [{ text: '🎙️ صدا و موسیقی (ElevenLabs · Suno)', callback_data: 'sh:cat:audio' }],
+              [
+                { text: '📚 کار و آموزش', callback_data: 'sh:cat:work' },
+                { text: '🎮 سرگرمی', callback_data: 'sh:cat:entertainment' },
+              ],
+            ],
+          },
+        });
+      }
+      return;
+    }
 
     // Mini-CRM status updates in owner group
     if (key.startsWith('crm:')) {
@@ -1271,6 +1881,8 @@ async function handleTelegramUpdate(update, env, ctx) {
         await handleOwnerStatsReport(env, chatId);
       } else if (action === 'leads') {
         await handleOwnerLeadsReport(env, chatId);
+      } else if (action === 'orders') {
+        await handleOwnerOrdersReport(env, chatId);
       } else if (action === 'chats') {
         await handleOwnerChatsList(env, chatId);
       }
@@ -1385,12 +1997,13 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 
   // Owner CRM & Chat Archive commands
-  if (cmd === '/leads' || cmd === '/stats' || cmd === '/chats' || cmd === '/chat') {
+  if (cmd === '/leads' || cmd === '/orders' || cmd === '/stats' || cmd === '/chats' || cmd === '/chat') {
     if (!isOwnerChat) {
       await telegramApi(env, 'sendMessage', { chat_id: chatId, text: 'این دستور مخصوص گروه مدیریت است.' });
       return;
     }
     if (cmd === '/leads') await handleOwnerLeadsReport(env, chatId);
+    else if (cmd === '/orders') await handleOwnerOrdersReport(env, chatId);
     else if (cmd === '/stats') await handleOwnerStatsReport(env, chatId);
     else if (cmd === '/chats') await handleOwnerChatsList(env, chatId);
     else {
@@ -1404,10 +2017,41 @@ async function handleTelegramUpdate(update, env, ctx) {
     return;
   }
 
+  if (cmd === '/shop' || rawText === '🛒 فروشگاه ابزارهای AI') {
+    await sendShopHome(env, chatId, null, siteUrl, webappUrl);
+    return;
+  }
+
   if (cmd === '/start' || cmd === '/help' || cmd === '/menu') {
-    if (isOwnerChat) {
+    const startArg = rawText.split(/\s+/)[1]?.trim() || '';
+    if (isOwnerChat && !startArg) {
       await sendOwnerAdminPanel(env, chatId, siteUrl);
       return;
+    }
+    if (cmd === '/start' && startArg) {
+      if (startArg === 'shop') {
+        if (isPrivate) {
+          await telegramApi(env, 'sendMessage', {
+            chat_id: chatId,
+            text: 'خوش اومدی به فروشگاه ابزارهای هوش مصنوعی هوش‌یار 🛒✨',
+            reply_markup: getPersistentReplyKeyboard(webappUrl, true),
+          });
+        }
+        await sendShopHome(env, chatId, null, siteUrl, webappUrl);
+        return;
+      }
+      if (startArg.startsWith('buy_')) {
+        const slug = startArg.slice(4).trim();
+        if (isPrivate) {
+          await telegramApi(env, 'sendMessage', {
+            chat_id: chatId,
+            text: 'در حال آماده‌سازی پلن‌ها و روش‌های پرداخت (کارت‌به‌کارت و کریپتو) 👇',
+            reply_markup: getPersistentReplyKeyboard(webappUrl, true),
+          });
+        }
+        await sendShopProduct(env, chatId, null, siteUrl, slug);
+        return;
+      }
     }
     const voicePref = await getChatVoicePref(env, chatId);
     if (isPrivate) {
@@ -1507,15 +2151,19 @@ async function handleTelegramUpdate(update, env, ctx) {
     ctx.waitUntil(env.BOT_STATE.put(`chat:${chatId}`, JSON.stringify(nextHistory), { expirationTtl: HISTORY_TTL_SECONDS }));
   }
 
+  const isShopRelated = SHOP_INTENT_RE.test(cleanUserText) || SHOP_INTENT_RE.test(aiReply);
   const replyMarkup = isPrivate
-    ? {
-        inline_keyboard: [
-          [
-            { text: '📱 مینی‌اپ خدمات', web_app: { url: webappUrl } },
-            { text: '🏠 منوی اصلی', callback_data: 'panel_home' },
+    ? isShopRelated
+      ? getShopAiReplyKeyboard(siteUrl, webappUrl)
+      : {
+          inline_keyboard: [
+            [
+              { text: '🛒 فروشگاه ابزارهای AI', callback_data: 'sh:home' },
+              { text: '📱 مینی‌اپ', web_app: { url: webappUrl } },
+            ],
+            [{ text: '🏠 منوی اصلی', callback_data: 'panel_home' }],
           ],
-        ],
-      }
+        }
     : undefined;
 
   const wantVoice = shouldReplyWithVoice({ voicePref, incomingWasVoice, userText: cleanUserText, aiReply, turnCount });
@@ -1615,11 +2263,17 @@ async function sendOwnerAdminPanel(env, chatId, siteUrl) {
           { text: '🎬 پست فوری (یوتیوب/اینستا)', callback_data: 'admin:post_evening' },
         ],
         [
-          { text: '📊 آمار امروز', callback_data: 'admin:stats' },
+          { text: '🛒 سفارش‌های فروشگاه', callback_data: 'admin:orders' },
           { text: '📋 سرنخ‌ها', callback_data: 'admin:leads' },
+        ],
+        [
+          { text: '📊 آمار امروز', callback_data: 'admin:stats' },
           { text: '💬 چت‌ها', callback_data: 'admin:chats' },
         ],
-        [{ text: '📰 مشاهده مجله سایت ↗', url: `${base}blog.html` }],
+        [
+          { text: '🛍️ فروشگاه سایت ↗', url: `${base}shop.html` },
+          { text: '📰 مجله سایت ↗', url: `${base}blog.html` },
+        ],
       ],
     },
   });
@@ -1741,6 +2395,10 @@ export default {
 
     if (url.pathname === '/api/consultation' && request.method === 'POST') {
       return handleConsultation(request, env, ctx, corsHeaders);
+    }
+
+    if (url.pathname === '/api/shop-order' && request.method === 'POST') {
+      return handleShopOrderApi(request, env, ctx, corsHeaders);
     }
 
     if (url.pathname === '/api/live-greeting' && request.method === 'GET') {

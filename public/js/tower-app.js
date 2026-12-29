@@ -37,6 +37,7 @@ const COPY = {
     nav: {
       home: 'خانه',
       solutions: 'خدمات',
+      shop: 'فروشگاه AI',
       cases: 'نمونه‌کارها',
       pricing: 'تعرفه‌ها',
       journal: 'مجله',
@@ -68,6 +69,30 @@ const COPY = {
       featuredTitle: 'دستیار هوشمند تلگرام',
       featuredSub: 'پاسخ، سفارش و پنل مدیریت',
       featuredPrice: 'از ۱۸ میلیون تومان',
+    },
+    heroStore: {
+      splitStartTop: 'جعبه ابزارتو',
+      splitStartBig: 'پر کن',
+      splitEndTop: 'خرید ابزارهای',
+      splitEndBig: 'هوش مصنوعی',
+      eyebrow: 'خرید ابزارهای هوش مصنوعی',
+      title: 'جعبه ابزارتو پر کن!',
+      slogan: 'خرید ابزارهای هوش مصنوعی — از ChatGPT و جمینای تا کلود، کرسر و Veo 3؛ وارد فروشگاه شو، ابزارت رو بردار و کارت رو ۱۰ برابر سریع‌تر کن!',
+      primaryCta: 'ورود به فروشگاه و خرید',
+      secondaryCta: 'سفارش سریع در تلگرام',
+      trustTitle: 'پرداخت کارت‌به‌کارت و کریپتو',
+      trustSub: 'پشتیبانی از ریالی، USDT (ERC20 / BEP20) و USDC',
+      p1: 'کارت‌به‌کارت',
+      p2: 'USDT / USDC',
+      p3: '۳۷+ ابزار AI',
+      featuredLabel: 'فروشگاه ابزارهای AI',
+      featuredTitle: 'جعبه ابزار هوش مصنوعی',
+      featuredSub: 'خرید اکانت‌های پرمیوم با پشتیبانی تلگرام',
+      featuredPrice: 'مشاهده و خرید ←',
+    },
+    heroSwitcher: {
+      tab0: '۰۱ اتوماسیون سازمانی',
+      tab1: '۰۲ فروشگاه ابزارهای AI',
     },
     covers: {
       eyebrow: 'بخش‌های کارخانه هوشمند',
@@ -233,6 +258,7 @@ const COPY = {
     nav: {
       home: 'Home',
       solutions: 'Solutions',
+      shop: 'AI Store',
       cases: 'Case Studies',
       pricing: 'Pricing',
       journal: 'Journal',
@@ -264,6 +290,30 @@ const COPY = {
       featuredTitle: 'Telegram AI Assistant',
       featuredSub: 'Replies, orders & manager hub',
       featuredPrice: 'Explore Details',
+    },
+    heroStore: {
+      splitStartTop: 'Fill Your AI',
+      splitStartBig: 'TOOLBOX',
+      splitEndTop: 'Premium AI',
+      splitEndBig: 'ACCOUNTS',
+      eyebrow: 'Buy AI Tools & Subscriptions',
+      title: 'Fill Your AI Toolbox!',
+      slogan: 'ChatGPT Plus, Gemini, Claude, Cursor, Veo 3 & 37+ pro tools — order instantly with Card-to-Card or Crypto (USDT / USDC).',
+      primaryCta: 'Explore AI Store',
+      secondaryCta: 'Order via Telegram',
+      trustTitle: 'Card-to-Card & Crypto Accepted',
+      trustSub: 'Supports IRR Bank Transfer, USDT (ERC20 / BEP20) & USDC',
+      p1: 'Card-to-Card',
+      p2: 'USDT / USDC',
+      p3: '37+ AI Tools',
+      featuredLabel: 'HooshYar AI Store',
+      featuredTitle: 'Pro AI Toolbox',
+      featuredSub: 'Direct Telegram support & instant ordering',
+      featuredPrice: 'Browse Store →',
+    },
+    heroSwitcher: {
+      tab0: '01 Business AI',
+      tab1: '02 AI Tools Store',
     },
     covers: {
       eyebrow: 'Interactive Solutions',
@@ -1130,5 +1180,100 @@ consultForm.addEventListener('submit', async (e) => {
   }
 });
 
+// ==========================================================================
+// Auto-Switching 2-Slide Hero Banner (Automation <-> AI Tools Store)
+// ==========================================================================
+let activeHeroSlide = 0;
+let heroBannerTimer = null;
+const HERO_SLIDE_INTERVAL_MS = 6000;
+
+const heroSlidePanels = document.querySelectorAll('[data-hero-slide]');
+const heroRobotLayers = document.querySelectorAll('[data-hero-robot]');
+const heroSidePanels = document.querySelectorAll('[data-hero-side]');
+const heroBannerTabs = document.querySelectorAll('[data-banner-go]');
+const splitStartTop = document.getElementById('hero-split-start-top');
+const splitStartBig = document.getElementById('hero-split-start-big');
+const splitEndTop = document.getElementById('hero-split-end-top');
+const splitEndBig = document.getElementById('hero-split-end-big');
+
+function syncHeroSplitCopy() {
+  const dict = activeHeroSlide === 1 ? COPY[currentLang].heroStore : COPY[currentLang].hero;
+  if (!dict) return;
+  if (splitStartTop) splitStartTop.textContent = dict.splitStartTop;
+  if (splitStartBig) splitStartBig.textContent = dict.splitStartBig;
+  if (splitEndTop) splitEndTop.textContent = dict.splitEndTop;
+  if (splitEndBig) splitEndBig.textContent = dict.splitEndBig;
+}
+
+function setHeroSlide(idx) {
+  activeHeroSlide = idx % 2;
+  if (heroPurpleStage) {
+    heroPurpleStage.setAttribute('data-active-slide', String(activeHeroSlide));
+  }
+  heroSlidePanels.forEach((el) => {
+    const on = Number(el.dataset.heroSlide) === activeHeroSlide;
+    el.classList.toggle('is-active', on);
+    el.setAttribute('aria-hidden', on ? 'false' : 'true');
+  });
+  heroRobotLayers.forEach((el) => {
+    el.classList.toggle('is-active', Number(el.dataset.heroRobot) === activeHeroSlide);
+  });
+  heroSidePanels.forEach((el) => {
+    const on = Number(el.dataset.heroSide) === activeHeroSlide;
+    el.classList.toggle('is-active', on);
+    el.setAttribute('aria-hidden', on ? 'false' : 'true');
+  });
+  heroBannerTabs.forEach((btn) => {
+    const on = Number(btn.dataset.bannerGo) === activeHeroSlide;
+    btn.classList.remove('is-active');
+    void btn.offsetWidth; // restart progress bar animation smoothly
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  syncHeroSplitCopy();
+}
+
+function startHeroBannerTimer() {
+  stopHeroBannerTimer();
+  if (heroSlidePanels.length < 2) return;
+  heroBannerTimer = setInterval(() => {
+    setHeroSlide((activeHeroSlide + 1) % 2);
+  }, HERO_SLIDE_INTERVAL_MS);
+}
+
+function stopHeroBannerTimer() {
+  if (heroBannerTimer) {
+    clearInterval(heroBannerTimer);
+    heroBannerTimer = null;
+  }
+}
+
+heroBannerTabs.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setHeroSlide(Number(btn.dataset.bannerGo));
+    startHeroBannerTimer();
+  });
+});
+
+if (heroPurpleStage) {
+  heroPurpleStage.addEventListener('mouseenter', () => {
+    heroPurpleStage.classList.add('is-paused');
+    stopHeroBannerTimer();
+  });
+  heroPurpleStage.addEventListener('mouseleave', () => {
+    heroPurpleStage.classList.remove('is-paused');
+    startHeroBannerTimer();
+  });
+}
+
+// Re-sync split header text whenever language buttons are clicked
+document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setTimeout(syncHeroSplitCopy, 10);
+  });
+});
+
 applyTheme(currentTheme);
 applyLanguage(currentLang, false);
+setHeroSlide(0);
+startHeroBannerTimer();

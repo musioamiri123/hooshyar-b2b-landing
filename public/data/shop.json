@@ -1,0 +1,1376 @@
+{
+  "updatedAt": "2026-12-29",
+  "usdRateToman": 294777,
+  "payments": {
+    "cardToCard": {
+      "enabled": true,
+      "labelFa": "کارت‌به‌کارت ریالی",
+      "labelEn": "Card-to-Card (IRR)",
+      "noteFa": "پس از ثبت سفارش، شماره کارت توسط ادمین هوش‌یار برای شما ارسال می‌شود."
+    },
+    "crypto": {
+      "enabled": true,
+      "labelFa": "پرداخت با کریپتو (USDT / USDC)",
+      "labelEn": "Crypto (USDT / USDC)",
+      "coins": [
+        {
+          "code": "USDT",
+          "labelFa": "تتر (USDT)",
+          "networks": [
+            { "id": "BEP20", "label": "BEP20 (BNB Smart Chain)" },
+            { "id": "ERC20", "label": "ERC20 (Ethereum)" }
+          ],
+          "noteFa": "تتر (USDT) فقط روی شبکه‌های ERC20 و BEP20 دریافت می‌شود."
+        },
+        {
+          "code": "USDC",
+          "labelFa": "یواس‌دی‌کوین (USDC)",
+          "networks": [],
+          "noteFa": "پس از ثبت سفارش، آدرس کیف‌پول USDC توسط ادمین برای شما ارسال می‌شود."
+        }
+      ]
+    }
+  },
+  "categories": [
+    { "id": "all", "fa": "همه ابزارها", "en": "All Tools" },
+    { "id": "assistant", "fa": "دستیار هوشمند", "en": "AI Assistants" },
+    { "id": "coding", "fa": "برنامه‌نویسی و ایجنت", "en": "Coding & Agents" },
+    { "id": "design", "fa": "طراحی و ویدیو", "en": "Design & Video" },
+    { "id": "audio", "fa": "صدا و موسیقی", "en": "Audio & Music" },
+    { "id": "work", "fa": "کار و آموزش", "en": "Work & Learning" },
+    { "id": "entertainment", "fa": "سرگرمی و اشتراک", "en": "Entertainment" }
+  ],
+  "products": [
+    {
+      "slug": "chatgpt-plus",
+      "title": "اکانت چت جی‌پی‌تی (ChatGPT Plus و پلن‌های Business)",
+      "titleEn": "ChatGPT Plus & Business Plans",
+      "brand": "OpenAI",
+      "category": "assistant",
+      "categoryFa": "دستیار هوشمند",
+      "duration": "۱ ماهه",
+      "featured": true,
+      "badge": "پرفروش‌ترین",
+      "accent": "#10a37f",
+      "priceToman": 2358000,
+      "priceUsd": 8,
+      "description": "دسترسی کامل به جدیدترین مدل‌های OpenAI شامل تحلیل فایل، تولید تصویر و کدنویسی پیشرفته؛ از پلن اقتصادی اختصاصی تا فعال‌سازی رسمی روی ایمیل شخصی و پلن‌های Business.",
+      "plans": [
+        {
+          "id": "chatgpt-eco",
+          "name": "اکانت اقتصادی ChatGPT Plus (۸ دلاری · گارانتی ۱۵ روزه)",
+          "badge": "پرفروش · ۸ دلاری",
+          "duration": "۱ ماهه",
+          "priceToman": 2358000,
+          "priceUsd": 8,
+          "note": "اکانت آماده اقتصادی با گارانتی ۱۵ روزه از زمان فعال‌سازی"
+        },
+        {
+          "id": "chatgpt-k12",
+          "name": "پلن ChatGPT K12",
+          "badge": "نسخه آموزشی K12",
+          "duration": "۱ ماهه",
+          "priceToman": 4716000,
+          "priceUsd": 16,
+          "note": "تحویل توسط پشتیبانی هوش‌یار · نسخه آموزشی K12"
+        },
+        {
+          "id": "chatgpt-vip",
+          "name": "فعال‌سازی ChatGPT Plus روی ایمیل شخصی",
+          "badge": "VIP · ایمیل شخصی",
+          "duration": "۱ ماهه",
+          "priceToman": 5896000,
+          "priceUsd": 20,
+          "note": "پرداخت رسمی ۲۰ دلاری روی اکانت خودتان با گارانتی کامل ۳۰ روزه"
+        },
+        {
+          "id": "chatgpt-biz-slot",
+          "name": "چت جی‌پی‌تی بیزنس اسلات (دعوت روی ایمیل شخصی)",
+          "badge": "تحویل ۱ تا ۲ ساعته",
+          "duration": "۱ ماهه",
+          "priceToman": 5896000,
+          "priceUsd": 20,
+          "note": "دعوت رسمی روی ایمیل شخصی شما"
+        },
+        {
+          "id": "chatgpt-biz-admin",
+          "name": "چت جی‌پی‌تی بیزنس ادمین",
+          "badge": "پنل ادمین بیزنس",
+          "duration": "۱ ماهه",
+          "priceToman": 8843000,
+          "priceUsd": 30,
+          "note": "دسترسی کامل ادمین بیزنس با تحویل سریع"
+        }
+      ]
+    },
+    {
+      "slug": "gemini-pro",
+      "title": "اشتراک جمینای (Gemini Plus و Google AI Pro)",
+      "titleEn": "Google Gemini Plus & AI Pro",
+      "brand": "Google",
+      "category": "assistant",
+      "categoryFa": "دستیار هوشمند",
+      "duration": "۶ تا ۱۲ ماهه",
+      "featured": true,
+      "badge": "پیشنهاد هوش‌یار",
+      "accent": "#4285f4",
+      "priceToman": 1179000,
+      "priceUsd": 4,
+      "description": "دسترسی به مدل‌های قدرتمند Google Gemini، فضای ابری و ابزارهای هوشمند گوگل به‌صورت عضویت فمیلی یا لینک فعال‌سازی رسمی ۱۲ ماهه روی جیمیل شخصی.",
+      "plans": [
+        {
+          "id": "gemini-fam-12m",
+          "name": "عضویت فمیلی جمینای پلاس ۱۲ ماهه",
+          "badge": "فمیلی پلاس · ۱۲ ماهه",
+          "duration": "۱۲ ماهه",
+          "priceToman": 1179000,
+          "priceUsd": 4,
+          "note": "دعوت‌نامه فمیلی Google AI Plus روی جیمیل شخصی شما"
+        },
+        {
+          "id": "gemini-fam-6m",
+          "name": "عضویت فمیلی جمینای پلاس ۶ ماهه",
+          "badge": "فمیلی پلاس · ۶ ماهه",
+          "duration": "۶ ماهه",
+          "priceToman": 1474000,
+          "priceUsd": 5,
+          "note": "دعوت‌نامه فمیلی ۶ ماهه Google AI Plus"
+        },
+        {
+          "id": "gemini-link-12m",
+          "name": "جمینای پلاس ۱۲ ماهه (لینک فعال‌سازی رسمی)",
+          "badge": "لینک رسمی · ۱۲ ماهه",
+          "duration": "۱۲ ماهه",
+          "priceToman": 2358000,
+          "priceUsd": 8,
+          "note": "لینک فعال‌سازی رسمی ۱۲ ماهه روی حساب گوگل شما"
+        }
+      ]
+    },
+    {
+      "slug": "claude-pro",
+      "title": "اکانت کلود و اعتبار API (Claude Pro و API)",
+      "titleEn": "Claude Pro & Anthropic API",
+      "brand": "Anthropic",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "۱ تا ۳۰ روزه",
+      "featured": true,
+      "badge": "محبوب برنامه‌نویسان",
+      "accent": "#d97757",
+      "priceToman": 607000,
+      "priceUsd": 2.06,
+      "description": "مجموعه کامل سرویس‌های Anthropic شامل اعتبارهای اقتصادی API کلود (مناسب Claude Code، Cline و پروژه‌های نرم‌افزاری) و اکانت اختصاصی وب و اپ Claude Pro.",
+      "plans": [
+        {
+          "id": "claude-10m-1d",
+          "name": "اعتبار ۱۰ میلیون توکن API کلود (۱ روزه · گارانتی)",
+          "badge": "API اقتصادی",
+          "duration": "۱ روزه",
+          "priceToman": 607000,
+          "priceUsd": 2.06,
+          "note": "۱۰ میلیون توکن API کلود با گارانتی ۱ روزه"
+        },
+        {
+          "id": "claude-100usd-30d",
+          "name": "اعتبار $100 API کلود (۳۰ روزه · گارانتی کامل)",
+          "badge": "اقتصادی ۳۰ روزه",
+          "duration": "۳۰ روزه",
+          "priceToman": 696000,
+          "priceUsd": 2.36,
+          "note": "شارژ ۱۰۰ دلار اعتبار API با گارانتی کامل دوره"
+        },
+        {
+          "id": "claude-50m-2d",
+          "name": "اعتبار ۵۰ میلیون توکن API کلود (۲ روزه)",
+          "badge": "۴۸ ساعته",
+          "duration": "۲ روزه",
+          "priceToman": 1326000,
+          "priceUsd": 4.5,
+          "note": "۵۰ میلیون توکن با مهلت مصرف ۴۸ ساعته"
+        },
+        {
+          "id": "claude-50m-1d",
+          "name": "اعتبار ۵۰ میلیون توکن API کلود (۱ روزه)",
+          "badge": "حجم بالا روزانه",
+          "duration": "۱ روزه",
+          "priceToman": 1559000,
+          "priceUsd": 5.29,
+          "note": "۵۰ میلیون توکن پرسرعت ۲۴ ساعته"
+        },
+        {
+          "id": "claude-500usd-30d",
+          "name": "اعتبار $500 API کلود (۳۰ روزه · گارانتی کامل)",
+          "badge": "پرفروش برنامه‌نویسان",
+          "duration": "۳۰ روزه",
+          "priceToman": 2270000,
+          "priceUsd": 7.7,
+          "note": "شارژ ۵۰۰ دلار اعتبار API با گارانتی کامل ۳۰ روزه"
+        },
+        {
+          "id": "claude-100m-1d",
+          "name": "اعتبار ۱۰۰ میلیون توکن API کلود (۱ روزه)",
+          "badge": "۱۰۰M توکن",
+          "duration": "۱ روزه",
+          "priceToman": 2447000,
+          "priceUsd": 8.3,
+          "note": "۱۰۰ میلیون توکن ۲۴ ساعته برای پروژه‌های سنگین"
+        },
+        {
+          "id": "claude-200m-7d",
+          "name": "اعتبار ۲۰۰ میلیون توکن API کلود (۷ روزه)",
+          "badge": "پکیج هفتگی",
+          "duration": "۷ روزه",
+          "priceToman": 5403000,
+          "priceUsd": 18.33,
+          "note": "۲۰۰ میلیون توکن هفتگی همراه با گارانتی"
+        },
+        {
+          "id": "claude-kiro-200",
+          "name": "پکیج Claude Kiro API $200 (۱ ماهه)",
+          "badge": "پایدار ۱ ماهه",
+          "duration": "۱ ماهه",
+          "priceToman": 6680000,
+          "priceUsd": 22.66,
+          "note": "۲۰۰ دلار اعتبار پایدار Kiro"
+        },
+        {
+          "id": "claude-pro-web",
+          "name": "اکانت شخصی اختصاصی Claude Pro (وب و اپ)",
+          "badge": "اکانت رسمی وب",
+          "duration": "۱ ماهه",
+          "priceToman": 9728000,
+          "priceUsd": 33,
+          "note": "اکانت اختصاصی رسمی claude.ai"
+        }
+      ]
+    },
+    {
+      "slug": "cursor-pro",
+      "title": "اشتراک و اعتبار کرسر پرو (Cursor Pro)",
+      "titleEn": "Cursor Pro Credits & Subscription",
+      "brand": "Cursor",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "۱ ماهه",
+      "featured": true,
+      "badge": "ویژه توسعه‌دهندگان",
+      "accent": "#6366f1",
+      "priceToman": 4416000,
+      "priceUsd": 14.98,
+      "description": "شارژ و اشتراک یک‌ماهه ادیتور هوشمند Cursor؛ از بسته‌های ۲۶۰۰ تا ۶۵۰۰ کردیتی با گارانتی کامل ۳۰ روزه و راهنمای فعال‌سازی.",
+      "plans": [
+        {
+          "id": "cursor-2600",
+          "name": "اعتبار ۲۶۰۰ کردیت Cursor Pro (۱ ماهه · گارانتی کامل)",
+          "badge": "اقتصادی و محبوب",
+          "duration": "۱ ماهه",
+          "priceToman": 4416000,
+          "priceUsd": 14.98,
+          "note": "تحویل کلید و راهنمای فعال‌سازی در Cursor با گارانتی کامل ۳۰ روزه"
+        },
+        {
+          "id": "cursor-6500",
+          "name": "اعتبار ۶۵۰۰ کردیت Cursor Pro (۱ ماهه · گارانتی کامل)",
+          "badge": "پیشنهادی · ۲.۵ برابر",
+          "duration": "۱ ماهه",
+          "priceToman": 6011000,
+          "priceUsd": 20.39,
+          "note": "۶۵۰۰ کردیت حجم بالا ویژه برنامه‌نویسان حرفه‌ای با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "grok-plus",
+      "title": "اکانت گراک و اعتبار API (Grok Plus و xAI)",
+      "titleEn": "Grok Plus & xAI API Credits",
+      "brand": "xAI",
+      "category": "assistant",
+      "categoryFa": "دستیار هوشمند",
+      "duration": "۱ ماهه",
+      "featured": true,
+      "badge": "پرطرفدار",
+      "accent": "#111827",
+      "priceToman": 1483000,
+      "priceUsd": 5.03,
+      "description": "هوش مصنوعی پیشرفته xAI با دسترسی به داده‌های روز و پاسخ‌دهی صریح؛ قابل تهیه به‌صورت اکانت آماده Grok Plus یا کلیدهای پرظرفیت API یک‌ماهه.",
+      "plans": [
+        {
+          "id": "grok-plus-5d",
+          "name": "اکانت Grok Plus یک‌ماهه (۵ روز گارانتی)",
+          "badge": "اکانت کاربری",
+          "duration": "۱ ماهه",
+          "priceToman": 1483000,
+          "priceUsd": 5.03,
+          "note": "ایمیل و رمز اکانت آماده همراه با ۵ روز گارانتی تعویض"
+        },
+        {
+          "id": "grok-private",
+          "name": "اکانت اختصاصی Grok Plus (کاملاً خصوصی · ۲ روز گارانتی)",
+          "badge": "کاملاً خصوصی",
+          "duration": "۱ ماهه",
+          "priceToman": 2063000,
+          "priceUsd": 7,
+          "note": "اکانت کاملاً اختصاصی با ۲ روز گارانتی"
+        },
+        {
+          "id": "grok-api-50m",
+          "name": "اعتبار ۵۰ میلیون کردیت Grok API (۱ ماهه · گارانتی کامل)",
+          "badge": "API اقتصادی",
+          "duration": "۱ ماهه",
+          "priceToman": 2261000,
+          "priceUsd": 7.67,
+          "note": "۵۰ میلیون کردیت API با گارانتی کامل"
+        },
+        {
+          "id": "grok-api-100m",
+          "name": "اعتبار ۱۰۰ میلیون کردیت Grok API (۱ ماهه · گارانتی کامل)",
+          "badge": "پرفروش API",
+          "duration": "۱ ماهه",
+          "priceToman": 3216000,
+          "priceUsd": 10.91,
+          "note": "۱۰۰ میلیون کردیت API با گارانتی کامل"
+        },
+        {
+          "id": "grok-api-200m",
+          "name": "اعتبار ۲۰۰ میلیون کردیت Grok API (۱ ماهه · گارانتی کامل)",
+          "badge": "حجم بالا",
+          "duration": "۱ ماهه",
+          "priceToman": 6862000,
+          "priceUsd": 23.28,
+          "note": "۲۰۰ میلیون کردیت حجم بالا با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "codex-api",
+      "title": "اعتبار و توکن API Codex (ویژه کدنویسی و ایجنت‌ها)",
+      "titleEn": "OpenAI Codex API Tokens",
+      "brand": "OpenAI Codex",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "۱ تا ۵ روزه",
+      "featured": false,
+      "badge": "ایجنت کدنویسی",
+      "accent": "#0ea5e9",
+      "priceToman": 657000,
+      "priceUsd": 2.23,
+      "description": "بسته‌های پرسرعت توکن API Codex برای اتصال مستقیم به ابزارهای کدنویسی هوشمند، تست ایجنت‌ها و پردازش‌های متنی با کمترین هزینه دلاری.",
+      "plans": [
+        {
+          "id": "codex-10m-1d",
+          "name": "بسته ۱۰ میلیون توکن API Codex (۱ روزه)",
+          "badge": "شروع اقتصادی",
+          "duration": "۱ روزه",
+          "priceToman": 657000,
+          "priceUsd": 2.23,
+          "note": "کلید API با گارانتی ۱ روزه کامل"
+        },
+        {
+          "id": "codex-50m-2d",
+          "name": "بسته ۵۰ میلیون توکن API Codex (۲ روزه)",
+          "badge": "۴۸ ساعته",
+          "duration": "۲ روزه",
+          "priceToman": 1105000,
+          "priceUsd": 3.75,
+          "note": "۵۰ میلیون توکن با مهلت ۴۸ ساعته"
+        },
+        {
+          "id": "codex-50m-1d",
+          "name": "بسته ۵۰ میلیون کردیت API Codex (۱ روزه · گارانتی کامل)",
+          "badge": "پرفروش روزانه",
+          "duration": "۱ روزه",
+          "priceToman": 1312000,
+          "priceUsd": 4.45,
+          "note": "۵۰ میلیون کردیت ۲۴ ساعته با پنل مصرف و گارانتی کامل"
+        },
+        {
+          "id": "codex-100m-3d",
+          "name": "بسته ۱۰۰ میلیون توکن API Codex (۳ روزه)",
+          "badge": "API پرمصرف",
+          "duration": "۳ روزه",
+          "priceToman": 1990000,
+          "priceUsd": 6.75,
+          "note": "۱۰۰ میلیون توکن با مهلت ۳ روزه"
+        },
+        {
+          "id": "codex-200m-5d",
+          "name": "بسته ۲۰۰ میلیون کردیت API Codex (۵ روزه · گارانتی کامل)",
+          "badge": "به‌صرفه ۵ روزه",
+          "duration": "۵ روزه",
+          "priceToman": 2850000,
+          "priceUsd": 9.67,
+          "note": "۲۰۰ میلیون کردیت ۵ روزه با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "capcut-pro",
+      "title": "اکانت و اشتراک CapCut Pro (تدوین حرفه‌ای ویدیو)",
+      "titleEn": "CapCut Pro Subscription",
+      "brand": "CapCut",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۱ ماهه",
+      "featured": true,
+      "badge": "ویژه تولید محتوا",
+      "accent": "#000000",
+      "priceToman": 837000,
+      "priceUsd": 2.84,
+      "description": "دسترسی کامل به تمامی ابزارهای پرمیوم و هوش مصنوعی CapCut Pro برای ساخت ریلز، شورتس و ویدیوهای حرفه‌ای بدون واترمارک.",
+      "plans": [
+        {
+          "id": "capcut-1m-ind",
+          "name": "اکانت اختصاصی CapCut Pro (۱ ماهه · Individual)",
+          "badge": "اختصاصی",
+          "duration": "۱ ماهه",
+          "priceToman": 837000,
+          "priceUsd": 2.84,
+          "note": "تحویل سریع توسط پشتیبانی پس از تایید پرداخت"
+        }
+      ]
+    },
+    {
+      "slug": "elevenlabs",
+      "title": "اشتراک و اعتبار الون لبز (ElevenLabs)",
+      "titleEn": "ElevenLabs Voice AI & Credits",
+      "brand": "ElevenLabs",
+      "category": "audio",
+      "categoryFa": "صدا و موسیقی",
+      "duration": "بدون انقضا / ۱ ساله",
+      "featured": true,
+      "badge": "دوبله و نریشن AI",
+      "accent": "#7c3aed",
+      "priceToman": 875000,
+      "priceUsd": 2.97,
+      "description": "تولید نریشن، پادکست و دوبله فوق‌طبیعی به زبان فارسی و ده‌ها زبان زنده دنیا با مدل‌های رسمی ElevenLabs؛ از کدهای ریدیم بدون انقضا تا اشتراک یک‌ساله Creator.",
+      "plans": [
+        {
+          "id": "eleven-reader-12m",
+          "name": "اشتراک ۱۲ ماهه ElevenReader Ultra",
+          "badge": "Ultra سالانه",
+          "duration": "۱۲ ماهه",
+          "priceToman": 875000,
+          "priceUsd": 2.97,
+          "note": "اشتراک سالانه ElevenReader Ultra"
+        },
+        {
+          "id": "eleven-131k",
+          "name": "کد ریدیم ۱۳۱,۰۰۰ کردیت ElevenLabs (بدون انقضا)",
+          "badge": "پرفروش · بدون انقضا",
+          "duration": "بدون انقضا",
+          "priceToman": 899000,
+          "priceUsd": 3.05,
+          "note": "کد فعال‌سازی ۱۳۱ هزار کردیت بدون تاریخ انقضا"
+        },
+        {
+          "id": "eleven-50k",
+          "name": "اعتبار ۵۰,۰۰۰ کردیت ElevenLabs Workspace",
+          "badge": "شروع اقتصادی",
+          "duration": "اعتباری",
+          "priceToman": 1486000,
+          "priceUsd": 5.04,
+          "note": "۵۰ هزار کردیت Workspace"
+        },
+        {
+          "id": "eleven-300k",
+          "name": "کد ریدیم ۳۰۰,۰۰۰ کردیت ElevenLabs",
+          "badge": "حجم متوسط 300K",
+          "duration": "بدون انقضا",
+          "priceToman": 4139000,
+          "priceUsd": 14.04,
+          "note": "۳۰۰ هزار کردیت مناسب تولید محتوا و پادکست"
+        },
+        {
+          "id": "eleven-1m",
+          "name": "کد ریدیم ۱,۰۰۰,۰۰۰ کردیت ElevenLabs",
+          "badge": "به‌صرفه ۱ میلیونی",
+          "duration": "بدون انقضا",
+          "priceToman": 8778000,
+          "priceUsd": 29.78,
+          "note": "۱ میلیون کردیت ویژه یوتیوبرها و استودیوها"
+        },
+        {
+          "id": "eleven-creator-1y",
+          "name": "اشتراک ۱ ساله ElevenLabs Creator (گارانتی کامل)",
+          "badge": "VIP · سالانه",
+          "duration": "۱ ساله",
+          "priceToman": 22751000,
+          "priceUsd": 77.18,
+          "note": "پلن رسمی Creator یک‌ساله با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "adobe-cc",
+      "title": "اشتراک ادوبی کریتیو کلاد و Firefly (Adobe)",
+      "titleEn": "Adobe Creative Cloud & Firefly",
+      "brand": "Adobe",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۱۴ روزه و ۱ ساله",
+      "featured": false,
+      "badge": "Generative Fill",
+      "accent": "#ef4444",
+      "priceToman": 3313000,
+      "priceUsd": 11.24,
+      "description": "استفاده قانونی از تمام نرم‌افزارهای Adobe Creative Cloud (فتوشاپ، پریمیر، افتر افکت) به همراه هوش مصنوعی Generative Fill و Firefly با گارانتی کامل دوره.",
+      "plans": [
+        {
+          "id": "adobe-14d",
+          "name": "اشتراک ۱۴ روزه Adobe Full Apps (گارانتی کامل)",
+          "badge": "۲ هفته‌ای",
+          "duration": "۱۴ روزه",
+          "priceToman": 3313000,
+          "priceUsd": 11.24,
+          "note": "تمامی اپلیکیشن‌های Adobe با گارانتی کامل ۱۴ روزه"
+        },
+        {
+          "id": "adobe-12m",
+          "name": "اشتراک ۱۲ ماهه Adobe Creative Cloud (گارانتی کامل)",
+          "badge": "سالانه · گارانتی کامل",
+          "duration": "۱۲ ماهه",
+          "priceToman": 68845000,
+          "priceUsd": 233.55,
+          "note": "اشتراک رسمی ۱۲ ماهه Creative Cloud با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "canva-pro",
+      "title": "اشتراک Canva Pro (دعوت روی ایمیل شخصی)",
+      "titleEn": "Canva Pro on Personal Email",
+      "brand": "Canva",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۱ ماهه و ۳ ساله",
+      "featured": true,
+      "badge": "فوق‌اقتصادی",
+      "accent": "#00c4cc",
+      "priceToman": 170000,
+      "priceUsd": 0.58,
+      "description": "فعال‌سازی اشتراک Canva Pro روی ایمیل شخصی شما با دسترسی نامحدود به میلیون‌ها قالب، فونت، حذف پس‌زمینه و ابزارهای Magic AI.",
+      "plans": [
+        {
+          "id": "canva-1m",
+          "name": "Canva Pro یک‌ماهه (عضویت روی ایمیل شخصی)",
+          "badge": "ایمیل شخصی",
+          "duration": "۱ ماهه",
+          "priceToman": 170000,
+          "priceUsd": 0.58,
+          "note": "فعال‌سازی روی ایمیل شخصی شما"
+        },
+        {
+          "id": "canva-3y",
+          "name": "Canva Pro سه‌ساله روی ایمیل شخصی",
+          "badge": "۳ ساله · به‌صرفه",
+          "duration": "۳ ساله",
+          "priceToman": 787000,
+          "priceUsd": 2.67,
+          "note": "عضویت ۳ ساله روی ایمیل شخصی"
+        }
+      ]
+    },
+    {
+      "slug": "notion-plus",
+      "title": "اشتراک Notion Plus و Business (۳ ماهه تا ۲ ساله)",
+      "titleEn": "Notion Plus & Business",
+      "brand": "Notion",
+      "category": "work",
+      "categoryFa": "کار و آموزش",
+      "duration": "۳ ماهه تا ۲ ساله",
+      "featured": false,
+      "badge": "مدیریت تیم و کار",
+      "accent": "#374151",
+      "priceToman": 342000,
+      "priceUsd": 1.16,
+      "description": "ارتقای فضای کاری شخصی و تیمی با اشتراک‌های Notion Plus و Notion Business با کسری از هزینه دلاری رسمی.",
+      "plans": [
+        {
+          "id": "notion-biz-3m",
+          "name": "اشتراک ۳ ماهه Notion Business",
+          "badge": "اقتصادی",
+          "duration": "۳ ماهه",
+          "priceToman": 342000,
+          "priceUsd": 1.16,
+          "note": "نسخه ۳ ماهه Notion Business"
+        },
+        {
+          "id": "notion-plus-2y",
+          "name": "اشتراک ۲ ساله Notion Plus (۱ سال گارانتی)",
+          "badge": "اقتصادی ۲ ساله",
+          "duration": "۲۴ ماهه",
+          "priceToman": 3408000,
+          "priceUsd": 11.56,
+          "note": "شامل ۱ سال گارانتی معتبر"
+        },
+        {
+          "id": "notion-biz-1y",
+          "name": "اشتراک ۱ ساله Notion Business (گارانتی کامل)",
+          "badge": "ویژه تیم‌ها · Business",
+          "duration": "۱۲ ماهه",
+          "priceToman": 9577000,
+          "priceUsd": 32.49,
+          "note": "نسخه سازمانی Business با گارانتی کامل یک‌ساله"
+        }
+      ]
+    },
+    {
+      "slug": "codex-number",
+      "title": "شماره فعال‌سازی کدکس برای یک‌بار مصرف",
+      "titleEn": "OpenAI Codex One-Time Activation Number",
+      "brand": "OpenAI Codex",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "یک‌بارمصرف",
+      "featured": false,
+      "badge": "وریفای SMS",
+      "accent": "#0284c7",
+      "priceToman": 295000,
+      "priceUsd": 1,
+      "description": "شماره مجازی اختصاصی و یک‌بارمصرف ویژه دریافت کد تایید (SMS) و فعال‌سازی حساب OpenAI Codex با پشتیبانی مستقیم هوش‌یار.",
+      "plans": [
+        {
+          "id": "codex-num-once",
+          "name": "شماره اختصاصی یک‌بارمصرف فعال‌سازی Codex",
+          "badge": "تست‌شده",
+          "duration": "یک‌بارمصرف",
+          "priceToman": 295000,
+          "priceUsd": 1,
+          "note": "دریافت کد SMS فعال‌سازی با هماهنگی پشتیبانی"
+        }
+      ]
+    },
+    {
+      "slug": "gemini-card",
+      "title": "کارت برای فعال‌سازی جمینای پلاس",
+      "titleEn": "Gemini Plus Virtual Activation Card",
+      "brand": "Google Gemini",
+      "category": "assistant",
+      "categoryFa": "دستیار هوشمند",
+      "duration": "یک‌بارمصرف",
+      "featured": false,
+      "badge": "کارت ۳ دلاری",
+      "accent": "#2563eb",
+      "priceToman": 884000,
+      "priceUsd": 3,
+      "description": "کارت پرداخت بین‌المللی آماده و تست‌شده ویژه فعال‌سازی اشتراک Google Gemini Plus / AI Pro روی حساب شخصی شما با قیمت ۳ دلار.",
+      "plans": [
+        {
+          "id": "gemini-card-3usd",
+          "name": "کارت بین‌المللی فعال‌سازی Gemini Plus (۳ دلاری)",
+          "badge": "آماده و تست‌شده",
+          "duration": "یک‌بارمصرف",
+          "priceToman": 884000,
+          "priceUsd": 3,
+          "note": "ویژه فعال‌سازی روی جیمیل شخصی شما"
+        }
+      ]
+    },
+    {
+      "slug": "youtube-premium",
+      "title": "اشتراک YouTube Premium (بدون تبلیغات)",
+      "titleEn": "YouTube Premium 1 Month",
+      "brand": "YouTube",
+      "category": "entertainment",
+      "categoryFa": "سرگرمی و اشتراک",
+      "duration": "۱ ماهه",
+      "featured": false,
+      "badge": "همراه YouTube Music",
+      "accent": "#dc2626",
+      "priceToman": 949000,
+      "priceUsd": 3.22,
+      "description": "تماشای یوتیوب بدون تبلیغات، پخش در پس‌زمینه با صفحه خاموش، دانلود آفلاین ویدیوها و دسترسی کامل به YouTube Music.",
+      "plans": [
+        {
+          "id": "yt-prem-1m",
+          "name": "اشتراک ۱ ماهه YouTube Premium",
+          "badge": "۱ ماهه",
+          "duration": "۱ ماهه",
+          "priceToman": 949000,
+          "priceUsd": 3.22,
+          "note": "همراه با YouTube Music بدون تبلیغ"
+        }
+      ]
+    },
+    {
+      "slug": "higgsfield-pro",
+      "title": "اشتراک ۱ ساله Higgsfield Pro (گارانتی کامل)",
+      "titleEn": "Higgsfield Pro 1 Year",
+      "brand": "Higgsfield",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۱ ساله",
+      "featured": false,
+      "badge": "ویدیو سینمایی AI",
+      "accent": "#9333ea",
+      "priceToman": 49814000,
+      "priceUsd": 169,
+      "description": "اشتراک یک‌ساله Higgsfield Pro برای ساخت ویدیوهای سینمایی و کنترل حرفه‌ای دوربین با هوش مصنوعی همراه با گارانتی کامل.",
+      "plans": [
+        {
+          "id": "higgsfield-1y",
+          "name": "اشتراک ۱ ساله Higgsfield Pro (گارانتی کامل)",
+          "badge": "۱ ساله · گارانتی کامل",
+          "duration": "۱ ساله",
+          "priceToman": 49814000,
+          "priceUsd": 169,
+          "note": "گارانتی کامل ۱۲ ماهه"
+        }
+      ]
+    },
+    {
+      "slug": "veo-3",
+      "title": "اکانت Veo 3 با ۴۵,۰۰۰ کردیت (۲۵ روز گارانتی)",
+      "titleEn": "Google Veo 3 (45,000 Credits)",
+      "brand": "Google Veo 3",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۴۵,۰۰۰ کردیت",
+      "featured": true,
+      "badge": "۴۵ هزار کردیت",
+      "accent": "#06b6d4",
+      "priceToman": 2063000,
+      "priceUsd": 7,
+      "description": "اکانت آماده Google Veo 3 دارای ۴۵,۰۰۰ کردیت برای تولید ویدیوهای واقع‌گرایانه همراه با صداگذاری هوشمند و ۲۵ روز گارانتی.",
+      "plans": [
+        {
+          "id": "veo3-45k",
+          "name": "اکانت Veo 3 با ۴۵,۰۰۰ کردیت (۲۵ روز گارانتی)",
+          "badge": "تحویل سریع",
+          "duration": "۲۵ روز گارانتی",
+          "priceToman": 2063000,
+          "priceUsd": 7,
+          "note": "۴۵ هزار کردیت تولید ویدیو با ۲۵ روز گارانتی"
+        }
+      ]
+    },
+    {
+      "slug": "n8n-starter",
+      "title": "اشتراک ۱۲ ماهه n8n Starter (اتوماسیون هوشمند)",
+      "titleEn": "n8n Starter 12 Months",
+      "brand": "n8n",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "۱۲ ماهه",
+      "featured": true,
+      "badge": "اتوماسیون کسب‌وکار",
+      "accent": "#ea4b71",
+      "priceToman": 9577000,
+      "priceUsd": 32.49,
+      "description": "اشتراک یک‌ساله n8n Starter برای ساخت ورک‌فلوها، اتصال ربات‌های تلگرام و پیاده‌سازی ایجنت‌های اتوماسیون هوش مصنوعی با گارانتی کامل.",
+      "plans": [
+        {
+          "id": "n8n-12m",
+          "name": "اشتراک ۱۲ ماهه n8n Starter (گارانتی کامل)",
+          "badge": "۱۲ ماهه",
+          "duration": "۱۲ ماهه",
+          "priceToman": 9577000,
+          "priceUsd": 32.49,
+          "note": "مناسب ساخت ایجنت‌ها و اتوماسیون‌های سازمانی با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "microsoft-365",
+      "title": "اشتراک Microsoft Office و Microsoft 365",
+      "titleEn": "Microsoft Office & 365 Plans",
+      "brand": "Microsoft",
+      "category": "work",
+      "categoryFa": "کار و آموزش",
+      "duration": "۱ ماهه تا ۱ ساله",
+      "featured": false,
+      "badge": "آفیس اورجینال",
+      "accent": "#2563eb",
+      "priceToman": 245000,
+      "priceUsd": 0.83,
+      "description": "انواع پلن‌های مایکروسافت آفیس و Microsoft 365 شامل E3 اقتصادی، Plus یک‌ساله، Family Admin و پکیج ۵ کاربره با گارانتی کامل.",
+      "plans": [
+        {
+          "id": "ms-e3",
+          "name": "اکانت Microsoft Office 365 E3",
+          "badge": "اقتصادی",
+          "duration": "اکانت E3",
+          "priceToman": 245000,
+          "priceUsd": 0.83,
+          "note": "دسترسی به مجموعه کامل آفیس ۳۶۵"
+        },
+        {
+          "id": "ms-plus-1y",
+          "name": "اکانت Microsoft Office 365 Plus (۱ ساله)",
+          "badge": "پرفروش",
+          "duration": "۱ ساله",
+          "priceToman": 613000,
+          "priceUsd": 2.08,
+          "note": "اشتراک ۱ ساله Microsoft 365 Plus"
+        },
+        {
+          "id": "ms-fam-admin",
+          "name": "اکانت Microsoft 365 Family Admin (۱ ماهه · گارانتی کامل)",
+          "badge": "Admin",
+          "duration": "۱ ماهه",
+          "priceToman": 1114000,
+          "priceUsd": 3.78,
+          "note": "اکانت ادمین Family با گارانتی کامل"
+        },
+        {
+          "id": "ms-fam-5u",
+          "name": "پکیج Microsoft 365 Family پنج‌کاربره (گارانتی کامل)",
+          "badge": "۵ کاربره Family",
+          "duration": "پکیج ۵ کاربره",
+          "priceToman": 5568000,
+          "priceUsd": 18.89,
+          "note": "قابل استفاده برای ۵ نفر همراه با فضای OneDrive و گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "github-pro",
+      "title": "اشتراک ۲ ساله GitHub Pro + Student Pack",
+      "titleEn": "GitHub Pro + Student Pack (2 Years)",
+      "brand": "GitHub",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "۲ ساله",
+      "featured": false,
+      "badge": "همراه Copilot",
+      "accent": "#1f2937",
+      "priceToman": 8478000,
+      "priceUsd": 28.76,
+      "description": "اکانت ۲ ساله GitHub Pro همراه با پک دانشجویی (Student Developer Pack) شامل دسترسی به GitHub Copilot و ده‌ها ابزار پرمیوم برنامه‌نویسی.",
+      "plans": [
+        {
+          "id": "github-pro-2y",
+          "name": "اشتراک ۲ ساله GitHub Pro + Student Pack",
+          "badge": "۲ ساله · Copilot",
+          "duration": "۲ ساله",
+          "priceToman": 8478000,
+          "priceUsd": 28.76,
+          "note": "شامل مزایای Student Developer Pack و GitHub Copilot"
+        }
+      ]
+    },
+    {
+      "slug": "figma-pro",
+      "title": "اشتراک ۲ ساله Figma Pro Education",
+      "titleEn": "Figma Professional 2 Years",
+      "brand": "Figma",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۲ ساله",
+      "featured": false,
+      "badge": "ویژه طراحان UI/UX",
+      "accent": "#a855f7",
+      "priceToman": 1857000,
+      "priceUsd": 6.3,
+      "description": "اشتراک ۲ ساله Figma Professional ویژه طراحان رابط و تجربه کاربری (UI/UX) با پروژه، فایل و کتابخانه تیمی نامحدود.",
+      "plans": [
+        {
+          "id": "figma-2y",
+          "name": "اشتراک ۲ ساله Figma Pro Education",
+          "badge": "۲ ساله",
+          "duration": "۲ ساله",
+          "priceToman": 1857000,
+          "priceUsd": 6.3,
+          "note": "فایل‌ها و پروژه‌های نامحدود برای طراحان UI/UX"
+        }
+      ]
+    },
+    {
+      "slug": "windows-11-pro",
+      "title": "لایسنس اورجینال Windows 11 Pro Retail Key",
+      "titleEn": "Windows 11 Pro Retail Key (Global)",
+      "brand": "Microsoft",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "دائمی (Retail)",
+      "featured": false,
+      "badge": "لایسنس دائمی",
+      "accent": "#0284c7",
+      "priceToman": 1680000,
+      "priceUsd": 5.7,
+      "description": "لایسنس رسمی، گلوبال و دائمی Windows 11 Pro نسخه Retail قابل فعال‌سازی آنلاین و اتصال به اکانت مایکروسافت.",
+      "plans": [
+        {
+          "id": "win11-retail",
+          "name": "لایسنس دائمی Windows 11 Pro Retail Key (گلوبال)",
+          "badge": "Retail اورجینال",
+          "duration": "دائمی",
+          "priceToman": 1680000,
+          "priceUsd": 5.7,
+          "note": "فعال‌سازی آنلاین و دائمی نسخه Retail"
+        }
+      ]
+    },
+    {
+      "slug": "spotify-premium",
+      "title": "اشتراک Spotify Premium (۳ ماهه)",
+      "titleEn": "Spotify Premium 3 Months",
+      "brand": "Spotify",
+      "category": "audio",
+      "categoryFa": "صدا و موسیقی",
+      "duration": "۳ ماهه",
+      "featured": false,
+      "badge": "۳ ماهه اقتصادی",
+      "accent": "#1db954",
+      "priceToman": 463000,
+      "priceUsd": 1.57,
+      "description": "اشتراک اسپاتیفای پرمیوم سه‌ماهه با کیفیت صدای بالا، پخش بدون تبلیغات و امکان دانلود آفلاین پلی‌لیست‌ها.",
+      "plans": [
+        {
+          "id": "spotify-3m",
+          "name": "اشتراک Spotify Premium سه‌ماهه",
+          "badge": "۳ ماهه اقتصادی",
+          "duration": "۳ ماهه",
+          "priceToman": 463000,
+          "priceUsd": 1.57,
+          "note": "تحویل توسط پشتیبانی پس از تایید پرداخت"
+        }
+      ]
+    },
+    {
+      "slug": "netflix-4k",
+      "title": "اشتراک ۱ ماهه Netflix Premium 4K UHD",
+      "titleEn": "Netflix Premium 4K UHD (1 Month)",
+      "brand": "Netflix",
+      "category": "entertainment",
+      "categoryFa": "سرگرمی و اشتراک",
+      "duration": "۱ ماهه",
+      "featured": false,
+      "badge": "کیفیت 4K UHD",
+      "accent": "#e50914",
+      "priceToman": 245000,
+      "priceUsd": 0.83,
+      "description": "اشتراک یک‌ماهه نتفلیکس پرمیوم با بالاترین کیفیت تصویر 4K Ultra HD و ۲۹ روز گارانتی.",
+      "plans": [
+        {
+          "id": "netflix-1m-4k",
+          "name": "اشتراک ۱ ماهه Netflix Premium 4K UHD (۲۹ روز گارانتی)",
+          "badge": "۲۹ روز گارانتی",
+          "duration": "۱ ماهه",
+          "priceToman": 245000,
+          "priceUsd": 0.83,
+          "note": "پخش 4K UHD همراه با ۲۹ روز گارانتی"
+        }
+      ]
+    },
+    {
+      "slug": "suno-pro",
+      "title": "اشتراک ۱ ماهه Suno Pro (ساخت موزیک AI)",
+      "titleEn": "Suno Pro AI Music (1 Month)",
+      "brand": "Suno AI",
+      "category": "audio",
+      "categoryFa": "صدا و موسیقی",
+      "duration": "۱ ماهه",
+      "featured": false,
+      "badge": "تولید آهنگ AI",
+      "accent": "#f97316",
+      "priceToman": 2797000,
+      "priceUsd": 9.49,
+      "description": "اشتراک یک‌ماهه Suno Pro برای ساخت موزیک، آهنگ، ترانه و موسیقی متن تجاری با کیفیت استودیویی توسط هوش مصنوعی.",
+      "plans": [
+        {
+          "id": "suno-pro-1m",
+          "name": "اشتراک ۱ ماهه Suno Pro",
+          "badge": "حق استفاده تجاری",
+          "duration": "۱ ماهه",
+          "priceToman": 2797000,
+          "priceUsd": 9.49,
+          "note": "مناسب ساخت موزیک و تیزر با کیفیت استودیویی"
+        }
+      ]
+    },
+    {
+      "slug": "amazon-prime",
+      "title": "اکانت Amazon Prime Video (۶ ماهه)",
+      "titleEn": "Amazon Prime Video (6 Months)",
+      "brand": "Amazon",
+      "category": "entertainment",
+      "categoryFa": "سرگرمی و اشتراک",
+      "duration": "۶ ماهه",
+      "featured": false,
+      "badge": "۶ ماهه 4K HDR",
+      "accent": "#00a8e1",
+      "priceToman": 439000,
+      "priceUsd": 1.49,
+      "description": "دسترسی نامحدود به آرشیو فیلم‌ها و سریال‌های اورجینال آمازون پرایم با بالاترین کیفیت تصویر 4K Ultra HD و HDR.",
+      "plans": [
+        {
+          "id": "prime-6m",
+          "name": "اکانت ۶ ماهه Amazon Prime Video",
+          "badge": "۶ ماهه",
+          "duration": "۶ ماهه",
+          "priceToman": 439000,
+          "priceUsd": 1.49,
+          "note": "کیفیت 4K Ultra HD و HDR"
+        }
+      ]
+    },
+    {
+      "slug": "autodesk",
+      "title": "اشتراک و پنل Autodesk (اتوکد و تمام برنامه‌ها)",
+      "titleEn": "Autodesk All Apps & Admin Panels",
+      "brand": "Autodesk",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۱ ساله / پنل",
+      "featured": false,
+      "badge": "معماری و مهندسی",
+      "accent": "#0696d7",
+      "priceToman": 245000,
+      "priceUsd": 0.83,
+      "description": "اشتراک یک‌ساله تمام برنامه‌های Autodesk (AutoCAD، 3ds Max، Revit، Maya) روی ایمیل شخصی و پنل‌های سازمانی ۲۵۰ و ۳۰۰۰ کاربره.",
+      "plans": [
+        {
+          "id": "autodesk-1y",
+          "name": "اشتراک ۱ ساله Autodesk All Apps (روی ایمیل شخصی)",
+          "badge": "ایمیل شخصی",
+          "duration": "۱ ساله",
+          "priceToman": 245000,
+          "priceUsd": 0.83,
+          "note": "فعال‌سازی رسمی روی ایمیل شخصی شما"
+        },
+        {
+          "id": "autodesk-250",
+          "name": "پنل Autodesk Panel (ظرفیت ۲۵۰ کاربر)",
+          "badge": "۲۵۰ کاربره",
+          "duration": "پنل تیمی",
+          "priceToman": 1238000,
+          "priceUsd": 4.2,
+          "note": "مناسب دفاتر مهندسی و همکاران"
+        },
+        {
+          "id": "autodesk-3000",
+          "name": "پنل Autodesk Admin (ظرفیت ۳۰۰۰ دعوت)",
+          "badge": "۳۰۰۰ دعوت",
+          "duration": "پنل ادمین",
+          "priceToman": 2063000,
+          "priceUsd": 7,
+          "note": "پنل مدیریتی با ظرفیت ۳۰۰۰ دعوت"
+        }
+      ]
+    },
+    {
+      "slug": "gamma-ai",
+      "title": "اشتراک Gamma AI (ساخت اسلاید و ارائه با AI)",
+      "titleEn": "Gamma AI Plus & Pro",
+      "brand": "Gamma AI",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۱ ماهه و ۱ ساله",
+      "featured": false,
+      "badge": "ارائه حرفه‌ای",
+      "accent": "#7c3aed",
+      "priceToman": 3207000,
+      "priceUsd": 10.88,
+      "description": "ساخت خودکار اسلاید، پرزنتیشن و پیج‌دک‌های تجاری شیک فقط با یک پرامپت فارسی یا انگلیسی در چند ثانیه.",
+      "plans": [
+        {
+          "id": "gamma-plus-1m",
+          "name": "Gamma AI Plus یک‌ماهه (۲۵ روز گارانتی)",
+          "badge": "۱ ماهه",
+          "duration": "۱ ماهه",
+          "priceToman": 3207000,
+          "priceUsd": 10.88,
+          "note": "۲۵ روز گارانتی کامل"
+        },
+        {
+          "id": "gamma-pro-1y",
+          "name": "Gamma AI Pro یک‌ساله (۱۲ ماهه · گارانتی کامل)",
+          "badge": "Pro سالانه",
+          "duration": "۱۲ ماهه",
+          "priceToman": 13409000,
+          "priceUsd": 45.49,
+          "note": "نسخه Pro یک‌ساله با گارانتی کامل"
+        }
+      ]
+    },
+    {
+      "slug": "linkedin-premium",
+      "title": "اشتراک LinkedIn Premium Career (۳ ماهه)",
+      "titleEn": "LinkedIn Premium Career (3 Months)",
+      "brand": "LinkedIn",
+      "category": "work",
+      "categoryFa": "کار و آموزش",
+      "duration": "۳ ماهه",
+      "featured": false,
+      "badge": "رشد شغلی و B2B",
+      "accent": "#0a66c2",
+      "priceToman": 203000,
+      "priceUsd": 0.69,
+      "description": "اشتراک لینکدین پرمیوم Career سه‌ماهه برای ارسال پیام مستقیم (InMail)، مشاهده بازدیدکنندگان پروفایل و دسترسی به LinkedIn Learning.",
+      "plans": [
+        {
+          "id": "linkedin-link-3m",
+          "name": "لینک فعال‌سازی LinkedIn Premium Career (۳ ماهه)",
+          "badge": "اقتصادی · لینک",
+          "duration": "۳ ماهه",
+          "priceToman": 203000,
+          "priceUsd": 0.69,
+          "note": "لینک فعال‌سازی سه‌ماهه Career"
+        },
+        {
+          "id": "linkedin-career-3m",
+          "name": "اشتراک LinkedIn Career (۳ ماهه)",
+          "badge": "Career 3M",
+          "duration": "۳ ماهه",
+          "priceToman": 584000,
+          "priceUsd": 1.98,
+          "note": "فعال‌سازی سریع توسط پشتیبانی"
+        }
+      ]
+    },
+    {
+      "slug": "vidiq",
+      "title": "اشتراک vidIQ (پلن Boost و Max ویژه یوتیوبرها)",
+      "titleEn": "vidIQ Boost & Max for YouTubers",
+      "brand": "vidIQ",
+      "category": "work",
+      "categoryFa": "کار و آموزش",
+      "duration": "۱ ماهه",
+      "featured": true,
+      "badge": "ویژه یوتیوبرها",
+      "accent": "#2563eb",
+      "priceToman": 1901000,
+      "priceUsd": 6.45,
+      "description": "اشتراک vidIQ Boost و vidIQ Max همراه با ۲۵ روز گارانتی برای سئوی ویدیو، تحلیل رقیبان، ایده‌یابی و رشد سریع کانال یوتیوب.",
+      "plans": [
+        {
+          "id": "vidiq-boost",
+          "name": "اشتراک vidIQ Boost (۲۵ روز گارانتی)",
+          "badge": "Boost",
+          "duration": "۱ ماهه",
+          "priceToman": 1901000,
+          "priceUsd": 6.45,
+          "note": "ابزار سئو و رشد یوتیوب با ۲۵ روز گارانتی"
+        },
+        {
+          "id": "vidiq-max",
+          "name": "اشتراک vidIQ Max (۲۵ روز گارانتی)",
+          "badge": "Max · حرفه‌ای",
+          "duration": "۱ ماهه",
+          "priceToman": 2806000,
+          "priceUsd": 9.52,
+          "note": "کامل‌ترین پلن یوتیوب vidIQ با ۲۵ روز گارانتی"
+        }
+      ]
+    },
+    {
+      "slug": "linear-business",
+      "title": "اشتراک ۱ ساله Linear Business (مدیریت پروژه)",
+      "titleEn": "Linear Business 1 Year",
+      "brand": "Linear",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "۱ ساله",
+      "featured": false,
+      "badge": "تیم‌های نرم‌افزاری",
+      "accent": "#5e6ad2",
+      "priceToman": 5365000,
+      "priceUsd": 18.2,
+      "description": "اشتراک یک‌ساله Linear Business مخصوص تیم‌های نرم‌افزاری، مدیریت اسپرینت، نقشه راه محصول و ردیابی تسک‌ها با سرعت فوق‌العاده.",
+      "plans": [
+        {
+          "id": "linear-biz-1y",
+          "name": "اشتراک ۱ ساله Linear Business",
+          "badge": "۱ ساله",
+          "duration": "۱ ساله",
+          "priceToman": 5365000,
+          "priceUsd": 18.2,
+          "note": "ویژه تیم‌های استارتاپی و فنی"
+        }
+      ]
+    },
+    {
+      "slug": "muse-ai",
+      "title": "اعتبار ۳۰ میلیارد توکن Muse AI",
+      "titleEn": "Muse AI 30B Tokens (CDK)",
+      "brand": "Muse AI",
+      "category": "coding",
+      "categoryFa": "برنامه‌نویسی و ایجنت",
+      "duration": "اعتباری",
+      "featured": false,
+      "badge": "۳۰ میلیارد توکن",
+      "accent": "#8b5cf6",
+      "priceToman": 1238000,
+      "priceUsd": 4.2,
+      "description": "بسته اعتباری ۳۰ میلیارد توکن Muse AI با کد CDK روی ایمیل و قیمت فوق‌العاده اقتصادی.",
+      "plans": [
+        {
+          "id": "muse-30b",
+          "name": "بسته ۳۰ میلیارد توکن Muse AI (CDK روی ایمیل)",
+          "badge": "۳۰ میلیارد توکن",
+          "duration": "اعتباری",
+          "priceToman": 1238000,
+          "priceUsd": 4.2,
+          "note": "کد CDK روی ایمیل شما"
+        }
+      ]
+    },
+    {
+      "slug": "coursera-plus",
+      "title": "اشتراک ۱۲ ماهه Coursera Premium (کورسرا پلاس)",
+      "titleEn": "Coursera Plus 12 Months",
+      "brand": "Coursera",
+      "category": "work",
+      "categoryFa": "کار و آموزش",
+      "duration": "۱۲ ماهه",
+      "featured": false,
+      "badge": "مدرک دانشگاهی",
+      "accent": "#0056d2",
+      "priceToman": 749000,
+      "priceUsd": 2.54,
+      "description": "اشتراک ۱۲ ماهه Coursera برای دسترسی به هزاران دوره معتبر از دانشگاه‌های برتر دنیا (استنفورد، گوگل، متا، IBM) همراه با گواهینامه.",
+      "plans": [
+        {
+          "id": "coursera-12m",
+          "name": "اشتراک ۱۲ ماهه Coursera Premium",
+          "badge": "۱۲ ماهه",
+          "duration": "۱۲ ماهه",
+          "priceToman": 749000,
+          "priceUsd": 2.54,
+          "note": "دسترسی یک‌ساله به دوره‌ها و گواهینامه‌های معتبر"
+        }
+      ]
+    },
+    {
+      "slug": "wispr-flow",
+      "title": "اشتراک ۱ ماهه Wispr Flow Pro (تایپ صوتی هوشمند)",
+      "titleEn": "Wispr Flow Pro (1 Month)",
+      "brand": "Wispr Flow",
+      "category": "audio",
+      "categoryFa": "صدا و موسیقی",
+      "duration": "۱ ماهه",
+      "featured": false,
+      "badge": "تبدیل گفتار به متن",
+      "accent": "#6366f1",
+      "priceToman": 315000,
+      "priceUsd": 1.07,
+      "description": "اشتراک یک‌ماهه Wispr Flow Pro برای تبدیل سریع، دقیق و هوشمند گفتار به متن ویرایش‌شده در همه نرم‌افزارهای مک و ویندوز.",
+      "plans": [
+        {
+          "id": "wispr-1m",
+          "name": "اشتراک ۱ ماهه Wispr Flow Pro",
+          "badge": "۱ ماهه",
+          "duration": "۱ ماهه",
+          "priceToman": 315000,
+          "priceUsd": 1.07,
+          "note": "تایپ صوتی فوق‌سریع با هوش مصنوعی"
+        }
+      ]
+    },
+    {
+      "slug": "picsart-pro",
+      "title": "اشتراک ۶ ماهه Picsart Pro (ویرایش عکس AI)",
+      "titleEn": "Picsart Pro (6 Months)",
+      "brand": "Picsart",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "۶ ماهه",
+      "featured": false,
+      "badge": "۶ ماهه",
+      "accent": "#e11d48",
+      "priceToman": 1990000,
+      "priceUsd": 6.75,
+      "description": "اشتراک ۶ ماهه Picsart Pro با تمامی ابزارهای ویرایش عکس، حذف پس‌زمینه، افزایش کیفیت تصویر و فیلترهای هوش مصنوعی.",
+      "plans": [
+        {
+          "id": "picsart-6m",
+          "name": "اشتراک ۶ ماهه Picsart Pro",
+          "badge": "۶ ماهه",
+          "duration": "۶ ماهه",
+          "priceToman": 1990000,
+          "priceUsd": 6.75,
+          "note": "دسترسی کامل به ابزارهای طراحی و AI"
+        }
+      ]
+    },
+    {
+      "slug": "coreldraw-2026",
+      "title": "لایسنس CorelDRAW 2026 (کورل دراو)",
+      "titleEn": "CorelDRAW 2026 License",
+      "brand": "CorelDRAW",
+      "category": "design",
+      "categoryFa": "طراحی و ویدیو",
+      "duration": "نسخه ۲۰۲۶",
+      "featured": false,
+      "badge": "T-Suite و G-Suite",
+      "accent": "#16a34a",
+      "priceToman": 2149000,
+      "priceUsd": 7.29,
+      "description": "لایسنس نرم‌افزار طراحی برداری CorelDRAW 2026 در دو نسخه T-Suite و G-Suite مخصوص گرافیست‌ها و چاپخانه‌ها.",
+      "plans": [
+        {
+          "id": "corel-t",
+          "name": "CorelDRAW T-Suite 2026",
+          "badge": "T-Suite",
+          "duration": "نسخه ۲۰۲۶",
+          "priceToman": 2149000,
+          "priceUsd": 7.29,
+          "note": "لایسنس نسخه T-Suite 2026"
+        },
+        {
+          "id": "corel-g",
+          "name": "CorelDRAW G-Suite 2026",
+          "badge": "G-Suite",
+          "duration": "نسخه ۲۰۲۶",
+          "priceToman": 7449000,
+          "priceUsd": 25.27,
+          "note": "لایسنس کامل G-Suite 2026"
+        }
+      ]
+    },
+    {
+      "slug": "ilovepdf",
+      "title": "اشتراک ۱ ساله iLovePDF Premium",
+      "titleEn": "iLovePDF Premium (1 Year)",
+      "brand": "iLovePDF",
+      "category": "work",
+      "categoryFa": "کار و آموزش",
+      "duration": "۱ ساله",
+      "featured": false,
+      "badge": "کاربردی و ارزان",
+      "accent": "#dc2626",
+      "priceToman": 121000,
+      "priceUsd": 0.41,
+      "description": "اشتراک یک‌ساله iLovePDF Premium برای تبدیل، فشرده‌سازی، ادغام، OCR و ویرایش نامحدود فایل‌های PDF بدون محدودیت حجم.",
+      "plans": [
+        {
+          "id": "ilovepdf-1y",
+          "name": "اشتراک ۱ ساله iLovePDF Premium",
+          "badge": "۱ ساله",
+          "duration": "۱ ساله",
+          "priceToman": 121000,
+          "priceUsd": 0.41,
+          "note": "ویرایش و تبدیل نامحدود PDF"
+        }
+      ]
+    },
+    {
+      "slug": "steam-account",
+      "title": "اکانت آماده Steam (استیم)",
+      "titleEn": "Ready-to-Use Steam Account",
+      "brand": "Steam",
+      "category": "entertainment",
+      "categoryFa": "سرگرمی و اشتراک",
+      "duration": "دائمی",
+      "featured": false,
+      "badge": "اکانت اختصاصی",
+      "accent": "#1e3a5f",
+      "priceToman": 899000,
+      "priceUsd": 3.05,
+      "description": "اکانت آماده و اختصاصی استیم (Steam Account) با قابلیت تغییر کامل اطلاعات.",
+      "plans": [
+        {
+          "id": "steam-ready",
+          "name": "اکانت آماده و اختصاصی Steam",
+          "badge": "دائمی",
+          "duration": "دائمی",
+          "priceToman": 899000,
+          "priceUsd": 3.05,
+          "note": "اکانت آماده و اختصاصی"
+        }
+      ]
+    }
+  ]
+}

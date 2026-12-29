@@ -39,6 +39,7 @@
     <link rel="preload" href="./assets/fonts/SpaceGrotesk-500-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/Manrope-400-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/studio/hero-robot-3d.webp" as="image" type="image/webp" />
+    <link rel="preload" href="./assets/studio/hero-store-3d.webp" as="image" type="image/webp" />
     <link rel="stylesheet" href="./assets/tower-3d.css" />
     <script
       defer
@@ -227,6 +228,7 @@
             </div>
           </div>
 
+          <a href="./shop.html" class="nav-link nav-shop-badge" data-i18n="nav.shop">فروشگاه AI</a>
           <a href="./cases.html" class="nav-link" data-i18n="nav.cases">نمونه‌کارها</a>
           <a href="./pricing.html" class="nav-link" data-i18n="nav.pricing">تعرفه‌ها</a>
           <a href="./blog.html" class="nav-link" data-i18n="nav.journal">مجله</a>
@@ -314,6 +316,7 @@
             <span class="drawer-kicker" data-i18n="mobileMenu.pages">بخش‌های سایت</span>
             <div class="mobile-nav-links">
               <a href="#floor-0" data-floor-jump="0" data-i18n="nav.home">خانه</a>
+              <a href="./shop.html" data-i18n="nav.shop">فروشگاه AI</a>
               <a href="./cases.html" data-i18n="nav.cases">نمونه‌کارها</a>
               <a href="./pricing.html" data-i18n="nav.pricing">تعرفه‌ها</a>
               <a href="./blog.html" data-i18n="nav.journal">مجله</a>
@@ -359,134 +362,241 @@
            ================================================================ -->
       <section class="hero-section" id="floor-0" data-floor="0">
         <div class="studio-shell">
-          <!-- Split Giant Editorial Display Above the Lavender Stage -->
-          <div class="hero-split-banner" aria-hidden="true">
+          <!-- Split Giant Editorial Display Above the Lavender Stage (Syncs with Active Banner Slide) -->
+          <div class="hero-split-banner" id="hero-split-banner" aria-hidden="true">
             <div class="split-wing wing-start">
-              <span class="split-sub" data-i18n="hero.splitStartTop">کارهای تکراری را</span>
-              <span class="split-big" data-i18n="hero.splitStartBig">هوشمند</span>
+              <span class="split-sub" id="hero-split-start-top" data-i18n="hero.splitStartTop">کارهای تکراری را</span>
+              <span class="split-big" id="hero-split-start-big" data-i18n="hero.splitStartBig">هوشمند</span>
             </div>
             <div class="split-spacer"></div>
             <div class="split-wing wing-end">
               <span class="split-sub-row">
-                <span class="split-sub" data-i18n="hero.splitEndTop">آینده کسب‌وکارت را</span>
+                <span class="split-sub" id="hero-split-end-top" data-i18n="hero.splitEndTop">آینده کسب‌وکارت را</span>
                 <svg class="spark-star" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 1L14.4 9.6L23 12L14.4 14.4L12 23L9.6 14.4L1 12L9.6 9.6L12 1Z" />
                 </svg>
               </span>
-              <span class="split-big" data-i18n="hero.splitEndBig">خودکار کن</span>
+              <span class="split-big" id="hero-split-end-big" data-i18n="hero.splitEndBig">خودکار کن</span>
             </div>
           </div>
 
-          <!-- Signature Rounded Velvet-Lavender Hero Card with 3D Centerpiece Popping Out -->
-          <div class="hero-purple-stage" id="hero-purple-stage">
+          <!-- Signature Rounded Velvet-Lavender Hero Card (Auto-Switching 2-Slide Stage) -->
+          <div class="hero-purple-stage" id="hero-purple-stage" data-active-slide="0">
             <!-- Subtle Organic Tonal Blobs Clipped Inside Rounded Stage -->
             <div class="stage-bg-clip" aria-hidden="true">
               <div class="stage-blob blob-1"></div>
               <div class="stage-blob blob-2"></div>
             </div>
 
-            <!-- Column 1: Ultra-Concise Slogan + Jet-Black Pill CTA -->
+            <!-- Column 1: Stacked Auto-Switching Copy Layers -->
             <div class="hero-stage-copy">
-              <div class="stage-eyebrow">
-                <span class="eyebrow-spark" aria-hidden="true">✦</span>
-                <span data-i18n="hero.eyebrow">نسل جدید هوش مصنوعی</span>
-              </div>
+              <!-- Slide 0: B2B AI Automation -->
+              <div class="hero-slide-panel is-active" data-hero-slide="0">
+                <div class="stage-eyebrow">
+                  <span class="eyebrow-spark" aria-hidden="true">✦</span>
+                  <span data-i18n="hero.eyebrow">نسل جدید هوش مصنوعی</span>
+                </div>
 
-              <h1 class="stage-h1" id="hero-title" data-i18n="hero.title">
-                کارهای تکراری را به هوش مصنوعی بسپارید.
-              </h1>
+                <h1 class="stage-h1" id="hero-title" data-i18n="hero.title">
+                  کارهای تکراری را به هوش مصنوعی بسپارید.
+                </h1>
 
-              <p class="stage-slogan" data-i18n="hero.slogan">
-                کم‌هزینه‌تر. سریع‌تر. ۲۴ ساعته هوشمند.
-              </p>
+                <p class="stage-slogan" data-i18n="hero.slogan">
+                  کم‌هزینه‌تر. سریع‌تر. ۲۴ ساعته هوشمند.
+                </p>
 
-              <div class="hero-cta-group">
-                <button type="button" class="pill-btn-dark" id="hero-explore-btn">
-                  <span data-i18n="hero.primaryCta">مشاهده خدمات</span>
-                  <span class="pill-arrow-circle" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
+                <div class="hero-cta-group">
+                  <button type="button" class="pill-btn-dark" id="hero-explore-btn">
+                    <span data-i18n="hero.primaryCta">مشاهده خدمات</span>
+                    <span class="pill-arrow-circle" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </span>
+                  </button>
+
+                  <a href="./live-demo.html" class="pill-btn-frosted" data-i18n="hero.secondaryCta">
+                    تست زنده هوش‌آوا
+                  </a>
+                </div>
+
+                <a
+                  href="https://t.me/hoshyar_helpbot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="stage-trust-pill"
+                >
+                  <span class="trust-avatar-dot" aria-hidden="true"></span>
+                  <span class="trust-pill-copy">
+                    <strong data-i18n="hero.trustTitle">ربات فعال تلگرام</strong>
+                    <small data-i18n="hero.trustSub">همین الان <bdi dir="ltr">@hoshyar_helpbot</bdi> را امتحان کنید</small>
                   </span>
-                </button>
-
-                <a href="./live-demo.html" class="pill-btn-frosted" data-i18n="hero.secondaryCta">
-                  تست زنده هوش‌آوا
                 </a>
               </div>
 
-              <!-- Real Trust Badge Pill (No Fake Numbers!) -->
-              <a
-                href="https://t.me/hoshyar_helpbot"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="stage-trust-pill"
-              >
-                <span class="trust-avatar-dot" aria-hidden="true"></span>
-                <span class="trust-pill-copy">
-                  <strong data-i18n="hero.trustTitle">ربات فعال تلگرام</strong>
-                  <small data-i18n="hero.trustSub">همین الان <bdi dir="ltr">@hoshyar_helpbot</bdi> را امتحان کنید</small>
-                </span>
-              </a>
+              <!-- Slide 1: AI Tools Store ("جعبه ابزارتو پر کن") -->
+              <div class="hero-slide-panel" data-hero-slide="1" aria-hidden="true">
+                <div class="stage-eyebrow">
+                  <span class="eyebrow-spark" aria-hidden="true">✦</span>
+                  <span data-i18n="heroStore.eyebrow">خرید ابزارهای هوش مصنوعی</span>
+                </div>
+
+                <h2 class="stage-h1" data-i18n="heroStore.title">
+                  جعبه ابزارتو پر کن!
+                </h2>
+
+                <p class="stage-slogan" data-i18n="heroStore.slogan">
+                  خرید ابزارهای هوش مصنوعی — از ChatGPT و جمینای تا کلود، کرسر و Veo 3؛ وارد فروشگاه شو، ابزارت رو بردار و کارت رو ۱۰ برابر سریع‌تر کن!
+                </p>
+
+                <div class="hero-cta-group">
+                  <a href="./shop.html" class="pill-btn-dark">
+                    <span data-i18n="heroStore.primaryCta">ورود به فروشگاه و خرید</span>
+                    <span class="pill-arrow-circle" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </span>
+                  </a>
+
+                  <a
+                    href="https://t.me/hoshyar_helpbot?start=shop"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="pill-btn-frosted"
+                    data-i18n="heroStore.secondaryCta"
+                  >
+                    سفارش سریع در تلگرام
+                  </a>
+                </div>
+
+                <a href="./shop.html" class="stage-trust-pill">
+                  <span class="trust-avatar-dot" aria-hidden="true"></span>
+                  <span class="trust-pill-copy">
+                    <strong data-i18n="heroStore.trustTitle">پرداخت کارت‌به‌کارت و کریپتو</strong>
+                    <small data-i18n="heroStore.trustSub">پشتیبانی از ریالی، USDT (ERC20 / BEP20) و USDC</small>
+                  </span>
+                </a>
+              </div>
             </div>
 
-            <!-- Column 2 (Center): 3D Pop-Out Sculpted AI Robot Breaking Out Over Top Edge -->
+            <!-- Column 2 (Center): Dual Stacked 3D Pop-Out Characters -->
             <div class="hero-centerpiece-wrap" id="hero-centerpiece">
               <img
                 src="./assets/studio/hero-robot-3d.webp"
                 alt="ربات سه‌بعدی هوش‌یار سازمانی"
-                class="hero-robot-img"
+                class="hero-robot-img hero-robot-layer is-active"
+                data-hero-robot="0"
                 width="758"
                 height="1006"
                 decoding="async"
                 fetchpriority="high"
               />
+              <img
+                src="./assets/studio/hero-store-3d.webp"
+                alt="ربات سه‌بعدی فروشگاه ابزارهای هوش مصنوعی هوش‌یار"
+                class="hero-robot-img hero-robot-layer"
+                data-hero-robot="1"
+                width="758"
+                height="1006"
+                decoding="async"
+              />
             </div>
 
-            <!-- Column 3: Minimal Feature Micro-Icons + Crisp White Featured Mini-Card -->
+            <!-- Column 3: Stacked Opposite Side Pillars & Featured Card -->
             <div class="hero-stage-side">
-              <div class="stage-micro-pillars" aria-label="ویژگی‌های کلیدی">
-                <div class="micro-pillar">
-                  <span class="micro-ico" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                  </span>
-                  <span data-i18n="hero.p1">پاسخ ۲۴ ساعته</span>
+              <!-- Slide 0 Side -->
+              <div class="hero-side-panel is-active" data-hero-side="0">
+                <div class="stage-micro-pillars" aria-label="ویژگی‌های کلیدی">
+                  <div class="micro-pillar">
+                    <span class="micro-ico" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                    </span>
+                    <span data-i18n="hero.p1">پاسخ ۲۴ ساعته</span>
+                  </div>
+                  <div class="micro-pillar">
+                    <span class="micro-ico" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6" />
+                        <polyline points="8 6 2 12 8 18" />
+                      </svg>
+                    </span>
+                    <span data-i18n="hero.p2">خودکارسازی</span>
+                  </div>
+                  <div class="micro-pillar">
+                    <span class="micro-ico" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                      </svg>
+                    </span>
+                    <span data-i18n="hero.p3">صوت زنده</span>
+                  </div>
                 </div>
-                <div class="micro-pillar">
-                  <span class="micro-ico" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="16 18 22 12 16 6" />
-                      <polyline points="8 6 2 12 8 18" />
-                    </svg>
-                  </span>
-                  <span data-i18n="hero.p2">خودکارسازی</span>
-                </div>
-                <div class="micro-pillar">
-                  <span class="micro-ico" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                    </svg>
-                  </span>
-                  <span data-i18n="hero.p3">صوت زنده</span>
+
+                <div class="featured-mini-wrap">
+                  <span class="featured-mini-label" data-i18n="hero.featuredLabel">پرفروش‌ترین شروع</span>
+                  <button type="button" class="featured-mini-card" id="hero-featured-card" data-open-detail="1">
+                    <span class="featured-mini-img">
+                      <img src="./assets/studio/cover-01-telegram.webp" alt="دستیار هوشمند تلگرام" loading="eager" decoding="async" />
+                    </span>
+                    <strong data-i18n="hero.featuredTitle">دستیار هوشمند تلگرام</strong>
+                    <small data-i18n="hero.featuredSub">پاسخ، سفارش و پنل مدیریت</small>
+                    <span class="featured-price-pill" data-i18n="hero.featuredPrice">از ۱۸ میلیون تومان</span>
+                  </button>
                 </div>
               </div>
 
-              <!-- Crisp White Floating Mini-Card (Mirrors NEXORA "Featured Look" Card!) -->
-              <div class="featured-mini-wrap">
-                <span class="featured-mini-label" data-i18n="hero.featuredLabel">پرفروش‌ترین شروع</span>
-                <button type="button" class="featured-mini-card" id="hero-featured-card" data-open-detail="1">
-                  <span class="featured-mini-img">
-                    <img src="./assets/studio/cover-01-telegram.webp" alt="دستیار هوشمند تلگرام" loading="eager" decoding="async" />
-                  </span>
-                  <strong data-i18n="hero.featuredTitle">دستیار هوشمند تلگرام</strong>
-                  <small data-i18n="hero.featuredSub">پاسخ، سفارش و پنل مدیریت</small>
-                  <span class="featured-price-pill" data-i18n="hero.featuredPrice">از ۱۸ میلیون تومان</span>
-                </button>
+              <!-- Slide 1 Side (Store Highlight Card) -->
+              <div class="hero-side-panel" data-hero-side="1" aria-hidden="true">
+                <div class="stage-micro-pillars" aria-label="مزایای فروشگاه هوش‌یار">
+                  <div class="micro-pillar">
+                    <span class="micro-ico" aria-hidden="true">💳</span>
+                    <span data-i18n="heroStore.p1">کارت‌به‌کارت</span>
+                  </div>
+                  <div class="micro-pillar">
+                    <span class="micro-ico" aria-hidden="true">💎</span>
+                    <span data-i18n="heroStore.p2">USDT / USDC</span>
+                  </div>
+                  <div class="micro-pillar">
+                    <span class="micro-ico" aria-hidden="true">⚡</span>
+                    <span data-i18n="heroStore.p3">۳۷+ ابزار AI</span>
+                  </div>
+                </div>
+
+                <div class="featured-mini-wrap">
+                  <span class="featured-mini-label" data-i18n="heroStore.featuredLabel">فروشگاه ابزارهای AI</span>
+                  <a href="./shop.html" class="featured-mini-card featured-store-card">
+                    <span class="featured-mini-img featured-store-thumb">
+                      <span class="store-chip-stack" aria-hidden="true">
+                        <span>ChatGPT</span>
+                        <span>Gemini</span>
+                        <span>Claude</span>
+                        <span>Cursor</span>
+                      </span>
+                    </span>
+                    <strong data-i18n="heroStore.featuredTitle">جعبه ابزار هوش مصنوعی</strong>
+                    <small data-i18n="heroStore.featuredSub">خرید اکانت‌های پرمیوم با پشتیبانی تلگرام</small>
+                    <span class="featured-price-pill" data-i18n="heroStore.featuredPrice">مشاهده و خرید ←</span>
+                  </a>
+                </div>
               </div>
+            </div>
+
+            <!-- Auto-Switching Banner Controls (Bottom Center Bar) -->
+            <div class="hero-banner-switcher" role="tablist" aria-label="تعویض بنر صفحه اصلی">
+              <button type="button" class="banner-tab is-active" data-banner-go="0" role="tab" aria-selected="true">
+                <span class="banner-tab-label" data-i18n="heroSwitcher.tab0">۰۱ اتوماسیون سازمانی</span>
+                <span class="banner-tab-bar"><span></span></span>
+              </button>
+              <button type="button" class="banner-tab" data-banner-go="1" role="tab" aria-selected="false">
+                <span class="banner-tab-label" data-i18n="heroSwitcher.tab1">۰۲ فروشگاه ابزارهای AI</span>
+                <span class="banner-tab-bar"><span></span></span>
+              </button>
             </div>
           </div>
         </div>

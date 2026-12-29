@@ -516,8 +516,8 @@
         width: min(492px, calc(100% - 20px));
         z-index: 40;
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 4px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 3px;
         padding: 6px;
         border-radius: 22px;
         background: var(--glass-strong);
@@ -532,20 +532,20 @@
         background: transparent;
         color: var(--ink-2);
         border-radius: 16px;
-        padding: 7px 4px;
+        padding: 7px 2px;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 2px;
         font: inherit;
-        font-size: 0.69rem;
+        font-size: 0.65rem;
         font-weight: 700;
         cursor: pointer;
         transition: background-color 180ms ease, color 180ms ease;
       }
 
       .tab-btn span.ico {
-        font-size: 1.08rem;
+        font-size: 1.05rem;
         line-height: 1;
       }
 
@@ -556,6 +556,84 @@
 
       [data-theme='dark'] .tab-btn.is-active {
         color: #061414;
+      }
+
+      .mini-shop-search {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--glass-strong);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.84rem;
+        margin-bottom: 10px;
+      }
+      .mini-shop-cats {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .mini-cat-btn {
+        border: 1px solid var(--border);
+        background: var(--glass);
+        color: var(--ink-2);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .mini-cat-btn.is-active {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #ffffff;
+      }
+      .mini-pay-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .mini-pay-btn {
+        padding: 9px 10px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--glass);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .mini-pay-btn.is-active {
+        border-color: var(--teal);
+        background: rgba(15, 118, 110, 0.16);
+      }
+      .mini-plan-btn {
+        width: 100%;
+        text-align: right;
+        padding: 9px 11px;
+        margin-top: 6px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--glass);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.77rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .mini-plan-btn.is-active {
+        border-color: var(--teal);
+        background: rgba(15, 118, 110, 0.16);
       }
     </style>
   </head>
@@ -693,6 +771,19 @@
           </form>
         </div>
       </section>
+      <!-- TAB 5: AI TOOLS STORE -->
+      <section id="view-shop" hidden>
+        <div class="glass-card" style="margin-bottom:12px;">
+          <span class="srv-tag">✦ جعبه ابزارتو پر کن</span>
+          <h3 style="margin-top:6px;">فروشگاه خرید ابزارهای هوش مصنوعی</h3>
+          <p style="font-size:0.8rem;margin-top:4px;">پرداخت <b>کارت‌به‌کارت</b> یا <b>کریپتو</b> (فقط <b>USDT</b> روی <b>ERC20 / BEP20</b> و <b>USDC</b>) — سفارش ثبت می‌شود و ادمین شماره کارت یا ولت را برایتان می‌فرستد.</p>
+        </div>
+
+        <input type="search" id="tg-shop-search" class="mini-shop-search" placeholder="جستجو: ChatGPT، جمینای، کلود، کرسر، Veo 3…" />
+        <div class="mini-shop-cats" id="tg-shop-cats"></div>
+        <div id="tg-shop-checkout" class="glass-card" hidden style="margin-bottom:12px;border:1.5px solid var(--teal);"></div>
+        <div id="tg-shop-list"></div>
+      </section>
     </div>
 
     <!-- Bottom Tab Bar -->
@@ -700,6 +791,10 @@
       <button type="button" class="tab-btn is-active" data-tab="services">
         <span class="ico">✨</span>
         <span id="tab-lbl-services">خدمات</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="shop">
+        <span class="ico">🛒</span>
+        <span id="tab-lbl-shop">فروشگاه AI</span>
       </button>
       <button type="button" class="tab-btn" data-tab="roi">
         <span class="ico">⚡</span>
@@ -783,7 +878,7 @@
           lblChallenge: 'نیاز اصلی شما چیه؟',
           submit: 'ارسال درخواست گپ رایگان',
           sending: 'در حال ارسال...',
-          tabs: { services: 'خدمات', roi: 'صرفه‌جویی', cases: 'نمونه‌ها', book: 'گپ رایگان' },
+          tabs: { services: 'خدمات', shop: 'فروشگاه', roi: 'صرفه‌جویی', cases: 'نمونه‌ها', book: 'گپ رایگان' },
           errInvalid: 'لطفاً همه‌ی فیلدها رو کامل و درست پر کن (شماره تماس معتبر و توضیح حداقل ۱۰ حرف).',
           errNet: 'خطا در اتصال. دوباره امتحان کن یا همینجا تو چت ربات پیام بده.',
           okMsg: 'عالی! درخواستت با کد {ref} مستقیم به گروه مدیریت ارسال شد 🙌',
@@ -842,7 +937,7 @@
           lblChallenge: 'What would you like help with first?',
           submit: 'Send Free Chat Request',
           sending: 'Sending...',
-          tabs: { services: 'Services', roi: 'Savings', cases: 'Cases', book: 'Free Chat' },
+          tabs: { services: 'Services', shop: 'AI Store', roi: 'Savings', cases: 'Cases', book: 'Free Chat' },
           errInvalid: 'Please complete all fields (valid phone/email & at least 10 characters describing your need).',
           errNet: 'Connection error. Please retry or message us directly in the bot chat.',
           okMsg: 'Awesome! Sent straight to our team with ref {ref} 🙌',
@@ -855,7 +950,7 @@
       }
 
       function switchTab(tab) {
-        ['services', 'roi', 'cases', 'book'].forEach((id) => {
+        ['services', 'shop', 'roi', 'cases', 'book'].forEach((id) => {
           document.getElementById(`view-${id}`).hidden = id !== tab;
         });
         document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -1086,6 +1181,192 @@
       });
 
       render();
+
+      /* ================= MINI-APP AI TOOLS STORE ================= */
+      const SHOP_API_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/shop-order';
+      const miniShop = { data: null, cat: 'all', q: '', prod: null, planIdx: 0, pay: 'card', coin: 'USDT', net: 'BEP20' };
+
+      function renderMiniShopCats() {
+        const el = document.getElementById('tg-shop-cats');
+        if (!el || !miniShop.data) return;
+        el.innerHTML = miniShop.data.categories
+          .map((c) => `<button type="button" class="mini-cat-btn ${miniShop.cat === c.id ? 'is-active' : ''}" data-mcat="${c.id}">${c.fa}</button>`)
+          .join('');
+        el.querySelectorAll('[data-mcat]').forEach((b) => {
+          b.addEventListener('click', () => {
+            miniShop.cat = b.dataset.mcat;
+            renderMiniShopCats();
+            renderMiniShopList();
+          });
+        });
+      }
+
+      function renderMiniCheckout() {
+        const box = document.getElementById('tg-shop-checkout');
+        if (!box) return;
+        const p = miniShop.prod;
+        if (!p) {
+          box.hidden = true;
+          return;
+        }
+        const plans = p.plans?.length ? p.plans : [{ name: p.title, priceToman: p.priceToman, priceUsd: p.priceUsd }];
+        const plan = plans[miniShop.planIdx] || plans[0];
+        const tgUser = tg?.initDataUnsafe?.user;
+        const defName = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : '';
+        const defContact = tgUser?.username ? `@${tgUser.username}` : '';
+
+        box.hidden = false;
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>🛒 ${p.title}</strong>
+            <button type="button" id="tg-close-checkout" style="border:0;background:transparent;color:var(--ink);font-size:1.2rem;cursor:pointer;">×</button>
+          </div>
+          <div style="margin-top:8px;">
+            ${plans.map((pl, i) => `
+              <button type="button" class="mini-plan-btn ${i === miniShop.planIdx ? 'is-active' : ''}" data-mplan="${i}">
+                <span>${pl.name}</span>
+                <strong>${Number(pl.priceToman).toLocaleString('fa-IR')} ت · $${pl.priceUsd}</strong>
+              </button>`).join('')}
+          </div>
+          <div class="mini-pay-row">
+            <button type="button" class="mini-pay-btn ${miniShop.pay === 'card' ? 'is-active' : ''}" data-mpay="card">💳 کارت‌به‌کارت</button>
+            <button type="button" class="mini-pay-btn ${miniShop.pay === 'crypto' ? 'is-active' : ''}" data-mpay="crypto">💎 کریپتو (USDT / USDC)</button>
+          </div>
+          ${miniShop.pay === 'crypto' ? `
+            <div class="mini-pay-row">
+              <button type="button" class="mini-pay-btn ${miniShop.coin === 'USDT' ? 'is-active' : ''}" data-mcoin="USDT">💵 USDT</button>
+              <button type="button" class="mini-pay-btn ${miniShop.coin === 'USDC' ? 'is-active' : ''}" data-mcoin="USDC">🔵 USDC</button>
+            </div>
+            ${miniShop.coin === 'USDT' ? `
+              <div class="mini-pay-row">
+                <button type="button" class="mini-pay-btn ${miniShop.net === 'BEP20' ? 'is-active' : ''}" data-mnet="BEP20">🟡 شبکه BEP20</button>
+                <button type="button" class="mini-pay-btn ${miniShop.net === 'ERC20' ? 'is-active' : ''}" data-mnet="ERC20">🔷 شبکه ERC20</button>
+              </div>
+              <p style="font-size:0.73rem;margin-top:6px;color:var(--ink-2);">⚠️ تتر (USDT) فقط روی شبکه‌های ERC20 و BEP20 دریافت می‌شود.</p>
+            ` : ''}
+          ` : ''}
+          <div style="display:grid;gap:8px;margin-top:10px;">
+            <input type="text" id="tg-ord-name" class="mini-shop-search" style="margin:0" value="${defName}" placeholder="نام شما *" />
+            <input type="text" id="tg-ord-contact" class="mini-shop-search" style="margin:0" value="${defContact}" placeholder="آیدی تلگرام یا شماره تماس *" />
+            <button type="button" class="btn-primary" id="tg-ord-submit">ثبت سفارش (${miniShop.pay === 'card' ? Number(plan.priceToman).toLocaleString('fa-IR') + ' تومان' : '$' + plan.priceUsd + ' ' + miniShop.coin})</button>
+            <div id="tg-ord-msg" class="form-msg" hidden></div>
+          </div>
+        `;
+
+        document.getElementById('tg-close-checkout').onclick = () => {
+          miniShop.prod = null;
+          renderMiniCheckout();
+        };
+        box.querySelectorAll('[data-mplan]').forEach((b) => {
+          b.onclick = () => { miniShop.planIdx = Number(b.dataset.mplan); renderMiniCheckout(); };
+        });
+        box.querySelectorAll('[data-mpay]').forEach((b) => {
+          b.onclick = () => { miniShop.pay = b.dataset.mpay; renderMiniCheckout(); };
+        });
+        box.querySelectorAll('[data-mcoin]').forEach((b) => {
+          b.onclick = () => { miniShop.coin = b.dataset.mcoin; renderMiniCheckout(); };
+        });
+        box.querySelectorAll('[data-mnet]').forEach((b) => {
+          b.onclick = () => { miniShop.net = b.dataset.mnet; renderMiniCheckout(); };
+        });
+        document.getElementById('tg-ord-submit').onclick = async () => {
+          const msgEl = document.getElementById('tg-ord-msg');
+          const btn = document.getElementById('tg-ord-submit');
+          const customerName = document.getElementById('tg-ord-name').value.trim();
+          const contact = document.getElementById('tg-ord-contact').value.trim();
+          if (customerName.length < 2 || contact.length < 4) {
+            msgEl.className = 'form-msg is-err';
+            msgEl.textContent = 'نام و آیدی تلگرام یا شماره تماس را وارد کنید.';
+            msgEl.hidden = false;
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'در حال ثبت سفارش…';
+          try {
+            const r = await fetch(SHOP_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                productSlug: p.slug,
+                productTitle: p.title,
+                planName: plan.name,
+                priceToman: plan.priceToman,
+                priceUsd: plan.priceUsd,
+                paymentMethod: miniShop.pay,
+                cryptoCoin: miniShop.pay === 'crypto' ? miniShop.coin : '',
+                cryptoNetwork: miniShop.pay === 'crypto' && miniShop.coin === 'USDT' ? miniShop.net : '',
+                customerName,
+                contact,
+                telegramChatId: tg?.initDataUnsafe?.user?.id || '',
+                source: 'telegram_miniapp',
+              }),
+            });
+            const d = await r.json();
+            if (!r.ok || !d.ok) throw new Error('err');
+            msgEl.className = 'form-msg is-ok';
+            msgEl.textContent = `✅ سفارش با کد ${d.orderId} ثبت شد! ادمین الان شماره کارت یا آدرس ولت را برایتان ارسال می‌کند.`;
+            msgEl.hidden = false;
+            tg?.HapticFeedback?.notificationOccurred?.('success');
+          } catch {
+            msgEl.className = 'form-msg is-err';
+            msgEl.textContent = 'خطا در ارسال؛ لطفاً مستقیماً در چت ربات سفارش بدهید.';
+            msgEl.hidden = false;
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'ثبت سفارش مجدد';
+          }
+        };
+      }
+
+      function renderMiniShopList() {
+        const listEl = document.getElementById('tg-shop-list');
+        if (!listEl || !miniShop.data) return;
+        const q = miniShop.q.trim().toLowerCase();
+        const items = miniShop.data.products.filter((p) => {
+          if (miniShop.cat !== 'all' && p.category !== miniShop.cat) return false;
+          if (!q) return true;
+          return `${p.title} ${p.brand} ${p.categoryFa} ${p.description}`.toLowerCase().includes(q);
+        });
+        listEl.innerHTML = items.map((p) => `
+          <article class="glass-card" style="margin-bottom:10px;">
+            <div class="srv-top">
+              <span class="srv-tag">${p.brand} · ${p.duration}</span>
+              <span style="font-size:0.75rem;color:var(--teal);font-weight:800;">$${p.priceUsd}</span>
+            </div>
+            <h3 style="font-size:0.9rem;">${p.title}</h3>
+            <p style="font-size:0.76rem;">${p.description}</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
+              <strong style="font-size:0.86rem;">${Number(p.priceToman).toLocaleString('fa-IR')} تومان</strong>
+              <button type="button" class="srv-action" data-mopen="${p.slug}"><span>انتخاب و خرید</span></button>
+            </div>
+          </article>
+        `).join('');
+        listEl.querySelectorAll('[data-mopen]').forEach((b) => {
+          b.onclick = () => {
+            miniShop.prod = miniShop.data.products.find((x) => x.slug === b.dataset.mopen);
+            miniShop.planIdx = 0;
+            renderMiniCheckout();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+        });
+      }
+
+      document.getElementById('tg-shop-search')?.addEventListener('input', (e) => {
+        miniShop.q = e.target.value;
+        renderMiniShopList();
+      });
+
+      fetch('../data/shop.json', { cache: 'no-cache' })
+        .then((r) => r.json())
+        .then((d) => {
+          miniShop.data = d;
+          renderMiniShopCats();
+          renderMiniShopList();
+        })
+        .catch(() => {});
+
+      const initialTab = new URLSearchParams(window.location.search).get('tab');
+      if (initialTab === 'shop') switchTab('shop');
     </script>
   </body>
 </html>

@@ -65,6 +65,7 @@ export function mountSiteShell(activePage = 'home') {
 
           <nav class="main-nav" aria-label="Main navigation">
             <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+            <a href="./shop.html" class="${activePage === 'shop' ? 'is-active' : ''}" data-i18n="nav.shop">فروشگاه AI</a>
             <a href="./service.html?id=automation" class="${activePage === 'service' ? 'is-active' : ''}" data-i18n="nav.services">خدمات</a>
             <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کارها</a>
             <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها</a>
@@ -128,6 +129,7 @@ export function mountSiteShell(activePage = 'home') {
                 <p class="drawer-group-title" data-i18n="nav.drawerMoreGroup">بخش‌های سایت</p>
                 <div class="drawer-links">
                   <a href="./" class="${activePage === 'home' ? 'is-active' : ''}" data-i18n="nav.home">خانه</a>
+                  <a href="./shop.html" class="${activePage === 'shop' ? 'is-active' : ''}" data-i18n="nav.shop">فروشگاه AI</a>
                   <a href="./cases.html" class="${activePage === 'cases' ? 'is-active' : ''}" data-i18n="nav.cases">نمونه‌کارها</a>
                   <a href="./pricing.html" class="${activePage === 'pricing' ? 'is-active' : ''}" data-i18n="nav.pricing">تعرفه‌ها</a>
                   <a href="./blog.html" data-i18n="nav.journal">مجله</a>
