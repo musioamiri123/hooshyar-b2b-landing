@@ -15,29 +15,29 @@ export const BOT_DECKS = {
     dragCue: 'کجا بریم؟ هرجا بذاری می‌مونم!',
     floors: {
       0: [
-        { tag: 'راهنمای برج', text: 'اسکرول کن، بیا به عمق کارخانه ما ↓', action: { type: 'floor', floor: 1 } },
-        { tag: 'تعاملی', text: 'منو بگیر و هرجای صفحه بکش!', action: null },
-        { tag: 'کاورها', text: 'روی هر کاور بزن تا جزئیاتش باز شه', action: { type: 'floor', floor: 1 } },
+        { tag: 'خوش اومدی!', text: 'بیا پایین‌تر، ببین چه کارهایی برات انجام می‌دیم ↓', action: { type: 'floor', floor: 1 } },
+        { tag: 'فروشگاه AI', text: 'جعبه ابزارتو پر کن! ۳۷+ اکانت آماده اینجاست', action: { type: 'link', href: './shop.html' } },
+        { tag: 'مشاور شغل', text: 'شغلتو بگو، هوش مصنوعی ابزارشو بهت می‌گه!', action: { type: 'link', href: './ai-advisor.html' } },
       ],
       1: [
-        { tag: 'طبقه ۰۱', text: 'ربات ۲۴ ساعته تلگرام، از ۱۸ میلیون', action: { type: 'detail', floor: 1 } },
-        { tag: 'نمونه واقعی', text: 'روی کاور بزن، جزئیات و دمو رو ببین', action: { type: 'detail', floor: 1 } },
+        { tag: 'ربات تلگرام', text: 'پاسخ‌گوی ۲۴ ساعته تلگرام، شروع از ۱۸ میلیون', action: { type: 'detail', floor: 1 } },
+        { tag: 'بزن روش', text: 'روی کارت بزن تا ببینی دقیقاً چطور کار می‌کنه', action: { type: 'detail', floor: 1 } },
       ],
       2: [
-        { tag: 'طبقه ۰۲', text: 'خداحافظی با اکسل و کار تکراری', action: { type: 'detail', floor: 2 } },
-        { tag: 'اتوماسیون', text: 'گزارش‌ها خودکار میان روی گوشی مدیر', action: { type: 'detail', floor: 2 } },
+        { tag: 'اتوماسیون', text: 'از اکسل‌کاری و کارهای تکراری راحت شو', action: { type: 'detail', floor: 2 } },
+        { tag: 'گزارش خودکار', text: 'گزارش‌ها خودشون میان رو گوشی مدیر', action: { type: 'detail', floor: 2 } },
       ],
       3: [
-        { tag: 'طبقه ۰۳', text: 'اینجا منم! زنده باهام حرف بزن', action: { type: 'link', href: './live-demo.html' } },
-        { tag: 'دموی صوتی', text: 'تست رایگان در مرورگر، بدون نصب', action: { type: 'link', href: './live-demo.html' } },
+        { tag: 'هوش‌آوا', text: 'اینجا منم! بیا زنده باهام حرف بزن', action: { type: 'link', href: './live-demo.html' } },
+        { tag: 'تست رایگان', text: 'بدون نصب، مستقیم تو مرورگر تستش کن', action: { type: 'link', href: './live-demo.html' } },
       ],
       4: [
-        { tag: 'طبقه ۰۴', text: 'ویدیوی تبلیغاتی + آموزش عملی تیم', action: { type: 'detail', floor: 4 } },
-        { tag: 'استودیو AI', text: 'روی کاور بزن و جزئیات رو ببین', action: { type: 'detail', floor: 4 } },
+        { tag: 'ویدیو و آموزش', text: 'هم تیزر خفن می‌سازیم هم تیمتو آموزش می‌دیم', action: { type: 'detail', floor: 4 } },
+        { tag: 'جزئیات', text: 'روی کارت بزن تا جزئیاتش رو ببینی', action: { type: 'detail', floor: 4 } },
       ],
       5: [
-        { tag: 'طبقه ۰۵', text: 'مشاوره رایگان؛ از همین‌جا شروع کن!', action: { type: 'consult' } },
-        { tag: 'شروع سریع', text: 'یا مستقیم در تلگرام باهام چت کن', action: { type: 'link', href: 'https://t.me/hoshyar_helpbot', external: true } },
+        { tag: 'شروع کن', text: 'یه گپ رایگان ۳۰ دقیقه‌ای بزنیم!', action: { type: 'consult' } },
+        { tag: 'تلگرام', text: 'یا همین الان تو تلگرام باهام چت کن', action: { type: 'link', href: 'https://t.me/hoshyar_helpbot', external: true } },
       ],
     },
   },
