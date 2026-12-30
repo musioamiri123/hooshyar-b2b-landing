@@ -1117,6 +1117,144 @@ textarea {
   color: var(--text);
 }
 
+.order-feedback.is-warn {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: var(--text);
+}
+
+.order-feedback a {
+  color: var(--lavender-deep);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+:root[data-theme='dark'] .order-feedback a {
+  color: #c5b6ff;
+}
+
+/* Direct Zibal Online Gateway Extensions */
+.pay-methods-zibal .pay-btn-wide {
+  grid-column: 1 / -1;
+}
+
+.zibal-checkout-form {
+  margin-top: 14px;
+}
+
+.field-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-wrap span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.btn-zibal-pay {
+  width: 100%;
+  background: linear-gradient(135deg, #11131a, #241f3d);
+  color: #ffffff;
+  padding: 14px 20px;
+  border-radius: 16px;
+  font-size: 0.96rem;
+  box-shadow: 0 12px 26px rgba(17, 19, 26, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.btn-zibal-pay:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(91, 71, 170, 0.32);
+}
+
+:root[data-theme='dark'] .btn-zibal-pay {
+  background: linear-gradient(135deg, #9a87e8, #7b68c8);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(123, 104, 200, 0.35);
+}
+
+.plan-option.is-out {
+  opacity: 0.62;
+}
+
+.plan-stock-pill {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+}
+
+:root[data-theme='dark'] .plan-stock-pill {
+  color: #fca5a5;
+}
+
+/* Verified Payment Receipt Banner (Return from Zibal) */
+.payment-result-banner {
+  margin: 18px 0 6px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 16px 36px rgba(24, 18, 56, 0.08);
+}
+
+.payment-result-banner.is-success {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), var(--surface));
+}
+
+.payment-result-banner.is-failed {
+  border-color: rgba(239, 68, 68, 0.42);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), var(--surface));
+}
+
+.payment-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.payment-result-head h2 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.payment-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 10px 0 14px;
+}
+
+.payment-result-meta strong,
+.payment-result-meta code {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.payment-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .order-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* FAQ & Footer */
 .shop-faq {
   background: var(--surface);

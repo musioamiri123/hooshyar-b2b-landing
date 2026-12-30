@@ -389,6 +389,15 @@ async function main() {
       continue;
     }
 
+    if (prod.jetProductId !== cfg.parentId) {
+      prod.jetProductId = cfg.parentId;
+      stockChangedCount++;
+    }
+    if (parentLive.permalink && prod.jetUrl !== parentLive.permalink) {
+      prod.jetUrl = parentLive.permalink;
+      stockChangedCount++;
+    }
+
     for (const plan of prod.plans || []) {
       checkedPlans++;
       const sourceId = cfg.type === 'variable' ? cfg.plans?.[plan.id] : cfg.parentId;
@@ -396,6 +405,11 @@ async function main() {
       if (!liveItem) {
         console.warn(`[sync] Missing live item ID ${sourceId} for ${prod.slug}/${plan.id}`);
         continue;
+      }
+
+      if (plan.jetVariationId !== sourceId) {
+        plan.jetVariationId = sourceId;
+        stockChangedCount++;
       }
 
       matchedPlans++;

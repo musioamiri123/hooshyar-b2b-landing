@@ -10,6 +10,14 @@
  *    - Hybrid Voice + Text replies with smart per-user daily TTS quota guard
  */
 
+import {
+  getZibalBridgeConfig,
+  handleZibalCreateApi,
+  handleZibalWebhookApi,
+  handleZibalStatusApi,
+  handleOwnerZibalPing,
+} from './zibal-bridge.js';
+
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_VOICE_BODY_BYTES = 2.5 * 1024 * 1024;
 const MAX_HISTORY_TURNS = 10;
@@ -44,6 +52,10 @@ const CRM_STATUS_META = {
 const CRYPTO_MIN_USD = 10;
 
 const ORDER_STATUS_META = {
+  zibal_pending: { emoji: '⏳', label: 'در انتظار پرداخت در درگاه زیبال' },
+  zibal_paid: { emoji: '✅', label: 'پرداخت آنلاین موفق (تأییدشده در زیبال) — آماده تحویل' },
+  zibal_bridge_pending: { emoji: '🟡', label: 'سفارش آنلاین ثبت شد (در انتظار فعال‌سازی پل زیبال)' },
+  zibal_failed: { emoji: '❌', label: 'پرداخت درگاه زیبال ناموفق بود' },
   awaiting_receipt: { emoji: '⏳', label: 'در انتظار ارسال اسکرین‌شات پرداخت' },
   receipt_sent: { emoji: '🧾', label: 'رسید ارسال شد — در انتظار تایید مدیریت' },
   payment_approved: { emoji: '✅', label: 'پرداخت تایید شد — در انتظار ارسال دیتای اکانت' },
@@ -73,12 +85,12 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 
 فروشگاه خرید ابزارها و اکانت‌های هوش مصنوعی هوش‌یار («جعبه ابزارتو پر کن»):
 - آدرس مستقیم فروشگاه: https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html (و دستور /shop در همین ربات)
-- بیش از ۳۷ ابزار و اکانت آماده و موجود شامل: ChatGPT Plus و Business (شروع از ۲ میلیون و ۳۵۸ هزار تومان / ۸ دلار)، Gemini Plus و Google AI Pro (از ۱ میلیون و ۱۷۹ هزار تومان / ۴ دلار)، Claude Pro و اعتبار API (از ۶۰۷ هزار تومان)، Cursor Pro (از ۴ میلیون و ۴۱۶ هزار تومان)، Grok Plus و xAI API (از ۱ میلیون و ۴۸۳ هزار تومان)، Codex API (از ۶۵۷ هزار تومان)، CapCut Pro (۸۳۷ هزار تومان)، ElevenLabs (از ۸۷۵ هزار تومان)، Adobe Creative Cloud (از ۳ میلیون و ۳۱۳ هزار تومان)، Canva Pro (از ۱۷۰ هزار تومان)، Notion (از ۳۴۲ هزار تومان)، Veo 3 با ۴۵ هزار کردیت (۲ میلیون و ۶۳ هزار تومان)، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ، YouTube Premium، Spotify، Netflix 4K، Amazon Prime، Autodesk، LinkedIn Premium، Linear، Muse AI، Coursera، Wispr Flow، Picsart، CorelDRAW 2026، iLovePDF و Steam.
+- بیش از ۳۷ ابزار و اکانت آماده و موجود هم‌قیمت لحظه‌ای سایت جت شامل: ChatGPT Plus و Business، Gemini Plus و Google AI Pro، Claude Pro و اعتبار API، Cursor Pro، Grok Plus و xAI API، Codex API، CapCut Pro، ElevenLabs، Adobe Creative Cloud، Canva Pro، Notion، Veo 3، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ و نرم‌افزارهای حرفه‌ای.
 - قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
-  ۱) روش پیشنهادی برای همه خریدها، «کارت‌به‌کارت ریالی» است.
-  ۲) پرداخت با کریپتو فقط ویژه خریدهای بالای ۱۰ دلار است و فقط ارزهای USDT (فقط روی شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود.
-  ۳) پس از انتخاب روش پرداخت در سایت یا ربات، اطلاعات پرداخت (شماره کارت یا آدرس ولت) همینجا ارسال می‌شود و مشتری اسکرین‌شات رسید واریز را می‌فرستد تا پس از تایید مدیریت، اطلاعات اکانت مستقیم همینجا تحویل داده شود.
-  ۴) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، او را به دکمه‌های فروشگاه و پرداخت زیر پیام راهنمایی کن.
+  ۱) سریع‌ترین روش در سایت، «پرداخت آنلاین مستقیم ریالی (درگاه زیبال)» است که مستقیم با تمام کارت‌های شتاب انجام می‌شود و کد رهگیری آنی می‌دهد.
+  ۲) «کارت‌به‌کارت ریالی» در ربات تلگرام هم برای همه مبالغ فعال است.
+  ۳) پرداخت با کریپتو فقط ویژه خریدهای بالای ۱۰ دلار است و فقط ارزهای USDT (فقط روی شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود.
+  ۴) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، او را به فروشگاه سایت یا دکمه‌های خرید زیر پیام راهنمایی کن.
 
 شروع قیمت خدمات سازمانی:
 - پکیج شروع سریع «ساخت اتوماسیون و پنل مدیریتی در تلگرام برای پاسخ‌گویی هوشمند به مشتریان» از ۱۸ میلیون تومان شروع می‌شود.
@@ -1242,6 +1254,9 @@ function formatUsdVal(n) {
 }
 
 function formatPaymentMethodLabel(paymentMethod, cryptoCoin, cryptoNetwork) {
+  if (paymentMethod === 'zibal') {
+    return '⚡ درگاه پرداخت آنلاین ریالی (زیبال · جت)';
+  }
   if (paymentMethod === 'crypto') {
     if (cryptoCoin === 'USDT') {
       return `💎 کریپتو — USDT (شبکه ${cryptoNetwork || 'BEP20'})`;
@@ -1300,22 +1315,28 @@ async function getDeliveryChannelId(env) {
 }
 
 async function sendOwnerPaymentInfo(env, chatId) {
-  const [pd, deliveryChannel] = await Promise.all([getPaymentDetails(env), getDeliveryChannelId(env)]);
+  const [pd, deliveryChannel, bridgeCfg] = await Promise.all([
+    getPaymentDetails(env),
+    getDeliveryChannelId(env),
+    getZibalBridgeConfig(env, getSecretFromEnvOrKv),
+  ]);
   const show = (val) => (val ? `<code>${escapeHtml(val)}</code>` : '<i>هنوز ثبت نشده</i>');
   const text =
     '💳 <b>تنظیمات فعلی پرداخت و تحویل فروشگاه هوش‌یار</b>\n\n' +
-    `🏦 <b>شماره کارت (⭐ پیشنهادی):</b> ${show(pd.cardNumber)}\n` +
+    `⚡ <b>درگاه مستقیم زیبال (جت):</b> ${bridgeCfg.secret ? `متصل به <code>${escapeHtml(bridgeCfg.url)}</code> (تست با <code>/paytest</code>)` : '<i>تنظیم نشده</i>'}\n` +
+    `🏦 <b>شماره کارت (کارت‌به‌کارت):</b> ${show(pd.cardNumber)}\n` +
     `👤 <b>نام صاحب کارت:</b> ${pd.cardHolder ? escapeHtml(pd.cardHolder) : '<i>ثبت نشده</i>'}\n` +
     `🟡 <b>ولت USDT (شبکه BEP20):</b> ${show(pd.usdtBep20)}\n` +
     `🔷 <b>ولت USDT (شبکه ERC20):</b> ${show(pd.usdtErc20)}\n` +
     `🔵 <b>ولت USDC:</b> ${show(pd.usdc)}\n` +
     `📢 <b>کانال تحویل دستی (اختیاری):</b> ${deliveryChannel ? `<code>${escapeHtml(deliveryChannel)}</code>` : '<i>همین گروه مدیریت</i>'}\n\n` +
-    '🛠️ <b>دستورهای سریع تنظیم / ویرایش (کافیست همینجا بفرستید):</b>\n' +
+    '🛠️ <b>دستورهای سریع تنظیم / تست:</b>\n' +
+    '• <code>/paytest</code> (تست اتصال زنده به پل زیبال روی jetacc.ir)\n' +
     '• <code>/setcard 6037-9911-0000-0000 | مصطفی امیری</code>\n' +
     '• <code>/setusdt_bep20 0x...</code>\n' +
     '• <code>/setusdt_erc20 0x...</code>\n' +
     '• <code>/setusdc 0x...</code>\n' +
-    '• <code>/setdeliverychannel -100...</code> (یا داخل کانال بفرستید <code>/setdeliverychannel</code>)\n' +
+    '• <code>/setdeliverychannel -100...</code>\n' +
     '• <code>/deliver ORD-XXXXXX اطلاعات اکانت</code>';
 
   await telegramApi(env, 'sendMessage', { chat_id: chatId, parse_mode: 'HTML', text });
@@ -1327,21 +1348,42 @@ function buildShopOrderOwnerText(order) {
   const actionHint =
     order.status === 'delivered'
       ? '🎉 دیتای اکانت برای مشتری ارسال شده است.'
-      : order.status === 'payment_approved'
-        ? '👇 پرداخت تایید شده؛ دیتای اکانت را همینجا (یا در کانال تحویل) بفرستید تا ربات برای مشتری ارسال کند.'
-        : order.status === 'receipt_sent'
-          ? '⚡ اسکرین‌شات رسید بررسی شود؛ در صورت تایید دکمه «✅ تایید پرداخت و ارسال دیتای اکانت» را بزنید.'
-          : '⏳ در انتظار واریز و ارسال اسکرین‌شات رسید توسط مشتری.';
+      : order.status === 'zibal_paid'
+        ? '⚡ پرداخت آنلاین توسط زیبال تأیید شد! اکانت را از جت تهیه کرده و برای مشتری ارسال کنید.'
+        : order.status === 'zibal_bridge_pending'
+          ? '🟡 فایل پل زیبال روی jetacc.ir هنوز فعال نشده؛ برای پیگیری با مشتری تماس بگیرید یا /paytest را بررسی کنید.'
+          : order.status === 'payment_approved'
+            ? '👇 پرداخت تایید شده؛ دیتای اکانت را همینجا (یا در کانال تحویل) بفرستید تا ربات برای مشتری ارسال کند.'
+            : order.status === 'receipt_sent'
+              ? '⚡ اسکرین‌شات رسید بررسی شود؛ در صورت تایید دکمه «✅ تایید پرداخت و ارسال دیتای اکانت» را بزنید.'
+              : '⏳ در انتظار واریز و ارسال اسکرین‌شات رسید توسط مشتری.';
+
+  const amountLine =
+    Number(order.priceUsd || 0) > 0
+      ? `💰 مبلغ: <b>${formatTomanFa(order.priceToman)}</b> (${formatUsdVal(order.priceUsd)})`
+      : `💰 مبلغ: <b>${formatTomanFa(order.priceToman)}</b>`;
 
   const lines = [
     `🛒 <b>سفارش فروشگاه AI</b>  |  ${meta.emoji} <b>${meta.label}</b>`,
     `🆔 کد سفارش: <code>${escapeHtml(order.orderId)}</code>`,
     `📦 محصول: <b>${escapeHtml(order.productTitle)}</b>`,
     `🧩 پلن: <b>${escapeHtml(order.planName)}</b>`,
-    `💰 مبلغ: <b>${formatTomanFa(order.priceToman)}</b> (${formatUsdVal(order.priceUsd)})`,
+    amountLine,
     `💳 روش پرداخت: <b>${escapeHtml(payLabel)}</b>`,
-    `👤 مشتری: <b>${escapeHtml(order.customerName)}</b> (${escapeHtml(order.contact)})`,
+    `👤 مشتری: <b>${escapeHtml(order.customerName)}</b> (<code>${escapeHtml(order.contact)}</code>)`,
   ];
+  if (order.customerEmail) {
+    lines.push(`📧 ایمیل/جیمیل: <code>${escapeHtml(order.customerEmail)}</code>`);
+  }
+  if (order.zibalRefNumber) {
+    lines.push(`🏦 کد رهگیری زیبال: <code>${escapeHtml(order.zibalRefNumber)}</code>`);
+  }
+  if (order.zibalTrackId) {
+    lines.push(`🔖 TrackID: <code>${escapeHtml(order.zibalTrackId)}</code>`);
+  }
+  if (order.zibalCardNumber) {
+    lines.push(`💳 کارت پرداخت: <code>${escapeHtml(order.zibalCardNumber)}</code>`);
+  }
   if (order.telegramChatId) {
     lines.push(`🆔 چت مشتری: <code>${escapeHtml(String(order.telegramChatId))}</code>`);
   }
@@ -1351,6 +1393,9 @@ function buildShopOrderOwnerText(order) {
   if (order.note) {
     lines.push(`📝 توضیح: ${escapeHtml(order.note)}`);
   }
+  if (order.bridgeError && order.status === 'zibal_bridge_pending') {
+    lines.push(`ℹ️ وضعیت فنی پل: <code>${escapeHtml(order.bridgeError)}</code>`);
+  }
   if (order.updatedBy) {
     lines.push(`🛠️ آخرین تغییر: ${escapeHtml(order.updatedBy)}`);
   }
@@ -1358,17 +1403,19 @@ function buildShopOrderOwnerText(order) {
   return lines.join('\n').slice(0, 1000);
 }
 
-function buildShopOrderOwnerKeyboard(orderId, currentStatus = 'receipt_sent') {
+function buildShopOrderOwnerKeyboard(orderId, currentStatus = 'receipt_sent', jetUrl = '') {
+  const extraRows = jetUrl ? [[{ text: '🌐 مشاهده و تهیه از jetacc.ir ↗', url: jetUrl }]] : [];
   if (currentStatus === 'delivered') {
     return {
-      inline_keyboard: [[{ text: '🎉 تحویل داده شد ✅', callback_data: `ord:noop:${orderId}` }]],
+      inline_keyboard: [[{ text: '🎉 تحویل داده شد ✅', callback_data: `ord:noop:${orderId}` }], ...extraRows],
     };
   }
-  if (currentStatus === 'payment_approved') {
+  if (currentStatus === 'payment_approved' || currentStatus === 'zibal_paid') {
     return {
       inline_keyboard: [
-        [{ text: '📩 آماده دریافت دیتای اکانت (ارسال پیام/عکس)', callback_data: `ord:approve:${orderId}` }],
+        [{ text: '📩 ثبت آماده تحویل / ارسال دیتای اکانت', callback_data: `ord:approve:${orderId}` }],
         [{ text: '❌ لغو سفارش', callback_data: `ord:cancelled:${orderId}` }],
+        ...extraRows,
       ],
     };
   }
@@ -1379,6 +1426,7 @@ function buildShopOrderOwnerKeyboard(orderId, currentStatus = 'receipt_sent') {
         { text: '❌ رد رسید / بررسی مجدد', callback_data: `ord:reject:${orderId}` },
         { text: '🚫 لغو سفارش', callback_data: `ord:cancelled:${orderId}` },
       ],
+      ...extraRows,
     ],
   };
 }
@@ -2860,6 +2908,8 @@ async function handleTelegramUpdate(update, env, ctx) {
         await handleOwnerChatsList(env, chatId);
       } else if (action === 'paymentinfo') {
         await sendOwnerPaymentInfo(env, chatId);
+      } else if (action === 'paytest') {
+        await handleOwnerZibalPing(env, chatId, { getSecretFromEnvOrKv, telegramApi, escapeHtml });
       }
       return;
     }
@@ -3080,6 +3130,7 @@ async function handleTelegramUpdate(update, env, ctx) {
   // Owner Payment & Delivery Configuration commands
   if (
     cmd === '/paymentinfo' ||
+    cmd === '/paytest' ||
     cmd === '/setcard' ||
     cmd === '/setusdt_bep20' ||
     cmd === '/setusdt_erc20' ||
@@ -3094,6 +3145,10 @@ async function handleTelegramUpdate(update, env, ctx) {
     const arg = rawText.replace(/^\/\S+\s*/, '').trim();
     if (cmd === '/paymentinfo') {
       await sendOwnerPaymentInfo(env, chatId);
+      return;
+    }
+    if (cmd === '/paytest') {
+      await handleOwnerZibalPing(env, chatId, { getSecretFromEnvOrKv, telegramApi, escapeHtml });
       return;
     }
     if (cmd === '/setcard') {
@@ -3457,7 +3512,8 @@ async function sendOwnerAdminPanel(env, chatId, siteUrl) {
         ],
         [
           { text: '🛒 سفارش‌های فروشگاه', callback_data: 'admin:orders' },
-          { text: '💳 تنظیمات کارت و ولت', callback_data: 'admin:paymentinfo' },
+          { text: '💳 تنظیمات پرداخت', callback_data: 'admin:paymentinfo' },
+          { text: '⚡ تست زیبال', callback_data: 'admin:paytest' },
         ],
         [
           { text: '📋 سرنخ‌ها', callback_data: 'admin:leads' },
@@ -3558,13 +3614,14 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
 
     if (url.pathname === '/health' && request.method === 'GET') {
-      const [ownerChatId, botToken, voiceCfg, ghToken, pd, deliveryChannelId] = await Promise.all([
+      const [ownerChatId, botToken, voiceCfg, ghToken, pd, deliveryChannelId, zibalBridge] = await Promise.all([
         getOwnerChatId(env),
         getBotToken(env),
         getVoiceProviderConfig(env),
         getGhDispatchToken(env),
         getPaymentDetails(env),
         getDeliveryChannelId(env),
+        getZibalBridgeConfig(env, getSecretFromEnvOrKv),
       ]);
       let channelWebhookReady = false;
       if (botToken && env.BOT_STATE) {
@@ -3604,8 +3661,10 @@ export default {
           liveVoiceDemoEnabled: voiceCfg.provider !== 'none',
           adminPostDispatchReady: Boolean(ghToken),
           shopCheckoutFlowReady: true,
+          shopZibalBridgeConfigured: Boolean(zibalBridge.url && zibalBridge.secret),
           cryptoMinUsd: CRYPTO_MIN_USD,
           paymentDetailsConfigured: {
+            zibalBridge: Boolean(zibalBridge.url && zibalBridge.secret),
             card: Boolean(pd.cardNumber),
             usdtBep20: Boolean(pd.usdtBep20),
             usdtErc20: Boolean(pd.usdtErc20),
@@ -3617,6 +3676,46 @@ export default {
         200,
         corsHeaders,
       );
+    }
+
+    if (url.pathname === '/api/pay/zibal/create' && request.method === 'POST') {
+      return handleZibalCreateApi(request, env, ctx, corsHeaders, {
+        MAX_BODY_BYTES,
+        DEFAULT_SITE_URL,
+        jsonResponse,
+        sanitizeText,
+        logJson,
+        getSecretFromEnvOrKv,
+        getOwnerChatId,
+        getShopCatalog,
+        saveShopOrderRecord,
+        recordSiteStat,
+        telegramApi,
+        buildShopOrderOwnerText,
+        buildShopOrderOwnerKeyboard,
+      });
+    }
+
+    if (url.pathname === '/api/pay/zibal/webhook' && request.method === 'POST') {
+      return handleZibalWebhookApi(request, env, ctx, {
+        jsonResponse,
+        sanitizeText,
+        timingSafeEqualStr,
+        logJson,
+        getSecretFromEnvOrKv,
+        getOwnerChatId,
+        saveShopOrderRecord,
+        telegramApi,
+        buildShopOrderOwnerText,
+        buildShopOrderOwnerKeyboard,
+      });
+    }
+
+    if (url.pathname === '/api/pay/zibal/status' && request.method === 'GET') {
+      return handleZibalStatusApi(request, env, corsHeaders, {
+        jsonResponse,
+        sanitizeText,
+      });
     }
 
     if (url.pathname === '/api/consultation' && request.method === 'POST') {

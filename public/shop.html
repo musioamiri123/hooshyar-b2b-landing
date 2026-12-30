@@ -107,11 +107,14 @@
     </header>
 
     <main class="container">
+      <!-- Verified Payment Receipt / Callback Banner (Shown on return from Zibal) -->
+      <section class="payment-result-banner" id="payment-result-banner" hidden aria-live="polite"></section>
+
       <!-- Compact Store Bar (Accounts Immediately Above the Fold) -->
       <section class="shop-compact-head" aria-label="عنوان فروشگاه">
         <div class="shop-compact-titles">
           <h1>جعبه ابزارتو پر کن!</h1>
-          <span class="shop-compact-sub">خرید اکانت و اشتراک ابزارهای هوش مصنوعی</span>
+          <span class="shop-compact-sub">خرید اکانت و اشتراک ابزارهای هوش مصنوعی · پرداخت مستقیم ریالی با زیبال</span>
         </div>
         <div class="shop-compact-actions">
           <a href="./ai-advisor.html" class="shop-advisor-pill">✨ کدوم ابزار برای شغلم خوبه؟</a>
@@ -168,13 +171,22 @@
 
         <div class="payment-strip">
           <div class="payment-card is-recommended">
+            <span class="payment-ico" aria-hidden="true">⚡</span>
+            <div>
+              <div class="payment-title-row">
+                <strong>پرداخت آنلاین مستقیم (درگاه زیبال)</strong>
+                <span class="rec-badge">⭐ سریع‌ترین · هم‌قیمت جت</span>
+              </div>
+              <p>پرداخت مستقیم ریالی با تمام کارت‌های عضو شتاب از طریق درگاه امن <strong>زیبال</strong> (هم‌قیمت لحظه‌ای سایت جت). پس از پرداخت، کد رهگیری بانکی همان لحظه نمایش داده می‌شود و سفارش برای تحویل فوری ثبت می‌گردد.</p>
+            </div>
+          </div>
+          <div class="payment-card">
             <span class="payment-ico" aria-hidden="true">💳</span>
             <div>
               <div class="payment-title-row">
-                <strong>کارت‌به‌کارت ریالی</strong>
-                <span class="rec-badge">⭐ روش پیشنهادی</span>
+                <strong>کارت‌به‌کارت ریالی (ربات تلگرام)</strong>
               </div>
-              <p>مناسب برای تمام سفارش‌ها در هر مبلغی. با انتخاب این روش، مستقیم وارد ربات تلگرام می‌شوید، شماره کارت ارسال می‌شود و پس از ارسال اسکرین‌شات و تایید، اکانت برایتان فرستاده می‌شود.</p>
+              <p>مناسب برای تمام سفارش‌ها در هر مبلغی. با انتخاب این روش، مستقیم وارد ربات <bdi dir="ltr">@hoshyar_helpbot</bdi> می‌شوید، شماره کارت ارسال می‌شود و پس از ارسال اسکرین‌شات رسید، اکانت برایتان فرستاده می‌شود.</p>
             </div>
           </div>
           <div class="payment-card">
@@ -187,33 +199,26 @@
               <p>فقط برای سفارش‌های <strong>بالای ۱۰ دلار ($10+)</strong> فعال است. تنها ارزهای <strong>USDT (فقط شبکه‌های ERC20 و BEP20)</strong> و <strong>USDC</strong> پذیرفته می‌شود و آدرس ولت در ربات تلگرام ارسال می‌گردد.</p>
             </div>
           </div>
-          <div class="payment-card">
-            <span class="payment-ico" aria-hidden="true">✈️</span>
-            <div>
-              <strong>تکمیل سفارش و تحویل در تلگرام</strong>
-              <p>با کلیک روی هر روش پرداخت، دستور دقیق سفارش در <bdi dir="ltr">@hoshyar_helpbot</bdi> اجرا می‌شود؛ رسید پرداخت را همانجا می‌فرستید و پس از تایید، اطلاعات اکانت را مستقیم دریافت می‌کنید.</p>
-            </div>
-          </div>
         </div>
 
         <div class="faq-grid">
           <div class="faq-item">
-            <h3>فرآیند خرید و تحویل اکانت چطور است؟</h3>
-            <p>ابزار و پلن را انتخاب کنید و روی روش پرداخت بزنید تا مستقیم وارد ربات تلگرام شوید. ربات همان لحظه شماره کارت یا آدرس ولت را می‌دهد؛ اسکرین‌شات واریز را بفرستید تا پس از تایید مدیریت، دیتای اکانت مستقیم در چت برایتان ارسال شود.</p>
+            <h3>پرداخت آنلاین مستقیم زیبال چطور کار می‌کند؟</h3>
+            <p>ابزار و پلن را انتخاب کنید، روش <strong>درگاه پرداخت آنلاین ریالی (زیبال)</strong> را بزنید، نام، موبایل و ایمیلتان را وارد کنید و مستقیم به صفحه شاپرک منتقل شوید. بلافاصله بعد از پرداخت، رسید با کد رهگیری رسمی نمایش داده شده و سفارش برای تحویل فوری در پنل ثبت می‌شود.</p>
           </div>
           <div class="faq-item">
-            <h3>شرایط پرداخت با کریپتو چیست؟</h3>
-            <p>پرداخت کریپتویی <strong>فقط برای خریدهای بالای ۱۰ دلار</strong> فعال است و شامل ارزهای <strong>USDT (فقط شبکه‌های ERC20 و BEP20)</strong> و <strong>USDC</strong> می‌شود. برای خریدهای زیر ۱۰ دلار، روش پیشنهادی <strong>کارت‌به‌کارت</strong> در دسترس است.</p>
+            <h3>آیا قیمت‌ها دقیقاً برابر منبع اصلی جت است؟</h3>
+            <p>بله! تمامی قیمت‌های اکانت‌های هوش مصنوعی به‌صورت خودکار و لحظه‌ای با نرخ روز <strong>جت (jetacc.ir)</strong> همگام‌سازی می‌شوند و در لحظه اتصال به درگاه نیز مبلغ دقیق ریالی بدون هیچ هزینه اضافی محاسبه می‌شود.</p>
           </div>
           <div class="faq-item">
             <h3>نمی‌دانم کدام ابزار به کارم می‌آید!</h3>
-            <p>کافی است وارد صفحه <a href="./ai-advisor.html" style="text-decoration:underline;font-weight:800">مشاور هوشمند شغل (آنالیز فوری AI)</a> شوید یا در ربات <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener" style="text-decoration:underline">@hoshyar_helpbot</a> شغلتان را بنویسید تا بهترین ابزارهای رایگان و اشتراکی را همان لحظه پیشنهاد دهد.</p>
+            <p>کافی است وارد صفحه <a href="./ai-advisor.html" style="text-decoration:underline;font-weight:800">مشاور هوشمند شغل (آنالیز فوری AI)</a> شوید یا در ربات <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener" style="text-decoration:underline"><bdi dir="ltr">@hoshyar_helpbot</bdi></a> شغلتان را بنویسید تا بهترین ابزارهای رایگان و اشتراکی را همان لحظه پیشنهاد دهد.</p>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Order & Payment Modal (Direct Telegram Bot Checkout) -->
+    <!-- Order & Payment Modal (Direct Zibal Online Gateway + Telegram Card/Crypto) -->
     <div class="modal-backdrop" id="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-dialog">
         <div class="modal-head">
@@ -232,15 +237,23 @@
         <span class="modal-section-label">۱. انتخاب پلن و مدت‌زمان:</span>
         <div class="plans-list" id="modal-plans"></div>
 
-        <span class="modal-section-label">۲. انتخاب روش پرداخت (هدایت خودکار به ربات تلگرام):</span>
-        <div class="pay-methods">
-          <button type="button" class="pay-btn is-selected" id="pay-card-btn">
+        <span class="modal-section-label">۲. انتخاب روش پرداخت:</span>
+        <div class="pay-methods pay-methods-zibal">
+          <button type="button" class="pay-btn pay-btn-wide is-selected" id="pay-zibal-btn">
+            <div class="pay-btn-head">
+              <strong>⚡ درگاه پرداخت آنلاین ریالی (زیبال)</strong>
+              <span class="rec-badge">⭐ سریع‌ترین · پرداخت مستقیم</span>
+            </div>
+            <small>پرداخت آنی با کارت‌های بانکی شتاب (هم‌قیمت لحظه‌ای جت) · کد رهگیری رسمی فوری</small>
+          </button>
+
+          <button type="button" class="pay-btn" id="pay-card-btn">
             <div class="pay-btn-head">
               <strong>💳 کارت‌به‌کارت ریالی</strong>
-              <span class="rec-badge">⭐ پیشنهادی</span>
             </div>
-            <small>مناسب برای تمام مبالغ · دریافت شماره کارت و ارسال رسید در ربات</small>
+            <small>دریافت شماره کارت و ارسال رسید در ربات تلگرام</small>
           </button>
+
           <button type="button" class="pay-btn" id="pay-crypto-btn">
             <div class="pay-btn-head">
               <strong>💎 پرداخت با کریپتو</strong>
@@ -268,7 +281,39 @@
 
         <div class="pay-note" id="pay-note"></div>
 
-        <div class="tg-checkout-wrap">
+        <!-- Direct Zibal Online Checkout Form -->
+        <form class="zibal-checkout-form" id="zibal-checkout-form" novalidate>
+          <span class="modal-section-label">۳. مشخصات تحویل اکانت و صدور رسید:</span>
+          <div class="order-form-grid">
+            <label class="field-wrap">
+              <span>نام و نام خانوادگی *</span>
+              <input type="text" class="field-input" id="zibal-name" name="name" required autocomplete="name" placeholder="مثلاً: علی رضایی" />
+            </label>
+            <label class="field-wrap">
+              <span>شماره موبایل (پیگیری سفارش) *</span>
+              <input type="tel" class="field-input" id="zibal-phone" name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" placeholder="09123456789" />
+            </label>
+            <label class="field-wrap">
+              <span>ایمیل / جیمیل شما *</span>
+              <input type="email" class="field-input" id="zibal-email" name="email" required dir="ltr" autocomplete="email" placeholder="yourname@gmail.com" />
+            </label>
+            <label class="field-wrap">
+              <span>آیدی تلگرام (اختیاری)</span>
+              <input type="text" class="field-input" id="zibal-telegram" name="telegram" dir="ltr" placeholder="@username" />
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="submit" class="btn-submit-order btn-zibal-pay" id="zibal-submit-btn">
+              ⚡ پرداخت آنلاین ریالی با درگاه زیبال ←
+            </button>
+          </div>
+
+          <div class="order-feedback" id="zibal-feedback" hidden role="status"></div>
+        </form>
+
+        <!-- Telegram Card / Crypto Direct Checkout -->
+        <div class="tg-checkout-wrap" id="tg-checkout-wrap" hidden>
           <a
             href="https://t.me/hoshyar_helpbot?start=shop"
             target="_blank"

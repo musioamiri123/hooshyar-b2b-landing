@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-29",
-  "usdRateToman": 296804,
+  "updatedAt": "2026-12-30",
+  "usdRateToman": 297898,
   "payments": {
     "cardToCard": {
       "enabled": true,
@@ -86,8 +86,8 @@
       "featured": true,
       "badge": "پرفروش‌ترین",
       "accent": "#10a37f",
-      "priceToman": 4749000,
-      "priceUsd": 16,
+      "priceToman": 2383000,
+      "priceUsd": 8,
       "description": "دسترسی کامل به جدیدترین مدل‌های OpenAI شامل تحلیل فایل، تولید تصویر و کدنویسی پیشرفته؛ از پلن اقتصادی اختصاصی تا فعال‌سازی رسمی روی ایمیل شخصی و پلن‌های Business.",
       "plans": [
         {
@@ -95,53 +95,60 @@
           "name": "اکانت اقتصادی ChatGPT Plus (۸ دلاری · گارانتی ۱۵ روزه)",
           "badge": "پرفروش · ۸ دلاری",
           "duration": "۱ ماهه",
-          "priceToman": 2374000,
+          "priceToman": 2383000,
           "priceUsd": 8,
           "note": "اکانت آماده اقتصادی با گارانتی ۱۵ روزه از زمان فعال‌سازی",
-          "inStock": false
+          "inStock": true,
+          "jetVariationId": 118
         },
         {
           "id": "chatgpt-k12",
           "name": "پلن ChatGPT K12",
           "badge": "نسخه آموزشی K12",
           "duration": "۱ ماهه",
-          "priceToman": 4749000,
+          "priceToman": 4766000,
           "priceUsd": 16,
           "note": "تحویل توسط پشتیبانی هوش‌یار · نسخه آموزشی K12",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 199
         },
         {
           "id": "chatgpt-vip",
           "name": "فعال‌سازی ChatGPT Plus روی ایمیل شخصی",
           "badge": "VIP · ایمیل شخصی",
           "duration": "۱ ماهه",
-          "priceToman": 5936000,
+          "priceToman": 5958000,
           "priceUsd": 20,
           "note": "پرداخت رسمی ۲۰ دلاری روی اکانت خودتان با گارانتی کامل ۳۰ روزه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 121
         },
         {
           "id": "chatgpt-biz-slot",
           "name": "چت جی‌پی‌تی بیزنس اسلات (دعوت روی ایمیل شخصی)",
           "badge": "تحویل ۱ تا ۲ ساعته",
           "duration": "۱ ماهه",
-          "priceToman": 5936000,
+          "priceToman": 5958000,
           "priceUsd": 20,
           "note": "دعوت رسمی روی ایمیل شخصی شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 203
         },
         {
           "id": "chatgpt-biz-admin",
           "name": "چت جی‌پی‌تی بیزنس ادمین",
           "badge": "پنل ادمین بیزنس",
           "duration": "۱ ماهه",
-          "priceToman": 8904000,
+          "priceToman": 8937000,
           "priceUsd": 30,
           "note": "دسترسی کامل ادمین بیزنس با تحویل سریع",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 204
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 20,
+      "jetUrl": "https://jetacc.ir/product/chatgpt-plus-personal/"
     },
     {
       "slug": "gemini-pro",
@@ -154,8 +161,8 @@
       "featured": true,
       "badge": "پیشنهاد هوش‌یار",
       "accent": "#4285f4",
-      "priceToman": 1187000,
-      "priceUsd": 4,
+      "priceToman": 1489000,
+      "priceUsd": 5,
       "description": "دسترسی به مدل‌های قدرتمند Google Gemini، فضای ابری و ابزارهای هوشمند گوگل به‌صورت عضویت فمیلی یا لینک فعال‌سازی رسمی ۱۲ ماهه روی جیمیل شخصی.",
       "plans": [
         {
@@ -163,33 +170,38 @@
           "name": "عضویت فمیلی جمینای پلاس ۱۲ ماهه",
           "badge": "فمیلی پلاس · ۱۲ ماهه",
           "duration": "۱۲ ماهه",
-          "priceToman": 1187000,
-          "priceUsd": 4,
+          "priceToman": 2085000,
+          "priceUsd": 7,
           "note": "دعوت‌نامه فمیلی Google AI Plus روی جیمیل شخصی شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 174
         },
         {
           "id": "gemini-fam-6m",
           "name": "عضویت فمیلی جمینای پلاس ۶ ماهه",
           "badge": "فمیلی پلاس · ۶ ماهه",
           "duration": "۶ ماهه",
-          "priceToman": 1484000,
+          "priceToman": 1489000,
           "priceUsd": 5,
           "note": "دعوت‌نامه فمیلی ۶ ماهه Google AI Plus",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 173
         },
         {
           "id": "gemini-link-12m",
           "name": "جمینای پلاس ۱۲ ماهه (لینک فعال‌سازی رسمی)",
           "badge": "لینک رسمی · ۱۲ ماهه",
           "duration": "۱۲ ماهه",
-          "priceToman": 2374000,
+          "priceToman": 2383000,
           "priceUsd": 8,
           "note": "لینک فعال‌سازی رسمی ۱۲ ماهه روی حساب گوگل شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 171
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 26,
+      "jetUrl": "https://jetacc.ir/product/google-ai-pro/"
     },
     {
       "slug": "claude-pro",
@@ -202,7 +214,7 @@
       "featured": true,
       "badge": "محبوب برنامه‌نویسان",
       "accent": "#d97757",
-      "priceToman": 611000,
+      "priceToman": 614000,
       "priceUsd": 2.06,
       "description": "مجموعه کامل سرویس‌های Anthropic شامل اعتبارهای اقتصادی API کلود (مناسب Claude Code، Cline و پروژه‌های نرم‌افزاری) و اکانت اختصاصی وب و اپ Claude Pro.",
       "plans": [
@@ -211,93 +223,104 @@
           "name": "اعتبار ۱۰ میلیون توکن API کلود (۱ روزه · گارانتی)",
           "badge": "API اقتصادی",
           "duration": "۱ روزه",
-          "priceToman": 611000,
+          "priceToman": 614000,
           "priceUsd": 2.06,
           "note": "۱۰ میلیون توکن API کلود با گارانتی ۱ روزه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 243
         },
         {
           "id": "claude-100usd-30d",
           "name": "اعتبار $100 API کلود (۳۰ روزه · گارانتی کامل)",
           "badge": "اقتصادی ۳۰ روزه",
           "duration": "۳۰ روزه",
-          "priceToman": 700000,
+          "priceToman": 703000,
           "priceUsd": 2.36,
           "note": "شارژ ۱۰۰ دلار اعتبار API با گارانتی کامل دوره",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 122
         },
         {
           "id": "claude-50m-2d",
           "name": "اعتبار ۵۰ میلیون توکن API کلود (۲ روزه)",
           "badge": "۴۸ ساعته",
           "duration": "۲ روزه",
-          "priceToman": 1336000,
+          "priceToman": 1341000,
           "priceUsd": 4.5,
           "note": "۵۰ میلیون توکن با مهلت مصرف ۴۸ ساعته",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 124
         },
         {
           "id": "claude-50m-1d",
           "name": "اعتبار ۵۰ میلیون توکن API کلود (۱ روزه)",
           "badge": "حجم بالا روزانه",
           "duration": "۱ روزه",
-          "priceToman": 1570000,
+          "priceToman": 1576000,
           "priceUsd": 5.29,
           "note": "۵۰ میلیون توکن پرسرعت ۲۴ ساعته",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 123
         },
         {
           "id": "claude-500usd-30d",
           "name": "اعتبار $500 API کلود (۳۰ روزه · گارانتی کامل)",
           "badge": "پرفروش برنامه‌نویسان",
           "duration": "۳۰ روزه",
-          "priceToman": 2285000,
+          "priceToman": 2294000,
           "priceUsd": 7.7,
           "note": "شارژ ۵۰۰ دلار اعتبار API با گارانتی کامل ۳۰ روزه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 126
         },
         {
           "id": "claude-100m-1d",
           "name": "اعتبار ۱۰۰ میلیون توکن API کلود (۱ روزه)",
           "badge": "۱۰۰M توکن",
           "duration": "۱ روزه",
-          "priceToman": 2463000,
+          "priceToman": 2473000,
           "priceUsd": 8.3,
           "note": "۱۰۰ میلیون توکن ۲۴ ساعته برای پروژه‌های سنگین",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 125
         },
         {
           "id": "claude-200m-7d",
           "name": "اعتبار ۲۰۰ میلیون توکن API کلود (۷ روزه)",
           "badge": "پکیج هفتگی",
           "duration": "۷ روزه",
-          "priceToman": 5440000,
+          "priceToman": 5460000,
           "priceUsd": 18.33,
           "note": "۲۰۰ میلیون توکن هفتگی همراه با گارانتی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 127
         },
         {
           "id": "claude-kiro-200",
           "name": "پکیج Claude Kiro API $200 (۱ ماهه)",
           "badge": "پایدار ۱ ماهه",
           "duration": "۱ ماهه",
-          "priceToman": 6726000,
+          "priceToman": 6750000,
           "priceUsd": 22.66,
           "note": "۲۰۰ دلار اعتبار پایدار Kiro",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 128
         },
         {
           "id": "claude-pro-web",
           "name": "اکانت شخصی اختصاصی Claude Pro (وب و اپ)",
           "badge": "اکانت رسمی وب",
           "duration": "۱ ماهه",
-          "priceToman": 9795000,
+          "priceToman": 9831000,
           "priceUsd": 33,
           "note": "اکانت اختصاصی رسمی claude.ai",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 129
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 28,
+      "jetUrl": "https://jetacc.ir/product/claude-pro-personal/"
     },
     {
       "slug": "cursor-pro",
@@ -310,7 +333,7 @@
       "featured": true,
       "badge": "ویژه توسعه‌دهندگان",
       "accent": "#6366f1",
-      "priceToman": 4446000,
+      "priceToman": 4463000,
       "priceUsd": 14.98,
       "description": "شارژ و اشتراک یک‌ماهه ادیتور هوشمند Cursor؛ از بسته‌های ۲۶۰۰ تا ۶۵۰۰ کردیتی با گارانتی کامل ۳۰ روزه و راهنمای فعال‌سازی.",
       "plans": [
@@ -319,23 +342,27 @@
           "name": "اعتبار ۲۶۰۰ کردیت Cursor Pro (۱ ماهه · گارانتی کامل)",
           "badge": "اقتصادی و محبوب",
           "duration": "۱ ماهه",
-          "priceToman": 4446000,
+          "priceToman": 4463000,
           "priceUsd": 14.98,
           "note": "تحویل کلید و راهنمای فعال‌سازی در Cursor با گارانتی کامل ۳۰ روزه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 132
         },
         {
           "id": "cursor-6500",
           "name": "اعتبار ۶۵۰۰ کردیت Cursor Pro (۱ ماهه · گارانتی کامل)",
           "badge": "پیشنهادی · ۲.۵ برابر",
           "duration": "۱ ماهه",
-          "priceToman": 6052000,
+          "priceToman": 6074000,
           "priceUsd": 20.39,
           "note": "۶۵۰۰ کردیت حجم بالا ویژه برنامه‌نویسان حرفه‌ای با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 133
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 68,
+      "jetUrl": "https://jetacc.ir/product/api-cursor-pro-2600-credit-1-month-full-warranty/"
     },
     {
       "slug": "grok-plus",
@@ -348,7 +375,7 @@
       "featured": true,
       "badge": "پرطرفدار",
       "accent": "#111827",
-      "priceToman": 1493000,
+      "priceToman": 1498000,
       "priceUsd": 5.03,
       "description": "هوش مصنوعی پیشرفته xAI با دسترسی به داده‌های روز و پاسخ‌دهی صریح؛ قابل تهیه به‌صورت اکانت آماده Grok Plus یا کلیدهای پرظرفیت API یک‌ماهه.",
       "plans": [
@@ -357,53 +384,60 @@
           "name": "اکانت Grok Plus یک‌ماهه (۵ روز گارانتی)",
           "badge": "اکانت کاربری",
           "duration": "۱ ماهه",
-          "priceToman": 1493000,
+          "priceToman": 1498000,
           "priceUsd": 5.03,
           "note": "ایمیل و رمز اکانت آماده همراه با ۵ روز گارانتی تعویض",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 137
         },
         {
           "id": "grok-private",
           "name": "اکانت اختصاصی Grok Plus (کاملاً خصوصی · ۲ روز گارانتی)",
           "badge": "کاملاً خصوصی",
           "duration": "۱ ماهه",
-          "priceToman": 2078000,
+          "priceToman": 2085000,
           "priceUsd": 7,
           "note": "اکانت کاملاً اختصاصی با ۲ روز گارانتی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 238
         },
         {
           "id": "grok-api-50m",
           "name": "اعتبار ۵۰ میلیون کردیت Grok API (۱ ماهه · گارانتی کامل)",
           "badge": "API اقتصادی",
           "duration": "۱ ماهه",
-          "priceToman": 2276000,
+          "priceToman": 2285000,
           "priceUsd": 7.67,
           "note": "۵۰ میلیون کردیت API با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 138
         },
         {
           "id": "grok-api-100m",
           "name": "اعتبار ۱۰۰ میلیون کردیت Grok API (۱ ماهه · گارانتی کامل)",
           "badge": "پرفروش API",
           "duration": "۱ ماهه",
-          "priceToman": 3238000,
+          "priceToman": 3250000,
           "priceUsd": 10.91,
           "note": "۱۰۰ میلیون کردیت API با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 139
         },
         {
           "id": "grok-api-200m",
           "name": "اعتبار ۲۰۰ میلیون کردیت Grok API (۱ ماهه · گارانتی کامل)",
           "badge": "حجم بالا",
           "duration": "۱ ماهه",
-          "priceToman": 6910000,
+          "priceToman": 6935000,
           "priceUsd": 23.28,
           "note": "۲۰۰ میلیون کردیت حجم بالا با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 140
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 72,
+      "jetUrl": "https://jetacc.ir/product/grok-plus-1-month-5-days-warranty/"
     },
     {
       "slug": "codex-api",
@@ -416,7 +450,7 @@
       "featured": false,
       "badge": "ایجنت کدنویسی",
       "accent": "#0ea5e9",
-      "priceToman": 662000,
+      "priceToman": 664000,
       "priceUsd": 2.23,
       "description": "بسته‌های پرسرعت توکن API Codex برای اتصال مستقیم به ابزارهای کدنویسی هوشمند، تست ایجنت‌ها و پردازش‌های متنی با کمترین هزینه دلاری.",
       "plans": [
@@ -425,53 +459,60 @@
           "name": "بسته ۱۰ میلیون توکن API Codex (۱ روزه)",
           "badge": "شروع اقتصادی",
           "duration": "۱ روزه",
-          "priceToman": 662000,
+          "priceToman": 664000,
           "priceUsd": 2.23,
           "note": "کلید API با گارانتی ۱ روزه کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 141
         },
         {
           "id": "codex-50m-2d",
           "name": "بسته ۵۰ میلیون توکن API Codex (۲ روزه)",
           "badge": "۴۸ ساعته",
           "duration": "۲ روزه",
-          "priceToman": 1113000,
+          "priceToman": 1117000,
           "priceUsd": 3.75,
           "note": "۵۰ میلیون توکن با مهلت ۴۸ ساعته",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 143
         },
         {
           "id": "codex-50m-1d",
           "name": "بسته ۵۰ میلیون کردیت API Codex (۱ روزه · گارانتی کامل)",
           "badge": "پرفروش روزانه",
           "duration": "۱ روزه",
-          "priceToman": 1321000,
+          "priceToman": 1326000,
           "priceUsd": 4.45,
           "note": "۵۰ میلیون کردیت ۲۴ ساعته با پنل مصرف و گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 142
         },
         {
           "id": "codex-100m-3d",
           "name": "بسته ۱۰۰ میلیون توکن API Codex (۳ روزه)",
           "badge": "API پرمصرف",
           "duration": "۳ روزه",
-          "priceToman": 2003000,
+          "priceToman": 2011000,
           "priceUsd": 6.75,
           "note": "۱۰۰ میلیون توکن با مهلت ۳ روزه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 239
         },
         {
           "id": "codex-200m-5d",
           "name": "بسته ۲۰۰ میلیون کردیت API Codex (۵ روزه · گارانتی کامل)",
           "badge": "به‌صرفه ۵ روزه",
           "duration": "۵ روزه",
-          "priceToman": 2870000,
+          "priceToman": 2881000,
           "priceUsd": 9.67,
           "note": "۲۰۰ میلیون کردیت ۵ روزه با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 144
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 80,
+      "jetUrl": "https://jetacc.ir/product/api-10m-token-codex-1day-warranty/"
     },
     {
       "slug": "capcut-pro",
@@ -484,8 +525,8 @@
       "featured": true,
       "badge": "ویژه تولید محتوا",
       "accent": "#000000",
-      "priceToman": 843000,
-      "priceUsd": 2.84,
+      "priceToman": 1186000,
+      "priceUsd": 4,
       "description": "دسترسی کامل به تمامی ابزارهای پرمیوم و هوش مصنوعی CapCut Pro برای ساخت ریلز، شورتس و ویدیوهای حرفه‌ای بدون واترمارک.",
       "plans": [
         {
@@ -493,13 +534,16 @@
           "name": "اکانت اختصاصی CapCut Pro (۱ ماهه · Individual)",
           "badge": "اختصاصی",
           "duration": "۱ ماهه",
-          "priceToman": 843000,
-          "priceUsd": 2.84,
+          "priceToman": 1186000,
+          "priceUsd": 4,
           "note": "تحویل سریع توسط پشتیبانی پس از تایید پرداخت",
-          "inStock": false
+          "inStock": false,
+          "jetVariationId": 241
         }
       ],
-      "inStock": false
+      "inStock": false,
+      "jetProductId": 39,
+      "jetUrl": "https://jetacc.ir/product/%d8%a7%da%a9%d8%a7%d9%86%d8%aa-%da%a9%d9%be%da%a9%d8%a7%d8%aa-%d9%be%d8%b1%d9%88-%d9%be%d8%b1%d8%b3%d9%88%d9%86%d8%a7%d9%84-%db%b3-%d9%85%d8%a7%d9%87%d9%87/"
     },
     {
       "slug": "elevenlabs",
@@ -512,7 +556,7 @@
       "featured": true,
       "badge": "دوبله و نریشن AI",
       "accent": "#7c3aed",
-      "priceToman": 882000,
+      "priceToman": 885000,
       "priceUsd": 2.97,
       "description": "تولید نریشن، پادکست و دوبله فوق‌طبیعی به زبان فارسی و ده‌ها زبان زنده دنیا با مدل‌های رسمی ElevenLabs؛ از کدهای ریدیم بدون انقضا تا اشتراک یک‌ساله Creator.",
       "plans": [
@@ -521,63 +565,71 @@
           "name": "اشتراک ۱۲ ماهه ElevenReader Ultra",
           "badge": "Ultra سالانه",
           "duration": "۱۲ ماهه",
-          "priceToman": 882000,
+          "priceToman": 885000,
           "priceUsd": 2.97,
           "note": "اشتراک سالانه ElevenReader Ultra",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 247
         },
         {
           "id": "eleven-131k",
           "name": "کد ریدیم ۱۳۱,۰۰۰ کردیت ElevenLabs (بدون انقضا)",
           "badge": "پرفروش · بدون انقضا",
           "duration": "بدون انقضا",
-          "priceToman": 905000,
+          "priceToman": 909000,
           "priceUsd": 3.05,
           "note": "کد فعال‌سازی ۱۳۱ هزار کردیت بدون تاریخ انقضا",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 145
         },
         {
           "id": "eleven-50k",
           "name": "اعتبار ۵۰,۰۰۰ کردیت ElevenLabs Workspace",
           "badge": "شروع اقتصادی",
           "duration": "اعتباری",
-          "priceToman": 1496000,
+          "priceToman": 1501000,
           "priceUsd": 5.04,
           "note": "۵۰ هزار کردیت Workspace",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 246
         },
         {
           "id": "eleven-300k",
           "name": "کد ریدیم ۳۰۰,۰۰۰ کردیت ElevenLabs",
           "badge": "حجم متوسط 300K",
           "duration": "بدون انقضا",
-          "priceToman": 4167000,
+          "priceToman": 4182000,
           "priceUsd": 14.04,
           "note": "۳۰۰ هزار کردیت مناسب تولید محتوا و پادکست",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 146
         },
         {
           "id": "eleven-1m",
           "name": "کد ریدیم ۱,۰۰۰,۰۰۰ کردیت ElevenLabs",
           "badge": "به‌صرفه ۱ میلیونی",
           "duration": "بدون انقضا",
-          "priceToman": 8839000,
+          "priceToman": 8871000,
           "priceUsd": 29.78,
           "note": "۱ میلیون کردیت ویژه یوتیوبرها و استودیوها",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 147
         },
         {
           "id": "eleven-creator-1y",
           "name": "اشتراک ۱ ساله ElevenLabs Creator (گارانتی کامل)",
           "badge": "VIP · سالانه",
           "duration": "۱ ساله",
-          "priceToman": 22907000,
+          "priceToman": 22992000,
           "priceUsd": 77.18,
           "note": "پلن رسمی Creator یک‌ساله با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 148
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 77,
+      "jetUrl": "https://jetacc.ir/product/elevenlabs-redeem-131k-credit/"
     },
     {
       "slug": "adobe-cc",
@@ -590,7 +642,7 @@
       "featured": false,
       "badge": "Generative Fill",
       "accent": "#ef4444",
-      "priceToman": 3336000,
+      "priceToman": 3348000,
       "priceUsd": 11.24,
       "description": "استفاده قانونی از تمام نرم‌افزارهای Adobe Creative Cloud (فتوشاپ، پریمیر، افتر افکت) به همراه هوش مصنوعی Generative Fill و Firefly با گارانتی کامل دوره.",
       "plans": [
@@ -599,23 +651,27 @@
           "name": "اشتراک ۱۴ روزه Adobe Full Apps (گارانتی کامل)",
           "badge": "۲ هفته‌ای",
           "duration": "۱۴ روزه",
-          "priceToman": 3336000,
+          "priceToman": 3348000,
           "priceUsd": 11.24,
           "note": "تمامی اپلیکیشن‌های Adobe با گارانتی کامل ۱۴ روزه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 153
         },
         {
           "id": "adobe-12m",
           "name": "اشتراک ۱۲ ماهه Adobe Creative Cloud (گارانتی کامل)",
           "badge": "سالانه · گارانتی کامل",
           "duration": "۱۲ ماهه",
-          "priceToman": 69319000,
+          "priceToman": 69574000,
           "priceUsd": 233.55,
           "note": "اشتراک رسمی ۱۲ ماهه Creative Cloud با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 244
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 102,
+      "jetUrl": "https://jetacc.ir/product/adobe-full-app-1-month-with-30-day-warranty/"
     },
     {
       "slug": "canva-pro",
@@ -640,20 +696,24 @@
           "priceToman": 170000,
           "priceUsd": 0.58,
           "note": "فعال‌سازی روی ایمیل شخصی شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 457
         },
         {
           "id": "canva-3y",
           "name": "Canva Pro سه‌ساله روی ایمیل شخصی",
           "badge": "۳ ساله · به‌صرفه",
           "duration": "۳ ساله",
-          "priceToman": 792000,
+          "priceToman": 795000,
           "priceUsd": 2.67,
           "note": "عضویت ۳ ساله روی ایمیل شخصی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 287
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 285,
+      "jetUrl": "https://jetacc.ir/product/canva-pro/"
     },
     {
       "slug": "notion-plus",
@@ -666,7 +726,7 @@
       "featured": false,
       "badge": "مدیریت تیم و کار",
       "accent": "#374151",
-      "priceToman": 344000,
+      "priceToman": 346000,
       "priceUsd": 1.16,
       "description": "ارتقای فضای کاری شخصی و تیمی با اشتراک‌های Notion Plus و Notion Business با کسری از هزینه دلاری رسمی.",
       "plans": [
@@ -675,33 +735,38 @@
           "name": "اشتراک ۳ ماهه Notion Business",
           "badge": "اقتصادی",
           "duration": "۳ ماهه",
-          "priceToman": 344000,
+          "priceToman": 346000,
           "priceUsd": 1.16,
           "note": "نسخه ۳ ماهه Notion Business",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 240
         },
         {
           "id": "notion-plus-2y",
           "name": "اشتراک ۲ ساله Notion Plus (۱ سال گارانتی)",
           "badge": "اقتصادی ۲ ساله",
           "duration": "۲۴ ماهه",
-          "priceToman": 3431000,
+          "priceToman": 3444000,
           "priceUsd": 11.56,
           "note": "شامل ۱ سال گارانتی معتبر",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 150
         },
         {
           "id": "notion-biz-1y",
           "name": "اشتراک ۱ ساله Notion Business (گارانتی کامل)",
           "badge": "ویژه تیم‌ها · Business",
           "duration": "۱۲ ماهه",
-          "priceToman": 9643000,
+          "priceToman": 9679000,
           "priceUsd": 32.49,
           "note": "نسخه سازمانی Business با گارانتی کامل یک‌ساله",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 151
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 85,
+      "jetUrl": "https://jetacc.ir/product/notion-plus-1-year-full-warranty/"
     },
     {
       "slug": "codex-number",
@@ -714,7 +779,7 @@
       "featured": false,
       "badge": "وریفای SMS",
       "accent": "#0284c7",
-      "priceToman": 297000,
+      "priceToman": 298000,
       "priceUsd": 1,
       "description": "شماره مجازی اختصاصی و یک‌بارمصرف ویژه دریافت کد تایید (SMS) و فعال‌سازی حساب OpenAI Codex با پشتیبانی مستقیم هوش‌یار.",
       "plans": [
@@ -723,13 +788,16 @@
           "name": "شماره اختصاصی یک‌بارمصرف فعال‌سازی Codex",
           "badge": "تست‌شده",
           "duration": "یک‌بارمصرف",
-          "priceToman": 297000,
+          "priceToman": 298000,
           "priceUsd": 1,
           "note": "دریافت کد SMS فعال‌سازی با هماهنگی پشتیبانی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 226
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 226,
+      "jetUrl": "https://jetacc.ir/product/codex-one-time-activation-number/"
     },
     {
       "slug": "gemini-card",
@@ -742,7 +810,7 @@
       "featured": false,
       "badge": "کارت ۳ دلاری",
       "accent": "#2563eb",
-      "priceToman": 890000,
+      "priceToman": 894000,
       "priceUsd": 3,
       "description": "کارت پرداخت بین‌المللی آماده و تست‌شده ویژه فعال‌سازی اشتراک Google Gemini Plus / AI Pro روی حساب شخصی شما با قیمت ۳ دلار.",
       "plans": [
@@ -751,13 +819,16 @@
           "name": "کارت بین‌المللی فعال‌سازی Gemini Plus (۳ دلاری)",
           "badge": "آماده و تست‌شده",
           "duration": "یک‌بارمصرف",
-          "priceToman": 890000,
+          "priceToman": 894000,
           "priceUsd": 3,
           "note": "ویژه فعال‌سازی روی جیمیل شخصی شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 227
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 227,
+      "jetUrl": "https://jetacc.ir/product/gemini-plus-activation-card/"
     },
     {
       "slug": "youtube-premium",
@@ -770,7 +841,7 @@
       "featured": false,
       "badge": "همراه YouTube Music",
       "accent": "#dc2626",
-      "priceToman": 956000,
+      "priceToman": 959000,
       "priceUsd": 3.22,
       "description": "تماشای یوتیوب بدون تبلیغات، پخش در پس‌زمینه با صفحه خاموش، دانلود آفلاین ویدیوها و دسترسی کامل به YouTube Music.",
       "plans": [
@@ -779,13 +850,16 @@
           "name": "اشتراک ۱ ماهه YouTube Premium",
           "badge": "۱ ماهه",
           "duration": "۱ ماهه",
-          "priceToman": 956000,
+          "priceToman": 959000,
           "priceUsd": 3.22,
           "note": "همراه با YouTube Music بدون تبلیغ",
-          "inStock": true
+          "inStock": false,
+          "jetVariationId": 42
         }
       ],
-      "inStock": true
+      "inStock": false,
+      "jetProductId": 42,
+      "jetUrl": "https://jetacc.ir/product/%d8%a7%d8%b4%d8%aa%d8%b1%d8%a7%da%a9-%db%8c%d9%88%d8%aa%db%8c%d9%88%d8%a8-%d9%be%d8%b1%d9%85%db%8c%d9%88%d9%85-%d9%85%d8%a7%d9%87%d8%a7%d9%86%d9%87-youtube-premium/"
     },
     {
       "slug": "higgsfield-pro",
@@ -798,7 +872,7 @@
       "featured": false,
       "badge": "ویدیو سینمایی AI",
       "accent": "#9333ea",
-      "priceToman": 50157000,
+      "priceToman": 50342000,
       "priceUsd": 169,
       "description": "اشتراک یک‌ساله Higgsfield Pro برای ساخت ویدیوهای سینمایی و کنترل حرفه‌ای دوربین با هوش مصنوعی همراه با گارانتی کامل.",
       "plans": [
@@ -807,13 +881,16 @@
           "name": "اشتراک ۱ ساله Higgsfield Pro (گارانتی کامل)",
           "badge": "۱ ساله · گارانتی کامل",
           "duration": "۱ ساله",
-          "priceToman": 50157000,
+          "priceToman": 50342000,
           "priceUsd": 169,
           "note": "گارانتی کامل ۱۲ ماهه",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 248
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 248,
+      "jetUrl": "https://jetacc.ir/product/higgsfield-pro-1y/"
     },
     {
       "slug": "veo-3",
@@ -826,7 +903,7 @@
       "featured": true,
       "badge": "۴۵ هزار کردیت",
       "accent": "#06b6d4",
-      "priceToman": 2078000,
+      "priceToman": 2085000,
       "priceUsd": 7,
       "description": "اکانت آماده Google Veo 3 دارای ۴۵,۰۰۰ کردیت برای تولید ویدیوهای واقع‌گرایانه همراه با صداگذاری هوشمند و ۲۵ روز گارانتی.",
       "plans": [
@@ -835,13 +912,16 @@
           "name": "اکانت Veo 3 با ۴۵,۰۰۰ کردیت (۲۵ روز گارانتی)",
           "badge": "تحویل سریع",
           "duration": "۲۵ روز گارانتی",
-          "priceToman": 2078000,
+          "priceToman": 2085000,
           "priceUsd": 7,
           "note": "۴۵ هزار کردیت تولید ویدیو با ۲۵ روز گارانتی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 254
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 254,
+      "jetUrl": "https://jetacc.ir/product/veo3-45k-credits/"
     },
     {
       "slug": "n8n-starter",
@@ -854,7 +934,7 @@
       "featured": true,
       "badge": "اتوماسیون کسب‌وکار",
       "accent": "#ea4b71",
-      "priceToman": 9643000,
+      "priceToman": 9679000,
       "priceUsd": 32.49,
       "description": "اشتراک یک‌ساله n8n Starter برای ساخت ورک‌فلوها، اتصال ربات‌های تلگرام و پیاده‌سازی ایجنت‌های اتوماسیون هوش مصنوعی با گارانتی کامل.",
       "plans": [
@@ -863,13 +943,16 @@
           "name": "اشتراک ۱۲ ماهه n8n Starter (گارانتی کامل)",
           "badge": "۱۲ ماهه",
           "duration": "۱۲ ماهه",
-          "priceToman": 9643000,
+          "priceToman": 9679000,
           "priceUsd": 32.49,
           "note": "مناسب ساخت ایجنت‌ها و اتوماسیون‌های سازمانی با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 249
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 249,
+      "jetUrl": "https://jetacc.ir/product/n8n-starter-12m/"
     },
     {
       "slug": "microsoft-365",
@@ -882,7 +965,7 @@
       "featured": false,
       "badge": "آفیس اورجینال",
       "accent": "#2563eb",
-      "priceToman": 246000,
+      "priceToman": 247000,
       "priceUsd": 0.83,
       "description": "انواع پلن‌های مایکروسافت آفیس و Microsoft 365 شامل E3 اقتصادی، Plus یک‌ساله، Family Admin و پکیج ۵ کاربره با گارانتی کامل.",
       "plans": [
@@ -891,43 +974,49 @@
           "name": "اکانت Microsoft Office 365 E3",
           "badge": "اقتصادی",
           "duration": "اکانت E3",
-          "priceToman": 246000,
+          "priceToman": 247000,
           "priceUsd": 0.83,
           "note": "دسترسی به مجموعه کامل آفیس ۳۶۵",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 296
         },
         {
           "id": "ms-plus-1y",
           "name": "اکانت Microsoft Office 365 Plus (۱ ساله)",
           "badge": "پرفروش",
           "duration": "۱ ساله",
-          "priceToman": 617000,
+          "priceToman": 620000,
           "priceUsd": 2.08,
           "note": "اشتراک ۱ ساله Microsoft 365 Plus",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 297
         },
         {
           "id": "ms-fam-admin",
           "name": "اکانت Microsoft 365 Family Admin (۱ ماهه · گارانتی کامل)",
           "badge": "Admin",
           "duration": "۱ ماهه",
-          "priceToman": 1122000,
+          "priceToman": 1126000,
           "priceUsd": 3.78,
           "note": "اکانت ادمین Family با گارانتی کامل",
-          "inStock": true
+          "inStock": false,
+          "jetVariationId": 298
         },
         {
           "id": "ms-fam-5u",
           "name": "پکیج Microsoft 365 Family پنج‌کاربره (گارانتی کامل)",
           "badge": "۵ کاربره Family",
           "duration": "پکیج ۵ کاربره",
-          "priceToman": 5607000,
+          "priceToman": 5627000,
           "priceUsd": 18.89,
           "note": "قابل استفاده برای ۵ نفر همراه با فضای OneDrive و گارانتی کامل",
-          "inStock": true
+          "inStock": false,
+          "jetVariationId": 300
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 295,
+      "jetUrl": "https://jetacc.ir/product/microsoft-office-365/"
     },
     {
       "slug": "github-pro",
@@ -940,7 +1029,7 @@
       "featured": false,
       "badge": "همراه Copilot",
       "accent": "#1f2937",
-      "priceToman": 8536000,
+      "priceToman": 8568000,
       "priceUsd": 28.76,
       "description": "اکانت ۲ ساله GitHub Pro همراه با پک دانشجویی (Student Developer Pack) شامل دسترسی به GitHub Copilot و ده‌ها ابزار پرمیوم برنامه‌نویسی.",
       "plans": [
@@ -949,13 +1038,16 @@
           "name": "اشتراک ۲ ساله GitHub Pro + Student Pack",
           "badge": "۲ ساله · Copilot",
           "duration": "۲ ساله",
-          "priceToman": 8536000,
+          "priceToman": 8568000,
           "priceUsd": 28.76,
           "note": "شامل مزایای Student Developer Pack و GitHub Copilot",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 260
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 260,
+      "jetUrl": "https://jetacc.ir/product/github-pro-student-2y/"
     },
     {
       "slug": "figma-pro",
@@ -968,7 +1060,7 @@
       "featured": false,
       "badge": "ویژه طراحان UI/UX",
       "accent": "#a855f7",
-      "priceToman": 1870000,
+      "priceToman": 1877000,
       "priceUsd": 6.3,
       "description": "اشتراک ۲ ساله Figma Professional ویژه طراحان رابط و تجربه کاربری (UI/UX) با پروژه، فایل و کتابخانه تیمی نامحدود.",
       "plans": [
@@ -977,13 +1069,16 @@
           "name": "اشتراک ۲ ساله Figma Pro Education",
           "badge": "۲ ساله",
           "duration": "۲ ساله",
-          "priceToman": 1870000,
+          "priceToman": 1877000,
           "priceUsd": 6.3,
           "note": "فایل‌ها و پروژه‌های نامحدود برای طراحان UI/UX",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 263
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 263,
+      "jetUrl": "https://jetacc.ir/product/figma-pro-edu-2y/"
     },
     {
       "slug": "windows-11-pro",
@@ -996,7 +1091,7 @@
       "featured": false,
       "badge": "لایسنس دائمی",
       "accent": "#0284c7",
-      "priceToman": 1692000,
+      "priceToman": 1698000,
       "priceUsd": 5.7,
       "description": "لایسنس رسمی، گلوبال و دائمی Windows 11 Pro نسخه Retail قابل فعال‌سازی آنلاین و اتصال به اکانت مایکروسافت.",
       "plans": [
@@ -1005,13 +1100,16 @@
           "name": "لایسنس دائمی Windows 11 Pro Retail Key (گلوبال)",
           "badge": "Retail اورجینال",
           "duration": "دائمی",
-          "priceToman": 1692000,
+          "priceToman": 1698000,
           "priceUsd": 5.7,
           "note": "فعال‌سازی آنلاین و دائمی نسخه Retail",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 265
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 265,
+      "jetUrl": "https://jetacc.ir/product/windows-11-pro-retail-key/"
     },
     {
       "slug": "spotify-premium",
@@ -1024,7 +1122,7 @@
       "featured": false,
       "badge": "۳ ماهه اقتصادی",
       "accent": "#1db954",
-      "priceToman": 466000,
+      "priceToman": 468000,
       "priceUsd": 1.57,
       "description": "اشتراک اسپاتیفای پرمیوم سه‌ماهه با کیفیت صدای بالا، پخش بدون تبلیغات و امکان دانلود آفلاین پلی‌لیست‌ها.",
       "plans": [
@@ -1033,13 +1131,16 @@
           "name": "اشتراک Spotify Premium سه‌ماهه",
           "badge": "۳ ماهه اقتصادی",
           "duration": "۳ ماهه",
-          "priceToman": 466000,
+          "priceToman": 468000,
           "priceUsd": 1.57,
           "note": "تحویل توسط پشتیبانی پس از تایید پرداخت",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 277
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 275,
+      "jetUrl": "https://jetacc.ir/product/spotify-premium/"
     },
     {
       "slug": "netflix-4k",
@@ -1052,7 +1153,7 @@
       "featured": false,
       "badge": "کیفیت 4K UHD",
       "accent": "#e50914",
-      "priceToman": 246000,
+      "priceToman": 247000,
       "priceUsd": 0.83,
       "description": "اشتراک یک‌ماهه نتفلیکس پرمیوم با بالاترین کیفیت تصویر 4K Ultra HD و ۲۹ روز گارانتی.",
       "plans": [
@@ -1061,13 +1162,16 @@
           "name": "اشتراک ۱ ماهه Netflix Premium 4K UHD (۲۹ روز گارانتی)",
           "badge": "۲۹ روز گارانتی",
           "duration": "۱ ماهه",
-          "priceToman": 246000,
+          "priceToman": 247000,
           "priceUsd": 0.83,
           "note": "پخش 4K UHD همراه با ۲۹ روز گارانتی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 255
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 255,
+      "jetUrl": "https://jetacc.ir/product/netflix-premium-4k-1m/"
     },
     {
       "slug": "suno-pro",
@@ -1080,7 +1184,7 @@
       "featured": false,
       "badge": "تولید آهنگ AI",
       "accent": "#f97316",
-      "priceToman": 2817000,
+      "priceToman": 2827000,
       "priceUsd": 9.49,
       "description": "اشتراک یک‌ماهه Suno Pro برای ساخت موزیک، آهنگ، ترانه و موسیقی متن تجاری با کیفیت استودیویی توسط هوش مصنوعی.",
       "plans": [
@@ -1089,13 +1193,16 @@
           "name": "اشتراک ۱ ماهه Suno Pro",
           "badge": "حق استفاده تجاری",
           "duration": "۱ ماهه",
-          "priceToman": 2817000,
+          "priceToman": 2827000,
           "priceUsd": 9.49,
           "note": "مناسب ساخت موزیک و تیزر با کیفیت استودیویی",
-          "inStock": false
+          "inStock": false,
+          "jetVariationId": 257
         }
       ],
-      "inStock": false
+      "inStock": false,
+      "jetProductId": 257,
+      "jetUrl": "https://jetacc.ir/product/suno-pro-1m/"
     },
     {
       "slug": "amazon-prime",
@@ -1108,7 +1215,7 @@
       "featured": false,
       "badge": "۶ ماهه 4K HDR",
       "accent": "#00a8e1",
-      "priceToman": 442000,
+      "priceToman": 444000,
       "priceUsd": 1.49,
       "description": "دسترسی نامحدود به آرشیو فیلم‌ها و سریال‌های اورجینال آمازون پرایم با بالاترین کیفیت تصویر 4K Ultra HD و HDR.",
       "plans": [
@@ -1117,13 +1224,16 @@
           "name": "اکانت ۶ ماهه Amazon Prime Video",
           "badge": "۶ ماهه",
           "duration": "۶ ماهه",
-          "priceToman": 442000,
+          "priceToman": 444000,
           "priceUsd": 1.49,
           "note": "کیفیت 4K Ultra HD و HDR",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 43
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 43,
+      "jetUrl": "https://jetacc.ir/product/%d8%a7%d8%b4%d8%aa%d8%b1%d8%a7%da%a9-%d8%a2%d9%85%d8%a7%d8%b2%d9%88%d9%86-%d9%be%d8%b1%d8%a7%db%8c%d9%85-%d9%88%db%8c%d8%af%db%8c%d9%88-%d9%85%d8%a7%d9%87%d8%a7%d9%86%d9%87-amazon-prime-video/"
     },
     {
       "slug": "autodesk",
@@ -1136,7 +1246,7 @@
       "featured": false,
       "badge": "معماری و مهندسی",
       "accent": "#0696d7",
-      "priceToman": 246000,
+      "priceToman": 247000,
       "priceUsd": 0.83,
       "description": "اشتراک یک‌ساله تمام برنامه‌های Autodesk (AutoCAD، 3ds Max، Revit، Maya) روی ایمیل شخصی و پنل‌های سازمانی ۲۵۰ و ۳۰۰۰ کاربره.",
       "plans": [
@@ -1145,33 +1255,38 @@
           "name": "اشتراک ۱ ساله Autodesk All Apps (روی ایمیل شخصی)",
           "badge": "ایمیل شخصی",
           "duration": "۱ ساله",
-          "priceToman": 246000,
+          "priceToman": 247000,
           "priceUsd": 0.83,
           "note": "فعال‌سازی رسمی روی ایمیل شخصی شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 279
         },
         {
           "id": "autodesk-250",
           "name": "پنل Autodesk Panel (ظرفیت ۲۵۰ کاربر)",
           "badge": "۲۵۰ کاربره",
           "duration": "پنل تیمی",
-          "priceToman": 1247000,
+          "priceToman": 1251000,
           "priceUsd": 4.2,
           "note": "مناسب دفاتر مهندسی و همکاران",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 280
         },
         {
           "id": "autodesk-3000",
           "name": "پنل Autodesk Admin (ظرفیت ۳۰۰۰ دعوت)",
           "badge": "۳۰۰۰ دعوت",
           "duration": "پنل ادمین",
-          "priceToman": 2078000,
+          "priceToman": 2085000,
           "priceUsd": 7,
           "note": "پنل مدیریتی با ظرفیت ۳۰۰۰ دعوت",
-          "inStock": false
+          "inStock": false,
+          "jetVariationId": 281
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 278,
+      "jetUrl": "https://jetacc.ir/product/autodesk-all-apps-panel/"
     },
     {
       "slug": "gamma-ai",
@@ -1184,7 +1299,7 @@
       "featured": false,
       "badge": "ارائه حرفه‌ای",
       "accent": "#7c3aed",
-      "priceToman": 3229000,
+      "priceToman": 3241000,
       "priceUsd": 10.88,
       "description": "ساخت خودکار اسلاید، پرزنتیشن و پیج‌دک‌های تجاری شیک فقط با یک پرامپت فارسی یا انگلیسی در چند ثانیه.",
       "plans": [
@@ -1193,23 +1308,27 @@
           "name": "Gamma AI Plus یک‌ماهه (۲۵ روز گارانتی)",
           "badge": "۱ ماهه",
           "duration": "۱ ماهه",
-          "priceToman": 3229000,
+          "priceToman": 3241000,
           "priceUsd": 10.88,
           "note": "۲۵ روز گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 270
         },
         {
           "id": "gamma-pro-1y",
           "name": "Gamma AI Pro یک‌ساله (۱۲ ماهه · گارانتی کامل)",
           "badge": "Pro سالانه",
           "duration": "۱۲ ماهه",
-          "priceToman": 13502000,
+          "priceToman": 13551000,
           "priceUsd": 45.49,
           "note": "نسخه Pro یک‌ساله با گارانتی کامل",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 271
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 269,
+      "jetUrl": "https://jetacc.ir/product/gamma-ai-pro/"
     },
     {
       "slug": "linkedin-premium",
@@ -1222,7 +1341,7 @@
       "featured": false,
       "badge": "رشد شغلی و B2B",
       "accent": "#0a66c2",
-      "priceToman": 205000,
+      "priceToman": 206000,
       "priceUsd": 0.69,
       "description": "اشتراک لینکدین پرمیوم Career سه‌ماهه برای ارسال پیام مستقیم (InMail)، مشاهده بازدیدکنندگان پروفایل و دسترسی به LinkedIn Learning.",
       "plans": [
@@ -1231,23 +1350,27 @@
           "name": "لینک فعال‌سازی LinkedIn Premium Career (۳ ماهه)",
           "badge": "اقتصادی · لینک",
           "duration": "۳ ماهه",
-          "priceToman": 205000,
+          "priceToman": 206000,
           "priceUsd": 0.69,
           "note": "لینک فعال‌سازی سه‌ماهه Career",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 292
         },
         {
           "id": "linkedin-career-3m",
           "name": "اشتراک LinkedIn Career (۳ ماهه)",
           "badge": "Career 3M",
           "duration": "۳ ماهه",
-          "priceToman": 588000,
+          "priceToman": 590000,
           "priceUsd": 1.98,
           "note": "فعال‌سازی سریع توسط پشتیبانی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 293
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 291,
+      "jetUrl": "https://jetacc.ir/product/linkedin-premium/"
     },
     {
       "slug": "vidiq",
@@ -1260,7 +1383,7 @@
       "featured": true,
       "badge": "ویژه یوتیوبرها",
       "accent": "#2563eb",
-      "priceToman": 1914000,
+      "priceToman": 1921000,
       "priceUsd": 6.45,
       "description": "اشتراک vidIQ Boost و vidIQ Max همراه با ۲۵ روز گارانتی برای سئوی ویدیو، تحلیل رقیبان، ایده‌یابی و رشد سریع کانال یوتیوب.",
       "plans": [
@@ -1269,23 +1392,27 @@
           "name": "اشتراک vidIQ Boost (۲۵ روز گارانتی)",
           "badge": "Boost",
           "duration": "۱ ماهه",
-          "priceToman": 1914000,
+          "priceToman": 1921000,
           "priceUsd": 6.45,
           "note": "ابزار سئو و رشد یوتیوب با ۲۵ روز گارانتی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 283
         },
         {
           "id": "vidiq-max",
           "name": "اشتراک vidIQ Max (۲۵ روز گارانتی)",
           "badge": "Max · حرفه‌ای",
           "duration": "۱ ماهه",
-          "priceToman": 2826000,
+          "priceToman": 2836000,
           "priceUsd": 9.52,
           "note": "کامل‌ترین پلن یوتیوب vidIQ با ۲۵ روز گارانتی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 284
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 282,
+      "jetUrl": "https://jetacc.ir/product/vidiq-pro-boost-max/"
     },
     {
       "slug": "linear-business",
@@ -1298,7 +1425,7 @@
       "featured": false,
       "badge": "تیم‌های نرم‌افزاری",
       "accent": "#5e6ad2",
-      "priceToman": 5402000,
+      "priceToman": 5422000,
       "priceUsd": 18.2,
       "description": "اشتراک یک‌ساله Linear Business مخصوص تیم‌های نرم‌افزاری، مدیریت اسپرینت، نقشه راه محصول و ردیابی تسک‌ها با سرعت فوق‌العاده.",
       "plans": [
@@ -1307,13 +1434,16 @@
           "name": "اشتراک ۱ ساله Linear Business",
           "badge": "۱ ساله",
           "duration": "۱ ساله",
-          "priceToman": 5402000,
+          "priceToman": 5422000,
           "priceUsd": 18.2,
           "note": "ویژه تیم‌های استارتاپی و فنی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 250
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 250,
+      "jetUrl": "https://jetacc.ir/product/linear-business-1y/"
     },
     {
       "slug": "muse-ai",
@@ -1326,7 +1456,7 @@
       "featured": false,
       "badge": "۳۰ میلیارد توکن",
       "accent": "#8b5cf6",
-      "priceToman": 1247000,
+      "priceToman": 1251000,
       "priceUsd": 4.2,
       "description": "بسته اعتباری ۳۰ میلیارد توکن Muse AI با کد CDK روی ایمیل و قیمت فوق‌العاده اقتصادی.",
       "plans": [
@@ -1335,13 +1465,16 @@
           "name": "بسته ۳۰ میلیارد توکن Muse AI (CDK روی ایمیل)",
           "badge": "۳۰ میلیارد توکن",
           "duration": "اعتباری",
-          "priceToman": 1247000,
+          "priceToman": 1251000,
           "priceUsd": 4.2,
           "note": "کد CDK روی ایمیل شما",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 274
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 272,
+      "jetUrl": "https://jetacc.ir/product/muse-ai-tokens/"
     },
     {
       "slug": "coursera-plus",
@@ -1354,7 +1487,7 @@
       "featured": false,
       "badge": "مدرک دانشگاهی",
       "accent": "#0056d2",
-      "priceToman": 754000,
+      "priceToman": 757000,
       "priceUsd": 2.54,
       "description": "اشتراک ۱۲ ماهه Coursera برای دسترسی به هزاران دوره معتبر از دانشگاه‌های برتر دنیا (استنفورد، گوگل، متا، IBM) همراه با گواهینامه.",
       "plans": [
@@ -1363,13 +1496,16 @@
           "name": "اشتراک ۱۲ ماهه Coursera Premium",
           "badge": "۱۲ ماهه",
           "duration": "۱۲ ماهه",
-          "priceToman": 754000,
+          "priceToman": 757000,
           "priceUsd": 2.54,
           "note": "دسترسی یک‌ساله به دوره‌ها و گواهینامه‌های معتبر",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 259
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 259,
+      "jetUrl": "https://jetacc.ir/product/coursera-premium-12m/"
     },
     {
       "slug": "wispr-flow",
@@ -1382,7 +1518,7 @@
       "featured": false,
       "badge": "تبدیل گفتار به متن",
       "accent": "#6366f1",
-      "priceToman": 318000,
+      "priceToman": 319000,
       "priceUsd": 1.07,
       "description": "اشتراک یک‌ماهه Wispr Flow Pro برای تبدیل سریع، دقیق و هوشمند گفتار به متن ویرایش‌شده در همه نرم‌افزارهای مک و ویندوز.",
       "plans": [
@@ -1391,13 +1527,16 @@
           "name": "اشتراک ۱ ماهه Wispr Flow Pro",
           "badge": "۱ ماهه",
           "duration": "۱ ماهه",
-          "priceToman": 318000,
+          "priceToman": 319000,
           "priceUsd": 1.07,
           "note": "تایپ صوتی فوق‌سریع با هوش مصنوعی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 256
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 256,
+      "jetUrl": "https://jetacc.ir/product/wispr-flow-pro-1m/"
     },
     {
       "slug": "picsart-pro",
@@ -1410,7 +1549,7 @@
       "featured": false,
       "badge": "۶ ماهه",
       "accent": "#e11d48",
-      "priceToman": 2003000,
+      "priceToman": 2011000,
       "priceUsd": 6.75,
       "description": "اشتراک ۶ ماهه Picsart Pro با تمامی ابزارهای ویرایش عکس، حذف پس‌زمینه، افزایش کیفیت تصویر و فیلترهای هوش مصنوعی.",
       "plans": [
@@ -1419,13 +1558,16 @@
           "name": "اشتراک ۶ ماهه Picsart Pro",
           "badge": "۶ ماهه",
           "duration": "۶ ماهه",
-          "priceToman": 2003000,
+          "priceToman": 2011000,
           "priceUsd": 6.75,
           "note": "دسترسی کامل به ابزارهای طراحی و AI",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 258
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 258,
+      "jetUrl": "https://jetacc.ir/product/picsart-pro-6m/"
     },
     {
       "slug": "coreldraw-2026",
@@ -1438,7 +1580,7 @@
       "featured": false,
       "badge": "T-Suite و G-Suite",
       "accent": "#16a34a",
-      "priceToman": 2164000,
+      "priceToman": 2172000,
       "priceUsd": 7.29,
       "description": "لایسنس نرم‌افزار طراحی برداری CorelDRAW 2026 در دو نسخه T-Suite و G-Suite مخصوص گرافیست‌ها و چاپخانه‌ها.",
       "plans": [
@@ -1447,23 +1589,27 @@
           "name": "CorelDRAW T-Suite 2026",
           "badge": "T-Suite",
           "duration": "نسخه ۲۰۲۶",
-          "priceToman": 2164000,
+          "priceToman": 2172000,
           "priceUsd": 7.29,
           "note": "لایسنس نسخه T-Suite 2026",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 289
         },
         {
           "id": "corel-g",
           "name": "CorelDRAW G-Suite 2026",
           "badge": "G-Suite",
           "duration": "نسخه ۲۰۲۶",
-          "priceToman": 7500000,
+          "priceToman": 7528000,
           "priceUsd": 25.27,
           "note": "لایسنس کامل G-Suite 2026",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 290
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 288,
+      "jetUrl": "https://jetacc.ir/product/coreldraw-2026/"
     },
     {
       "slug": "ilovepdf",
@@ -1488,10 +1634,13 @@
           "priceToman": 122000,
           "priceUsd": 0.41,
           "note": "ویرایش و تبدیل نامحدود PDF",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 253
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 253,
+      "jetUrl": "https://jetacc.ir/product/ilovepdf-premium-1y/"
     },
     {
       "slug": "steam-account",
@@ -1504,7 +1653,7 @@
       "featured": false,
       "badge": "اکانت اختصاصی",
       "accent": "#1e3a5f",
-      "priceToman": 905000,
+      "priceToman": 909000,
       "priceUsd": 3.05,
       "description": "اکانت آماده و اختصاصی استیم (Steam Account) با قابلیت تغییر کامل اطلاعات.",
       "plans": [
@@ -1513,14 +1662,17 @@
           "name": "اکانت آماده و اختصاصی Steam",
           "badge": "دائمی",
           "duration": "دائمی",
-          "priceToman": 905000,
+          "priceToman": 909000,
           "priceUsd": 3.05,
           "note": "اکانت آماده و اختصاصی",
-          "inStock": true
+          "inStock": true,
+          "jetVariationId": 264
         }
       ],
-      "inStock": true
+      "inStock": true,
+      "jetProductId": 264,
+      "jetUrl": "https://jetacc.ir/product/steam-account/"
     }
   ],
-  "lastSyncedAt": "2026-12-29T16:13:56.958Z"
+  "lastSyncedAt": "2026-12-30T09:27:25.218Z"
 }

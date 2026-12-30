@@ -4,6 +4,38 @@ import { renderServiceIconHtml } from './shop-icons.js';
 const WORKER_BASE = (SITE_CONFIG.telegram?.webhookUrl || '').replace(/\/api\/consultation$/, '');
 const BOT_USERNAME = (SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot').replace(/^@/, '');
 const CRYPTO_MIN_USD = 10;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const B2B_PACKAGE_MODAL_PRODUCT = {
+  slug: 'b2b-telegram-automation',
+  isB2bPackage: true,
+  title: 'پکیج اتوماسیون و پنل مدیریتی تلگرام هوش‌یار',
+  brand: 'HooshYar B2B',
+  categoryFa: 'اتوماسیون سازمانی',
+  accent: '#7b68c8',
+  description:
+    'راه‌اندازی دستیار هوشمند ۲۴ ساعته مشتریان در تلگرام، ثبت خودکار سفارش و سرنخ، پنل مدیریت اختصاصی و آموزش عملی تیم. می‌توانید کل پکیج پایه یا پیش‌پرداخت فاز اول را مستقیم از طریق درگاه امن زیبال پرداخت کنید.',
+  plans: [
+    {
+      id: 'telegram_deposit',
+      name: 'پیش‌پرداخت شروع پروژه — فاز ۱ (یک‌سوم مبلغ پایه)',
+      duration: 'فاز ۱ · قابل کسر از فاکتور کل',
+      priceToman: 6000000,
+      priceUsd: 0,
+      inStock: true,
+      note: 'جلسه معماری اختصاصی + راه‌اندازی نسخه اولیه ربات و اتصال پنل مدیریت',
+    },
+    {
+      id: 'telegram_full',
+      name: 'پکیج کامل اتوماسیون و پنل مدیریتی تلگرام',
+      duration: 'پکیج کامل پایه',
+      priceToman: 18000000,
+      priceUsd: 0,
+      inStock: true,
+      note: 'پاسخ‌گویی ۲۴ ساعته صوتی و متنی + ثبت سفارش + پنل مدیریت + آموزش تیم',
+    },
+  ],
+};
 
 const state = {
   data: null,
@@ -13,12 +45,14 @@ const state = {
   currency: 'toman', // 'toman' | 'usd'
   activeProduct: null,
   selectedPlanIndex: 0,
-  paymentMethod: 'card', // 'card' | 'crypto'
+  paymentMethod: 'zibal', // 'zibal' | 'card' | 'crypto'
   cryptoCoin: 'USDT', // 'USDT' | 'USDC'
   usdtNetwork: 'BEP20', // 'BEP20' | 'ERC20'
+  submittingZibal: false,
 };
 
 const els = {
+  resultBanner: document.getElementById('payment-result-banner'),
   grid: document.getElementById('products-grid'),
   cats: document.getElementById('cat-pills'),
   search: document.getElementById('shop-search'),
@@ -36,6 +70,7 @@ const els = {
   modalTitle: document.getElementById('modal-title'),
   modalDesc: document.getElementById('modal-desc'),
   modalPlans: document.getElementById('modal-plans'),
+  payZibalBtn: document.getElementById('pay-zibal-btn'),
   payCardBtn: document.getElementById('pay-card-btn'),
   payCryptoBtn: document.getElementById('pay-crypto-btn'),
   cryptoLimitBadge: document.getElementById('crypto-limit-badge'),
@@ -45,6 +80,14 @@ const els = {
   usdtNetWrap: document.getElementById('usdt-network-wrap'),
   netBtns: document.querySelectorAll('[data-network]'),
   payNote: document.getElementById('pay-note'),
+  zibalForm: document.getElementById('zibal-checkout-form'),
+  zibalName: document.getElementById('zibal-name'),
+  zibalPhone: document.getElementById('zibal-phone'),
+  zibalEmail: document.getElementById('zibal-email'),
+  zibalTelegram: document.getElementById('zibal-telegram'),
+  zibalSubmitBtn: document.getElementById('zibal-submit-btn'),
+  zibalFeedback: document.getElementById('zibal-feedback'),
+  tgCheckoutWrap: document.getElementById('tg-checkout-wrap'),
   tgCheckoutBtn: document.getElementById('tg-checkout-btn'),
 };
 
@@ -57,6 +100,21 @@ function fmtUsd(n) {
   return `$${Number.isInteger(num) ? num : num.toFixed(2)} USDT/USDC`;
 }
 
+function toAsciiDigits(str = '') {
+  return String(str)
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+function normalizeIranMobile(raw = '') {
+  let s = toAsciiDigits(raw).replace(/[\s\-().]/g, '');
+  if (s.startsWith('+98')) s = `0${s.slice(3)}`;
+  else if (s.startsWith('0098')) s = `0${s.slice(4)}`;
+  else if (s.startsWith('98') && s.length === 12) s = `0${s.slice(2)}`;
+  else if (s.startsWith('9') && s.length === 10) s = `0${s}`;
+  return s;
+}
+
 function escapeHtml(str = '') {
   return String(str)
     .replaceAll('&', '&amp;')
@@ -66,7 +124,8 @@ function escapeHtml(str = '') {
 }
 
 function initTheme() {
-  const saved = localStorage.getItem(SITE_CONFIG.themeStorageKey || 'b2b_landing_theme');
+  const urlTheme = new URLSearchParams(window.location.search).get('theme');
+  const saved = urlTheme || localStorage.getItem(SITE_CONFIG.themeStorageKey || 'b2b_landing_theme');
   const theme = saved === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', theme);
   els.themeToggle?.addEventListener('click', () => {
@@ -225,6 +284,7 @@ function getSelectedPlan() {
             duration: p.duration,
             priceToman: p.priceToman,
             priceUsd: p.priceUsd,
+            inStock: p.inStock !== false,
             note: p.description,
           },
         ];
@@ -232,6 +292,9 @@ function getSelectedPlan() {
 }
 
 function buildTelegramDeepLink(plan) {
+  if (state.activeProduct?.isB2bPackage) {
+    return `https://t.me/${BOT_USERNAME}?start=consult`;
+  }
   const safePlanId = String(plan?.id || state.activeProduct?.slug || 'shop').replace(/[^a-zA-Z0-9_-]/g, '');
   let suffix = 'card';
   if (state.paymentMethod === 'crypto' && Number(plan?.priceUsd || 0) >= CRYPTO_MIN_USD) {
@@ -244,17 +307,42 @@ function buildTelegramDeepLink(plan) {
   return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(`pay_${safePlanId}_${suffix}`)}`;
 }
 
+function setZibalFeedback(kind, html) {
+  if (!els.zibalFeedback) return;
+  if (!html) {
+    els.zibalFeedback.hidden = true;
+    els.zibalFeedback.innerHTML = '';
+    els.zibalFeedback.className = 'order-feedback';
+    return;
+  }
+  els.zibalFeedback.hidden = false;
+  els.zibalFeedback.className = `order-feedback is-${kind}`;
+  els.zibalFeedback.innerHTML = html;
+}
+
 function updatePaymentUI() {
   const plan = getSelectedPlan();
+  const isB2b = Boolean(state.activeProduct?.isB2bPackage);
   const planUsd = Number(plan?.priceUsd || 0);
-  const cryptoAllowed = planUsd >= CRYPTO_MIN_USD;
+  const planInStock = plan?.inStock !== false;
+  const cryptoAllowed = !isB2b && planUsd >= CRYPTO_MIN_USD;
 
   if (!cryptoAllowed && state.paymentMethod === 'crypto') {
-    state.paymentMethod = 'card';
+    state.paymentMethod = 'zibal';
   }
 
-  els.payCryptoBtn.disabled = !cryptoAllowed;
-  els.payCryptoBtn.classList.toggle('is-disabled', !cryptoAllowed);
+  if (els.payCryptoBtn) {
+    els.payCryptoBtn.hidden = isB2b;
+    els.payCryptoBtn.disabled = !cryptoAllowed;
+    els.payCryptoBtn.classList.toggle('is-disabled', !cryptoAllowed);
+  }
+  els.payCardBtn?.classList.toggle('pay-btn-wide', isB2b);
+  const zibalSubEl = els.payZibalBtn?.querySelector('small');
+  if (zibalSubEl) {
+    zibalSubEl.textContent = isB2b
+      ? 'پرداخت آنی با کارت‌های بانکی شتاب · کد رهگیری رسمی فوری و هماهنگی شروع پروژه'
+      : 'پرداخت آنی با کارت‌های بانکی شتاب (هم‌قیمت لحظه‌ای جت) · کد رهگیری رسمی فوری';
+  }
   if (els.cryptoLimitBadge) {
     els.cryptoLimitBadge.textContent = cryptoAllowed ? 'بالای ۱۰ دلار ✓' : 'فقط بالای ۱۰ دلار';
   }
@@ -264,24 +352,49 @@ function updatePaymentUI() {
       : `این پلن $${Number.isInteger(planUsd) ? planUsd : planUsd.toFixed(2)} است؛ پرداخت کریپتو فقط بالای ۱۰ دلار فعال است.`;
   }
 
+  const isZibal = state.paymentMethod === 'zibal';
+  const isCard = state.paymentMethod === 'card';
   const isCrypto = state.paymentMethod === 'crypto' && cryptoAllowed;
-  els.payCardBtn.classList.toggle('is-selected', !isCrypto);
-  els.payCryptoBtn.classList.toggle('is-selected', isCrypto);
-  els.cryptoSubbox.hidden = !isCrypto;
+
+  els.payZibalBtn?.classList.toggle('is-selected', isZibal);
+  els.payCardBtn?.classList.toggle('is-selected', isCard);
+  els.payCryptoBtn?.classList.toggle('is-selected', isCrypto);
+
+  if (els.cryptoSubbox) els.cryptoSubbox.hidden = !isCrypto;
+  if (els.zibalForm) els.zibalForm.hidden = !isZibal;
+  if (els.tgCheckoutWrap) els.tgCheckoutWrap.hidden = isZibal;
 
   els.coinBtns.forEach((b) => {
     b.classList.toggle('is-selected', b.dataset.coin === state.cryptoCoin);
   });
 
   const isUsdt = state.cryptoCoin === 'USDT';
-  els.usdtNetWrap.hidden = !isUsdt;
+  if (els.usdtNetWrap) els.usdtNetWrap.hidden = !isUsdt;
 
   els.netBtns.forEach((b) => {
     b.classList.toggle('is-selected', b.dataset.network === state.usdtNetwork);
   });
 
-  if (!isCrypto) {
-    els.payNote.innerHTML = `💳 <strong>کارت‌به‌کارت ریالی — روش پیشنهادی (${plan ? fmtToman(plan.priceToman) : ''}):</strong> با زدن دکمه زیر مستقیم وارد ربات تلگرام می‌شوید، شماره کارت ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش برای تایید و تحویل اکانت ثبت می‌گردد.`;
+  if (isZibal) {
+    const priceStr = plan ? fmtToman(plan.priceToman) : '';
+    if (!planInStock) {
+      els.payNote.innerHTML =
+        '⚠️ <strong>این پلن در لحظه فعلی ناموجود است.</strong> لطفاً یکی از پلن‌های موجود بالا را انتخاب کنید یا در تلگرام با ما هماهنگ کنید.';
+    } else {
+      els.payNote.innerHTML = isB2b
+        ? `⚡ <strong>درگاه پرداخت مستقیم زیبال (${priceStr}):</strong> پس از وارد کردن مشخصات، مستقیم به صفحه رسمی شاپرک/زیبال منتقل می‌شوید و بلافاصله کد رهگیری بانکی و هماهنگی شروع پروژه برایتان ثبت می‌شود.`
+        : `⚡ <strong>پرداخت آنلاین مستقیم زیبال (${priceStr} — دقیقاً هم‌قیمت جت):</strong> با تمام کارت‌های عضو شتاب پرداخت کنید. مبلغ نهایی در لحظه پرداخت با قیمت روز جت تطبیق داده می‌شود و کد رهگیری رسمی همان لحظه نمایش داده خواهد شد.`;
+    }
+    if (els.zibalSubmitBtn) {
+      els.zibalSubmitBtn.disabled = state.submittingZibal || !planInStock;
+      els.zibalSubmitBtn.textContent = !planInStock
+        ? 'این پلن فعلاً ناموجود است'
+        : state.submittingZibal
+          ? 'در حال اتصال امن به درگاه زیبال…'
+          : `⚡ پرداخت آنلاین ریالی با زیبال — ${priceStr} ←`;
+    }
+  } else if (isCard) {
+    els.payNote.innerHTML = `💳 <strong>کارت‌به‌کارت ریالی (${plan ? fmtToman(plan.priceToman) : ''}):</strong> با زدن دکمه زیر مستقیم وارد ربات تلگرام می‌شوید، شماره کارت ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش برای تایید و تحویل اکانت ثبت می‌گردد.`;
   } else if (isUsdt) {
     els.payNote.innerHTML = `💎 <strong>پرداخت کریپتو USDT (${plan ? fmtUsd(plan.priceUsd) : ''}) — شبکه ${state.usdtNetwork}:</strong> تتر فقط روی شبکه‌های <strong>ERC20</strong> و <strong>BEP20</strong> پذیرفته می‌شود. با زدن دکمه زیر، آدرس ولت در ربات برایتان ارسال می‌شود تا رسید انتقال را بفرستید.`;
   } else {
@@ -290,8 +403,8 @@ function updatePaymentUI() {
 
   if (els.tgCheckoutBtn && plan) {
     els.tgCheckoutBtn.href = buildTelegramDeepLink(plan);
-    if (!isCrypto) {
-      els.tgCheckoutBtn.textContent = '✈️ پرداخت کارت‌به‌کارت در ربات تلگرام (پیشنهادی) ↗';
+    if (isCard) {
+      els.tgCheckoutBtn.textContent = '✈️ پرداخت کارت‌به‌کارت در ربات تلگرام ↗';
     } else if (isUsdt) {
       els.tgCheckoutBtn.textContent = `✈️ پرداخت با USDT (${state.usdtNetwork}) در ربات تلگرام ↗`;
     } else {
@@ -313,6 +426,7 @@ function renderModalPlans() {
             duration: p.duration,
             priceToman: p.priceToman,
             priceUsd: p.priceUsd,
+            inStock: p.inStock !== false,
             note: '',
           },
         ];
@@ -320,15 +434,18 @@ function renderModalPlans() {
   els.modalPlans.innerHTML = plans
     .map((pl, idx) => {
       const sel = idx === state.selectedPlanIndex ? 'is-selected' : '';
+      const out = pl.inStock === false ? 'is-out' : '';
+      const stockTag = pl.inStock === false ? '<span class="plan-stock-pill">ناموجود</span>' : '';
+      const usdPart = Number(pl.priceUsd || 0) > 0 ? `<span>${fmtUsd(pl.priceUsd)}</span>` : '<span>پرداخت ریالی</span>';
       return `
-        <button type="button" class="plan-option ${sel}" data-plan-idx="${idx}">
+        <button type="button" class="plan-option ${sel} ${out}" data-plan-idx="${idx}">
           <div class="plan-info">
-            <strong>${escapeHtml(pl.name)}</strong>
+            <strong>${escapeHtml(pl.name)}${stockTag}</strong>
             <small>${escapeHtml(pl.note || pl.duration || '')}</small>
           </div>
           <div class="plan-price-col">
             <strong>${fmtToman(pl.priceToman)}</strong>
-            <span>${fmtUsd(pl.priceUsd)}</span>
+            ${usdPart}
           </div>
         </button>
       `;
@@ -338,19 +455,33 @@ function renderModalPlans() {
   els.modalPlans.querySelectorAll('[data-plan-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.selectedPlanIndex = Number(btn.dataset.planIdx);
+      setZibalFeedback('', '');
       renderModalPlans();
       updatePaymentUI();
     });
   });
 }
 
-function openProductModal(slug) {
-  const product = state.data?.products?.find((p) => p.slug === slug);
+function openModalWithProduct(product, initialPlanIdx = null) {
   if (!product) return;
   state.activeProduct = product;
-  state.selectedPlanIndex = 0;
-  state.paymentMethod = 'card';
-  if (els.modalIcon) els.modalIcon.innerHTML = renderServiceIconHtml(product.slug, product.accent, 'is-lg');
+  const plans = Array.isArray(product.plans) ? product.plans : [];
+  const firstInStockIdx = plans.findIndex((pl) => pl.inStock !== false);
+  state.selectedPlanIndex =
+    typeof initialPlanIdx === 'number' && initialPlanIdx >= 0 && initialPlanIdx < plans.length
+      ? initialPlanIdx
+      : firstInStockIdx >= 0
+        ? firstInStockIdx
+        : 0;
+  state.paymentMethod = 'zibal';
+  state.submittingZibal = false;
+  setZibalFeedback('', '');
+
+  if (els.modalIcon) {
+    els.modalIcon.innerHTML = product.isB2bPackage
+      ? renderServiceIconHtml('b2b-telegram', '#7b68c8', 'is-lg')
+      : renderServiceIconHtml(product.slug, product.accent, 'is-lg');
+  }
   els.modalBrand.textContent = `${product.brand} · ${product.categoryFa}`;
   els.modalTitle.textContent = product.title;
   els.modalDesc.textContent = product.description;
@@ -360,15 +491,200 @@ function openProductModal(slug) {
   document.body.style.overflow = 'hidden';
 }
 
+function openProductModal(slug) {
+  const product = state.data?.products?.find((p) => p.slug === slug);
+  if (product) openModalWithProduct(product);
+}
+
+function openB2bPackageModal(pkgId) {
+  const idx = B2B_PACKAGE_MODAL_PRODUCT.plans.findIndex((pl) => pl.id === pkgId);
+  openModalWithProduct(B2B_PACKAGE_MODAL_PRODUCT, idx >= 0 ? idx : 1);
+}
+
 function closeModal() {
   els.modal.hidden = true;
   document.body.style.overflow = '';
+}
+
+async function handleZibalCheckoutSubmit(e) {
+  e.preventDefault();
+  if (state.submittingZibal) return;
+
+  const product = state.activeProduct;
+  const plan = getSelectedPlan();
+  if (!product || !plan) return;
+  if (plan.inStock === false) {
+    setZibalFeedback('err', 'این پلن در حال حاضر ناموجود است؛ لطفاً یکی از پلن‌های موجود را انتخاب کنید.');
+    return;
+  }
+
+  const name = (els.zibalName?.value || '').trim();
+  const phone = normalizeIranMobile(els.zibalPhone?.value || '');
+  const email = (els.zibalEmail?.value || '').trim().toLowerCase();
+  const telegram = (els.zibalTelegram?.value || '').trim();
+
+  if (name.length < 2) {
+    setZibalFeedback('err', 'لطفاً نام و نام خانوادگی خود را وارد کنید.');
+    els.zibalName?.focus();
+    return;
+  }
+  if (!/^09\d{9}$/.test(phone)) {
+    setZibalFeedback('err', 'لطفاً شماره موبایل معتبر ۱۱ رقمی (شروع با 09) وارد کنید.');
+    els.zibalPhone?.focus();
+    return;
+  }
+  if (!EMAIL_RE.test(email)) {
+    setZibalFeedback('err', 'لطفاً آدرس ایمیل یا جیمیل معتبر وارد کنید (برای تحویل اکانت و رسید).');
+    els.zibalEmail?.focus();
+    return;
+  }
+
+  state.submittingZibal = true;
+  updatePaymentUI();
+  setZibalFeedback('ok', '⏳ در حال تطبیق قیمت لحظه‌ای با جت و اتصال امن به درگاه پرداخت زیبال…');
+
+  try {
+    const payload = product.isB2bPackage
+      ? {
+          itemType: 'b2b_package',
+          packageId: plan.id,
+          customer: { name, phone, email, telegram },
+        }
+      : {
+          itemType: 'ai_account',
+          productSlug: product.slug,
+          planId: plan.id,
+          customer: { name, phone, email, telegram },
+        };
+
+    const res = await fetch(`${WORKER_BASE}/api/pay/zibal/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || !data?.ok) {
+      const msg =
+        data?.message ||
+        (data?.error === 'out_of_stock'
+          ? 'این پلن در منبع جت ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.'
+          : 'در ارتباط با سرور پرداخت خطایی رخ داد. لطفاً دوباره تلاش کنید یا از کارت‌به‌کارت تلگرام استفاده کنید.');
+      setZibalFeedback('err', escapeHtml(msg));
+      state.submittingZibal = false;
+      updatePaymentUI();
+      return;
+    }
+
+    if (data.mode === 'zibal' && data.paymentUrl) {
+      setZibalFeedback(
+        'ok',
+        `✅ سفارش <code>${escapeHtml(data.orderId)}</code> به مبلغ <strong>${fmtToman(data.amountToman)}</strong> ثبت شد. در حال انتقال به صفحه پرداخت زیبال…`,
+      );
+      window.location.assign(data.paymentUrl);
+      return;
+    }
+
+    // Graceful fallback when jetacc.ir bridge file is still being activated
+    const tgUrl = data.fallbackTelegramUrl || buildTelegramDeepLink(plan);
+    setZibalFeedback(
+      'warn',
+      `🟡 <strong>سفارش شما با کد <code>${escapeHtml(data.orderId)}</code> (${fmtToman(data.amountToman)}) در پنل مدیریت ثبت شد.</strong><br/>` +
+        `اتصال مستقیم درگاه زیبال در حال نهایی‌سازی روی سرور منبع است؛ برای پرداخت فوری و دریافت آنی اکانت همین الان روی ` +
+        `<a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener noreferrer">تکمیل سریع در ربات <bdi dir="ltr">@${escapeHtml(BOT_USERNAME)}</bdi> ↗</a> کلیک کنید.`,
+    );
+  } catch {
+    setZibalFeedback(
+      'err',
+      `خطای شبکه هنگام اتصال به درگاه پرداخت. لطفاً اینترنت خود را بررسی کنید یا مستقیم از طریق <a href="${escapeHtml(buildTelegramDeepLink(plan))}" target="_blank" rel="noopener noreferrer">ربات تلگرام ↗</a> خرید را تکمیل کنید.`,
+    );
+  } finally {
+    state.submittingZibal = false;
+    updatePaymentUI();
+  }
+}
+
+async function handlePaymentReturnBanner() {
+  if (!els.resultBanner) return;
+  const params = new URLSearchParams(window.location.search);
+  const statusParam = params.get('payment');
+  if (!statusParam) return;
+
+  const orderId = params.get('order') || '';
+  const refParam = params.get('ref') || '';
+  const trackParam = params.get('track') || '';
+
+  let verifiedOrder = null;
+  if (orderId && WORKER_BASE) {
+    try {
+      const res = await fetch(`${WORKER_BASE}/api/pay/zibal/status?order=${encodeURIComponent(orderId)}`, {
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok && data.order) {
+        verifiedOrder = data.order;
+      }
+    } catch {}
+  }
+
+  const isSuccess =
+    verifiedOrder?.status === 'zibal_paid' ||
+    verifiedOrder?.status === 'delivered' ||
+    (!verifiedOrder && statusParam === 'success');
+  const isCancelled = statusParam === 'cancelled' || verifiedOrder?.status === 'cancelled';
+
+  const displayOrder = verifiedOrder?.orderId || orderId;
+  const displayRef = verifiedOrder?.refNumber || refParam;
+  const displayTrack = verifiedOrder?.trackId || trackParam;
+  const displayTitle = verifiedOrder ? `${verifiedOrder.productTitle} — ${verifiedOrder.planName}` : '';
+  const displayPrice = verifiedOrder?.priceToman ? fmtToman(verifiedOrder.priceToman) : '';
+
+  els.resultBanner.hidden = false;
+  els.resultBanner.className = `payment-result-banner ${isSuccess ? 'is-success' : 'is-failed'}`;
+
+  const heading = isSuccess
+    ? '✅ پرداخت شما با موفقیت در درگاه زیبال تأیید شد!'
+    : isCancelled
+      ? '⚪ پرداخت در درگاه زیبال لغو شد'
+      : '❌ پرداخت تکمیل یا تأیید نشد';
+
+  const subCopy = isSuccess
+    ? 'سفارش شما بلافاصله برای تیم پشتیبانی هوش‌یار ارسال شد و اطلاعات اکانت روی ایمیل/تلگرام شما تحویل داده می‌شود. برای تسریع در تحویل می‌توانید کد سفارش را در ربات هم بفرستید:'
+    : 'اگر مبلغی از حساب شما کسر شده باشد، طبق قوانین شاپرک ظرف حداکثر ۷۲ ساعت به‌صورت خودکار به حسابتان برمی‌گردد. می‌توانید دوباره تلاش کنید یا در تلگرام با ما در ارتباط باشید.';
+
+  els.resultBanner.innerHTML = `
+    <div class="payment-result-head">
+      <h2>${heading}</h2>
+      <button type="button" class="modal-close" id="close-receipt-banner" aria-label="بستن رسید">×</button>
+    </div>
+    <p style="margin:0;font-size:0.9rem">${subCopy}</p>
+    <div class="payment-result-meta">
+      ${displayOrder ? `<span>کد سفارش: <code>${escapeHtml(displayOrder)}</code></span>` : ''}
+      ${displayRef ? `<span>کد رهگیری بانکی زیبال: <code>${escapeHtml(displayRef)}</code></span>` : ''}
+      ${displayTrack ? `<span>شناسه تراکنش (TrackID): <code>${escapeHtml(displayTrack)}</code></span>` : ''}
+      ${displayPrice ? `<span>مبلغ پرداخت‌شده: <strong>${escapeHtml(displayPrice)}</strong></span>` : ''}
+      ${displayTitle ? `<span>محصول: <strong>${escapeHtml(displayTitle)}</strong></span>` : ''}
+    </div>
+    <div class="payment-result-actions">
+      <a href="https://t.me/${escapeHtml(BOT_USERNAME)}?start=shop" target="_blank" rel="noopener noreferrer" class="tg-pill">
+        ✈️ پیگیری و تحویل فوری در <bdi dir="ltr">@${escapeHtml(BOT_USERNAME)}</bdi> ↗
+      </a>
+    </div>
+  `;
+
+  document.getElementById('close-receipt-banner')?.addEventListener('click', () => {
+    els.resultBanner.hidden = true;
+    const cleanUrl = new URL(window.location.href);
+    ['payment', 'order', 'ref', 'track', 'status', 'code', 'reason'].forEach((k) => cleanUrl.searchParams.delete(k));
+    window.history.replaceState({}, '', cleanUrl.toString());
+  });
 }
 
 async function init() {
   initTheme();
   initHamburgerMenu();
   trackVisit();
+  handlePaymentReturnBanner();
 
   els.search?.addEventListener('input', (e) => {
     state.query = e.target.value;
@@ -396,15 +712,23 @@ async function init() {
     if (e.key === 'Escape' && !els.modal.hidden) closeModal();
   });
 
+  els.payZibalBtn?.addEventListener('click', () => {
+    state.paymentMethod = 'zibal';
+    setZibalFeedback('', '');
+    updatePaymentUI();
+  });
+
   els.payCardBtn?.addEventListener('click', () => {
     state.paymentMethod = 'card';
+    setZibalFeedback('', '');
     updatePaymentUI();
   });
 
   els.payCryptoBtn?.addEventListener('click', () => {
     const plan = getSelectedPlan();
-    if (Number(plan?.priceUsd || 0) < CRYPTO_MIN_USD) return;
+    if (state.activeProduct?.isB2bPackage || Number(plan?.priceUsd || 0) < CRYPTO_MIN_USD) return;
     state.paymentMethod = 'crypto';
+    setZibalFeedback('', '');
     updatePaymentUI();
   });
 
@@ -422,6 +746,8 @@ async function init() {
     });
   });
 
+  els.zibalForm?.addEventListener('submit', handleZibalCheckoutSubmit);
+
   try {
     const res = await fetch('./data/shop.json', { cache: 'no-cache' });
     state.data = await res.json();
@@ -431,7 +757,7 @@ async function init() {
         try {
           const d = new Date(`${state.data.updatedAt}T12:00:00Z`);
           const faDate = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-          syncLabel = ` · بروزرسانی خودکار: ${faDate}`;
+          syncLabel = ` · همگام‌سازی خودکار با جت: ${faDate}`;
         } catch {}
       }
       els.usdRate.textContent = `نرخ مبنای روز دلار: ${Number(state.data.usdRateToman).toLocaleString('fa-IR')} تومان${syncLabel}`;
@@ -440,9 +766,14 @@ async function init() {
     renderProducts();
 
     const params = new URLSearchParams(window.location.search);
+    const openPkg = params.get('package');
     const openSlug = params.get('product');
-    if (openSlug) openProductModal(openSlug);
-  } catch (err) {
+    if (openPkg === 'telegram_full' || openPkg === 'telegram_deposit') {
+      openB2bPackageModal(openPkg);
+    } else if (openSlug) {
+      openProductModal(openSlug);
+    }
+  } catch {
     els.grid.innerHTML = '<div class="empty-state">خطا در بارگذاری لیست محصولات. لطفاً صفحه را رفرش کنید.</div>';
   }
 }
