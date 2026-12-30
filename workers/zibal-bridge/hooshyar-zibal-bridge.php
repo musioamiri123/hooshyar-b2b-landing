@@ -22,8 +22,9 @@ declare(strict_types=1);
 // ============================================================================
 // CONFIGURATION (Replace placeholders before uploading to jetacc.ir)
 // ============================================================================
-const ZIBAL_MERCHANT     = 'PUT_YOUR_ZIBAL_MERCHANT_HERE'; // e.g. 24-hex Zibal merchant (or 'zibal' for sandbox)
+const ZIBAL_MERCHANT     = 'PUT_YOUR_ZIBAL_MERCHANT_HERE'; // e.g. 24-hex Zibal merchant on jeeet.ir
 const BRIDGE_SECRET      = 'PUT_YOUR_BRIDGE_SECRET_HERE';  // Must match Cloudflare KV `secret:zibal_bridge_secret`
+const CALLBACK_BASE_URL  = 'https://jeeet.ir/hooshyar-zibal-bridge.php'; // Must match merchant domain in Zibal
 const WORKER_WEBHOOK_URL = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/webhook';
 const RETURN_BASE_URL    = 'https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html';
 const MAX_CLOCK_SKEW_SEC = 300;
@@ -82,7 +83,10 @@ function verifyHmacRequest(string $message): bool {
 }
 
 function buildSelfUrl(): string {
-    $host = $_SERVER['HTTP_HOST'] ?? 'jetacc.ir';
+    if (CALLBACK_BASE_URL !== '') {
+        return CALLBACK_BASE_URL;
+    }
+    $host = $_SERVER['HTTP_HOST'] ?? 'jeeet.ir';
     $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', (string) $host);
     $path = strtok((string) ($_SERVER['REQUEST_URI'] ?? '/hooshyar-zibal-bridge.php'), '?');
     if ($path === false || $path === '') {

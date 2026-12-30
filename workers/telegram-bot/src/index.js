@@ -1331,7 +1331,7 @@ async function sendOwnerPaymentInfo(env, chatId) {
     `🔵 <b>ولت USDC:</b> ${show(pd.usdc)}\n` +
     `📢 <b>کانال تحویل دستی (اختیاری):</b> ${deliveryChannel ? `<code>${escapeHtml(deliveryChannel)}</code>` : '<i>همین گروه مدیریت</i>'}\n\n` +
     '🛠️ <b>دستورهای سریع تنظیم / تست:</b>\n' +
-    '• <code>/paytest</code> (تست اتصال زنده به پل زیبال روی jetacc.ir)\n' +
+    '• <code>/paytest</code> (تست اتصال زنده به پل زیبال روی jeeet.ir)\n' +
     '• <code>/setcard 6037-9911-0000-0000 | مصطفی امیری</code>\n' +
     '• <code>/setusdt_bep20 0x...</code>\n' +
     '• <code>/setusdt_erc20 0x...</code>\n' +
@@ -1351,7 +1351,7 @@ function buildShopOrderOwnerText(order) {
       : order.status === 'zibal_paid'
         ? '⚡ پرداخت آنلاین توسط زیبال تأیید شد! اکانت را از جت تهیه کرده و برای مشتری ارسال کنید.'
         : order.status === 'zibal_bridge_pending'
-          ? '🟡 فایل پل زیبال روی jetacc.ir هنوز فعال نشده؛ برای پیگیری با مشتری تماس بگیرید یا /paytest را بررسی کنید.'
+          ? '🟡 فایل پل زیبال روی jeeet.ir هنوز فعال نشده؛ برای پیگیری با مشتری تماس بگیرید یا /paytest را بررسی کنید.'
           : order.status === 'payment_approved'
             ? '👇 پرداخت تایید شده؛ دیتای اکانت را همینجا (یا در کانال تحویل) بفرستید تا ربات برای مشتری ارسال کند.'
             : order.status === 'receipt_sent'

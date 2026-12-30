@@ -10,7 +10,7 @@
  */
 
 const JET_STORE_API_BASE = 'https://jetacc.ir/wp-json/wc/store/v1/products';
-const DEFAULT_ZIBAL_BRIDGE_URL = 'https://jetacc.ir/hooshyar-zibal-bridge.php';
+const DEFAULT_ZIBAL_BRIDGE_URL = 'https://jeeet.ir/hooshyar-zibal-bridge.php';
 const ORDER_ID_RE = /^(?:ORD|HY-PAY)-[A-Z0-9]{6,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -546,7 +546,7 @@ export async function handleOwnerZibalPing(env, chatId, deps) {
         chat_id: chatId,
         parse_mode: 'HTML',
         text:
-          `✅ <b>پل پرداخت زیبال روی <code>${escapeHtml(data.host || 'jetacc.ir')}</code> کاملاً فعال و آماده دریافت پرداخت است!</b>\n\n` +
+          `✅ <b>پل پرداخت زیبال روی <code>${escapeHtml(data.host || 'jeeet.ir')}</code> کاملاً فعال و آماده دریافت پرداخت است!</b>\n\n` +
           `🔐 امضای امن HMAC: <b>تأیید شد</b>\n` +
           `💳 کد مرچنت زیبال: <b>${data.merchantConfigured ? 'تنظیم‌شده' : 'ناقص'}</b>\n` +
           `⚙️ PHP سرور: <code>${escapeHtml(data.php || '')}</code>`,
@@ -556,8 +556,8 @@ export async function handleOwnerZibalPing(env, chatId, deps) {
         chat_id: chatId,
         parse_mode: 'HTML',
         text:
-          `🟡 <b>فایل پل زیبال هنوز روی سرور <code>jetacc.ir</code> قرار نگرفته است (HTTP 404).</b>\n\n` +
-          `به محض اینکه دوستتان فایل <code>hooshyar-zibal-bridge.php</code> را در مسیر اصلی سایت (کنار <code>wp-config.php</code>) آپلود کند، دوباره <code>/paytest</code> را بزنید تا اتصال مستقیم زیبال تأیید شود.`,
+          `🟡 <b>فایل پل زیبال هنوز روی دامنه <code>jeeet.ir</code> فعال نشده است (HTTP 404).</b>\n\n` +
+          `پس از قرار دادن فایل <code>hooshyar-zibal-bridge.php</code> روی ریشه سایت <code>jeeet.ir</code> و فعال‌سازی PHP-FPM برای آن در Nginx، دوباره <code>/paytest</code> را بزنید.`,
       });
     } else {
       await telegramApi(env, 'sendMessage', {
