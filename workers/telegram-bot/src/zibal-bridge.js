@@ -320,7 +320,7 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
             {
               ok: false,
               error: 'out_of_stock',
-              message: 'این پلن در لحظه فعلی در منبع جت ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.',
+              message: 'این پلن در لحظه فعلی ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.',
             },
             409,
             corsHeaders,
