@@ -1,17 +1,21 @@
 /**
- * HooshYar AI — Direct Zibal Online Rial Payment Module (via jetacc.ir Static-IP Bridge)
- * --------------------------------------------------------------------------------------
+ * HooshYar AI — Direct Zibal Online Rial Payment Module (via jeeet.ir Static-IP Bridge v2)
+ * -----------------------------------------------------------------------------------------
  * - Verifies exact live Toman prices & stock directly from https://jetacc.ir WooCommerce Store API
  *   at checkout time (exact 1:1 price parity with jetacc.ir, zero client-side price trust).
  * - Supports both AI Store accounts/plans (from shop.json) and HooshYar B2B fixed packages
  *   (telegram_deposit 6M Toman / telegram_full 18M Toman).
- * - Signs requests & verifies webhooks with HMAC-SHA256 + 5-minute replay protection.
+ * - Signs outbound bridge calls with HMAC-SHA256 + timestamp + atomic nonce (v2 protocol):
+ *     X-Hooshyar-Ts, X-Hooshyar-Nonce, X-Hooshyar-Sig = HMAC(secret, `${ts}.${nonce}.${message}`).
+ * - Reconciles payment verification authoritatively server-to-server via jeeet.ir `?action=status`
+ *   (never trusting browser query parameters) and never stores card numbers.
  * - Integrates natively into HooshYar's existing `order:ORD-XXXXXX` KV store & Telegram owner group CRM.
  */
 
 const JET_STORE_API_BASE = 'https://jetacc.ir/wp-json/wc/store/v1/products';
 const DEFAULT_ZIBAL_BRIDGE_URL = 'https://jeeet.ir/hooshyar-zibal-bridge.php';
-const ORDER_ID_RE = /^(?:ORD|HY-PAY)-[A-Z0-9]{6,20}$/;
+const DEFAULT_WORKER_ORIGIN = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev';
+const ORDER_ID_RE = /^(?:ORD|HY-PAY)-[A-Z0-9]{6,24}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const B2B_PAY_PACKAGES = {
@@ -63,6 +67,21 @@ export async function computeHmacSha256Hex(secret, message) {
   return Array.from(new Uint8Array(sigBuf), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export function generateBridgeNonce() {
+  return crypto.randomUUID().replace(/-/g, '');
+}
+
+export async function buildBridgeHmacHeaders(secret, message) {
+  const ts = String(Math.floor(Date.now() / 1000));
+  const nonce = generateBridgeNonce();
+  const sig = await computeHmacSha256Hex(secret, `${ts}.${nonce}.${message}`);
+  return {
+    'X-Hooshyar-Ts': ts,
+    'X-Hooshyar-Nonce': nonce,
+    'X-Hooshyar-Sig': sig,
+  };
+}
+
 export async function getZibalBridgeConfig(env, getSecretFromEnvOrKv) {
   const [url, secret] = await Promise.all([
     getSecretFromEnvOrKv(env, 'ZIBAL_BRIDGE_URL', 'secret:zibal_bridge_url'),
@@ -72,6 +91,16 @@ export async function getZibalBridgeConfig(env, getSecretFromEnvOrKv) {
     url: url || DEFAULT_ZIBAL_BRIDGE_URL,
     secret: secret || '',
   };
+}
+
+function resolveWorkerReturnUrl(request) {
+  try {
+    const u = new URL(request.url);
+    if (u.protocol === 'https:' && u.host) {
+      return `${u.origin}/api/pay/zibal/return`;
+    }
+  } catch {}
+  return `${DEFAULT_WORKER_ORIGIN}/api/pay/zibal/return`;
 }
 
 async function fetchLiveJetItemPrice(sourceId, logJson) {
@@ -97,6 +126,103 @@ async function fetchLiveJetItemPrice(sourceId, logJson) {
     logJson('zibal_live_jet_price_warn', { sourceId, error: String(err?.message || err) });
     return null;
   }
+}
+
+async function notifyOwnerOnce(env, ctx, order, statusForKeyboard, flagField, deps) {
+  if (!order || order[flagField]) return;
+  const { getOwnerChatId, saveShopOrderRecord, telegramApi, buildShopOrderOwnerText, buildShopOrderOwnerKeyboard } = deps;
+  order[flagField] = new Date().toISOString();
+  await saveShopOrderRecord(env, order);
+  const ownerChatId = await getOwnerChatId(env);
+  if (!ownerChatId) return;
+  const sendPromise = telegramApi(env, 'sendMessage', {
+    chat_id: ownerChatId,
+    parse_mode: 'HTML',
+    text: buildShopOrderOwnerText(order),
+    reply_markup: buildShopOrderOwnerKeyboard(order.orderId, statusForKeyboard, order.jetUrl),
+  }).catch(() => {});
+  if (ctx?.waitUntil) ctx.waitUntil(sendPromise);
+  else await sendPromise;
+}
+
+/**
+ * Authoritatively reconciles an order's payment state directly against jeeet.ir `?action=status`
+ * over HTTPS (never trusting browser redirect query parameters).
+ */
+export async function reconcileOrderWithBridge(order, env, ctx, deps, statusHint = '') {
+  if (!order || !ORDER_ID_RE.test(String(order.orderId || ''))) {
+    return { order, reconciled: false, bridgeStatus: '' };
+  }
+  if (order.status === 'zibal_paid' || order.status === 'delivered') {
+    return { order, reconciled: false, bridgeStatus: 'verified' };
+  }
+
+  const { sanitizeText, logJson, getSecretFromEnvOrKv, saveShopOrderRecord } = deps;
+  const bridgeCfg = await getZibalBridgeConfig(env, getSecretFromEnvOrKv);
+  if (!bridgeCfg.url) {
+    return { order, reconciled: false, bridgeStatus: '' };
+  }
+
+  try {
+    const statusUrl = `${bridgeCfg.url}?action=status&orderId=${encodeURIComponent(order.orderId)}`;
+    const extraHeaders = bridgeCfg.secret
+      ? await buildBridgeHmacHeaders(bridgeCfg.secret, `status:${order.orderId}`)
+      : {};
+    const res = await fetch(statusUrl, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'HooshYar-Worker/2.0',
+        ...extraHeaders,
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.ok && String(data.orderId || '') === order.orderId) {
+      const bStatus = String(data.status || '').toLowerCase();
+      if (bStatus === 'verified') {
+        order.status = 'zibal_paid';
+        order.zibalRefNumber = sanitizeText(data.refNumber || order.zibalRefNumber, 60);
+        order.paidAt = order.paidAt || new Date().toISOString();
+        order.updatedAt = new Date().toISOString();
+        delete order.zibalCardNumber;
+        await saveShopOrderRecord(env, order);
+        logJson('zibal_reconciled_paid', {
+          orderId: order.orderId,
+          refNumber: order.zibalRefNumber,
+          priceToman: order.priceToman,
+        });
+        await notifyOwnerOnce(env, ctx, order, 'payment_approved', 'ownerPaidNotifiedAt', deps);
+        return { order, reconciled: true, bridgeStatus: 'verified' };
+      }
+
+      if (statusHint === 'review' && order.status === 'zibal_pending') {
+        order.status = 'zibal_review';
+        order.updatedAt = new Date().toISOString();
+        await saveShopOrderRecord(env, order);
+        logJson('zibal_marked_review', { orderId: order.orderId, bridgeStatus: bStatus });
+        await notifyOwnerOnce(env, ctx, order, 'zibal_review', 'ownerReviewNotifiedAt', deps);
+        return { order, reconciled: true, bridgeStatus: 'review' };
+      }
+
+      if ((statusHint === 'failed' || statusHint === 'cancelled') && order.status === 'zibal_pending') {
+        order.status = statusHint === 'cancelled' ? 'cancelled' : 'zibal_failed';
+        order.updatedAt = new Date().toISOString();
+        await saveShopOrderRecord(env, order);
+        logJson('zibal_marked_unpaid', { orderId: order.orderId, status: order.status });
+        return { order, reconciled: true, bridgeStatus: bStatus };
+      }
+
+      return { order, reconciled: false, bridgeStatus: bStatus };
+    }
+  } catch (err) {
+    logJson('zibal_reconcile_warn', {
+      orderId: order.orderId,
+      error: String(err?.message || err).slice(0, 140),
+    });
+  }
+
+  return { order, reconciled: false, bridgeStatus: '' };
 }
 
 export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps) {
@@ -245,7 +371,6 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
     jetSourceId,
     zibalTrackId: '',
     zibalRefNumber: '',
-    zibalCardNumber: '',
     paidAt: '',
     note: customerTelegram ? `تلگرام: ${customerTelegram}` : '',
     source: 'web_zibal',
@@ -281,24 +406,24 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
     );
   }
 
+  const returnUrl = resolveWorkerReturnUrl(request);
   const bridgePayload = {
     orderId,
     amountRial,
+    returnUrl,
     mobile: customerPhone,
-    description: `هوش‌یار | ${planName || productTitle} | ${customerName}`.slice(0, 220),
+    description: `هوش‌یار | ${planName || productTitle} | ${customerName}`.slice(0, 200),
   };
   const rawPayload = JSON.stringify(bridgePayload);
-  const ts = String(Math.floor(Date.now() / 1000));
-  const sig = await computeHmacSha256Hex(bridgeCfg.secret, `${ts}.${rawPayload}`);
+  const hmacHeaders = await buildBridgeHmacHeaders(bridgeCfg.secret, rawPayload);
 
   try {
     const bridgeRes = await fetch(`${bridgeCfg.url}?action=request`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'X-Hooshyar-Ts': ts,
-        'X-Hooshyar-Sig': sig,
-        'User-Agent': 'HooshYar-Worker/1.0',
+        ...hmacHeaders,
+        'User-Agent': 'HooshYar-Worker/2.0',
       },
       body: rawPayload,
       signal: AbortSignal.timeout(16000),
@@ -326,10 +451,12 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
 
     const diag =
       bridgeRes.status === 404
-        ? 'bridge_file_not_uploaded_on_jetacc'
+        ? 'bridge_file_not_uploaded_on_jeeet'
         : bridgeData?.zibalResult
           ? `zibal_code_${bridgeData.zibalResult}_${bridgeData.zibalMessage || ''}`
-          : `bridge_http_${bridgeRes.status}`;
+          : bridgeData?.error
+            ? `bridge_${bridgeData.error}_http_${bridgeRes.status}`
+            : `bridge_http_${bridgeRes.status}`;
 
     order.status = 'zibal_bridge_pending';
     order.bridgeError = diag.slice(0, 160);
@@ -395,6 +522,60 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
   }
 }
 
+export async function handleZibalReturnApi(request, env, ctx, deps) {
+  const { DEFAULT_SITE_URL, sanitizeText } = deps;
+  const url = new URL(request.url);
+  const siteBase = (env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
+  const target = new URL(`${siteBase}/shop.html`);
+
+  const orderId = sanitizeText(url.searchParams.get('orderId') || url.searchParams.get('order') || '', 40);
+  const rawHint = sanitizeText(url.searchParams.get('status') || url.searchParams.get('payment') || '', 32).toLowerCase();
+  const statusHint = rawHint === 'paid' || rawHint === 'success'
+    ? 'paid'
+    : rawHint === 'review'
+      ? 'review'
+      : rawHint === 'cancelled'
+        ? 'cancelled'
+        : 'failed';
+
+  if (ORDER_ID_RE.test(orderId) && env.BOT_STATE) {
+    const order = await env.BOT_STATE.get(`order:${orderId}`, 'json').catch(() => null);
+    if (order) {
+      await reconcileOrderWithBridge(order, env, ctx, deps, statusHint);
+      target.searchParams.set('order', orderId);
+      if (order.status === 'zibal_paid' || order.status === 'delivered') {
+        target.searchParams.set('payment', 'success');
+        if (order.zibalRefNumber) target.searchParams.set('ref', order.zibalRefNumber);
+        if (order.zibalTrackId) target.searchParams.set('track', order.zibalTrackId);
+      } else if (order.status === 'zibal_review' || statusHint === 'review') {
+        target.searchParams.set('payment', 'review');
+      } else if (order.status === 'cancelled' || statusHint === 'cancelled') {
+        target.searchParams.set('payment', 'cancelled');
+      } else {
+        target.searchParams.set('payment', 'failed');
+      }
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: target.toString(),
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      });
+    }
+  }
+
+  // Fallback when no matching KV order exists — never assert payment=success without server verification
+  if (orderId && ORDER_ID_RE.test(orderId)) target.searchParams.set('order', orderId);
+  target.searchParams.set('payment', statusHint === 'review' ? 'review' : statusHint === 'cancelled' ? 'cancelled' : 'failed');
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: target.toString(),
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+    },
+  });
+}
+
 export async function handleZibalWebhookApi(request, env, ctx, deps) {
   const {
     jsonResponse,
@@ -402,17 +583,14 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
     timingSafeEqualStr,
     logJson,
     getSecretFromEnvOrKv,
-    getOwnerChatId,
     saveShopOrderRecord,
-    telegramApi,
-    buildShopOrderOwnerText,
-    buildShopOrderOwnerKeyboard,
   } = deps;
 
   const bridgeCfg = await getZibalBridgeConfig(env, getSecretFromEnvOrKv);
   if (!bridgeCfg.secret) return jsonResponse({ ok: false, error: 'not_configured' }, 503);
 
   const tsStr = (request.headers.get('X-Hooshyar-Ts') || '').trim();
+  const nonce = (request.headers.get('X-Hooshyar-Nonce') || '').trim();
   const sig = (request.headers.get('X-Hooshyar-Sig') || '').trim().toLowerCase();
   const rawBody = await request.text();
 
@@ -421,7 +599,8 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
     return jsonResponse({ ok: false, error: 'expired_timestamp' }, 401);
   }
 
-  const expectedSig = await computeHmacSha256Hex(bridgeCfg.secret, `${tsStr}.${rawBody}`);
+  const signedMsg = nonce ? `${tsStr}.${nonce}.${rawBody}` : `${tsStr}.${rawBody}`;
+  const expectedSig = await computeHmacSha256Hex(bridgeCfg.secret, signedMsg);
   if (!(await timingSafeEqualStr(sig, expectedSig))) {
     return jsonResponse({ ok: false, error: 'invalid_signature' }, 401);
   }
@@ -447,17 +626,17 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
 
   const paidAmountRial = Number(event?.paidAmountRial || 0);
   const expectedRial = Number(order.amountRial || Number(order.priceToman || 0) * 10);
-  const amountMatches = paidAmountRial === 0 || paidAmountRial === expectedRial;
+  const amountMatches = paidAmountRial > 0 && paidAmountRial === expectedRial;
   const verified = Boolean(event?.verified) && amountMatches;
 
   order.zibalTrackId = sanitizeText(event?.trackId || order.zibalTrackId, 60);
   order.zibalResult = Number(event?.zibalResult || 0);
   order.updatedAt = new Date().toISOString();
+  delete order.zibalCardNumber;
 
   if (verified) {
     order.status = 'zibal_paid';
     order.zibalRefNumber = sanitizeText(event?.refNumber, 60);
-    order.zibalCardNumber = sanitizeText(event?.cardNumber, 40);
     order.paidAt = sanitizeText(event?.paidAt, 60) || order.updatedAt;
   } else if (event?.cancelled) {
     order.status = 'cancelled';
@@ -469,33 +648,28 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
   logJson('zibal_webhook_processed', { orderId, status: order.status, refNumber: order.zibalRefNumber });
 
   if (order.status === 'zibal_paid') {
-    const ownerChatId = await getOwnerChatId(env);
-    if (ownerChatId) {
-      ctx.waitUntil(
-        telegramApi(env, 'sendMessage', {
-          chat_id: ownerChatId,
-          parse_mode: 'HTML',
-          text: buildShopOrderOwnerText(order),
-          reply_markup: buildShopOrderOwnerKeyboard(orderId, 'payment_approved', order.jetUrl),
-        }).catch(() => {}),
-      );
-    }
+    await notifyOwnerOnce(env, ctx, order, 'payment_approved', 'ownerPaidNotifiedAt', deps);
   }
 
   return jsonResponse({ ok: true, status: order.status }, 200);
 }
 
-export async function handleZibalStatusApi(request, env, corsHeaders, deps) {
+export async function handleZibalStatusApi(request, env, ctx, corsHeaders, deps) {
   const { jsonResponse, sanitizeText } = deps;
   const url = new URL(request.url);
-  const orderId = sanitizeText(url.searchParams.get('order'), 40);
+  const orderId = sanitizeText(url.searchParams.get('order') || url.searchParams.get('orderId') || '', 40);
   if (!ORDER_ID_RE.test(orderId)) {
     return jsonResponse({ ok: false, error: 'invalid_order_id' }, 400, corsHeaders);
   }
   const order = env.BOT_STATE ? await env.BOT_STATE.get(`order:${orderId}`, 'json').catch(() => null) : null;
   if (!order) return jsonResponse({ ok: false, error: 'not_found' }, 404, corsHeaders);
 
-  // Public-safe receipt projection (zero PII exposed)
+  // If still pending/review, reconcile once directly with jeeet.ir bridge over HTTPS
+  if (order.status === 'zibal_pending' || order.status === 'zibal_review') {
+    await reconcileOrderWithBridge(order, env, ctx, deps);
+  }
+
+  // Public-safe receipt projection (zero PII / zero cardNumber exposed)
   return jsonResponse(
     {
       ok: true,
@@ -528,27 +702,27 @@ export async function handleOwnerZibalPing(env, chatId, deps) {
     return;
   }
 
-  const ts = String(Math.floor(Date.now() / 1000));
-  const sig = await computeHmacSha256Hex(bridgeCfg.secret, `${ts}.ping`);
+  const hmacHeaders = await buildBridgeHmacHeaders(bridgeCfg.secret, 'ping');
   try {
     const res = await fetch(`${bridgeCfg.url}?action=ping`, {
       method: 'GET',
       headers: {
-        'X-Hooshyar-Ts': ts,
-        'X-Hooshyar-Sig': sig,
-        'User-Agent': 'HooshYar-BridgeCheck/1.0',
+        ...hmacHeaders,
+        'User-Agent': 'HooshYar-BridgeCheck/2.0',
       },
       signal: AbortSignal.timeout(12000),
     });
     const data = await res.json().catch(() => null);
     if (res.ok && data?.ok) {
+      const hostLabel = data.host || new URL(bridgeCfg.url).host;
+      const verLabel = data.version ? `<code>${escapeHtml(data.version)}</code>` : 'فعال';
       await telegramApi(env, 'sendMessage', {
         chat_id: chatId,
         parse_mode: 'HTML',
         text:
-          `✅ <b>پل پرداخت زیبال روی <code>${escapeHtml(data.host || 'jeeet.ir')}</code> کاملاً فعال و آماده دریافت پرداخت است!</b>\n\n` +
-          `🔐 امضای امن HMAC: <b>تأیید شد</b>\n` +
-          `💳 کد مرچنت زیبال: <b>${data.merchantConfigured ? 'تنظیم‌شده' : 'ناقص'}</b>\n` +
+          `✅ <b>پل پرداخت زیبال روی <code>${escapeHtml(hostLabel)}</code> کاملاً فعال و آماده دریافت پرداخت است!</b>\n\n` +
+          `🔐 احراز هویت HMAC + Nonce: <b>تأیید شد</b>\n` +
+          `🧩 نسخه پل: ${verLabel}\n` +
           `⚙️ PHP سرور: <code>${escapeHtml(data.php || '')}</code>`,
       });
     } else if (res.status === 404) {
@@ -557,7 +731,7 @@ export async function handleOwnerZibalPing(env, chatId, deps) {
         parse_mode: 'HTML',
         text:
           `🟡 <b>فایل پل زیبال هنوز روی دامنه <code>jeeet.ir</code> فعال نشده است (HTTP 404).</b>\n\n` +
-          `پس از قرار دادن فایل <code>hooshyar-zibal-bridge.php</code> روی ریشه سایت <code>jeeet.ir</code> و فعال‌سازی PHP-FPM برای آن در Nginx، دوباره <code>/paytest</code> را بزنید.`,
+          `پس از نصب فایل <code>hooshyar-zibal-bridge.php</code> در <code>/var/www/hooshyar-bridge</code> و ری‌لود Nginx، دوباره <code>/paytest</code> را بزنید.`,
       });
     } else {
       await telegramApi(env, 'sendMessage', {

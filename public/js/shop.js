@@ -607,10 +607,11 @@ async function handleZibalCheckoutSubmit(e) {
 async function handlePaymentReturnBanner() {
   if (!els.resultBanner) return;
   const params = new URLSearchParams(window.location.search);
-  const statusParam = params.get('payment');
-  if (!statusParam) return;
+  const rawStatus = (params.get('payment') || params.get('status') || '').toLowerCase();
+  const orderId = params.get('order') || params.get('orderId') || '';
+  if (!rawStatus && !orderId) return;
+  if (!rawStatus && !/^(?:ORD|HY-PAY)-[A-Z0-9]{6,24}$/.test(orderId)) return;
 
-  const orderId = params.get('order') || '';
   const refParam = params.get('ref') || '';
   const trackParam = params.get('track') || '';
 
@@ -627,14 +628,21 @@ async function handlePaymentReturnBanner() {
     } catch {}
   }
 
+  // Strictly require server-verified paid/delivered status for green success (never trust raw URL params alone)
   const isSuccess =
-    verifiedOrder?.status === 'zibal_paid' ||
-    verifiedOrder?.status === 'delivered' ||
-    (!verifiedOrder && statusParam === 'success');
-  const isCancelled = statusParam === 'cancelled' || verifiedOrder?.status === 'cancelled';
+    verifiedOrder?.status === 'zibal_paid' || verifiedOrder?.status === 'delivered';
+  const isReview =
+    !isSuccess &&
+    (verifiedOrder?.status === 'zibal_review' ||
+      rawStatus === 'review' ||
+      ((rawStatus === 'success' || rawStatus === 'paid') && !verifiedOrder));
+  const isCancelled =
+    !isSuccess &&
+    !isReview &&
+    (rawStatus === 'cancelled' || verifiedOrder?.status === 'cancelled');
 
   const displayOrder = verifiedOrder?.orderId || orderId;
-  const displayRef = verifiedOrder?.refNumber || refParam;
+  const displayRef = isSuccess ? verifiedOrder?.refNumber || refParam : '';
   const displayTrack = verifiedOrder?.trackId || trackParam;
   const displayTitle = verifiedOrder ? `${verifiedOrder.productTitle} — ${verifiedOrder.planName}` : '';
   const displayPrice = verifiedOrder?.priceToman ? fmtToman(verifiedOrder.priceToman) : '';
@@ -644,13 +652,17 @@ async function handlePaymentReturnBanner() {
 
   const heading = isSuccess
     ? '✅ پرداخت شما با موفقیت در درگاه زیبال تأیید شد!'
-    : isCancelled
-      ? '⚪ پرداخت در درگاه زیبال لغو شد'
-      : '❌ پرداخت تکمیل یا تأیید نشد';
+    : isReview
+      ? '🟠 وضعیت پرداخت در حال بررسی است'
+      : isCancelled
+        ? '⚪ پرداخت در درگاه زیبال لغو شد'
+        : '❌ پرداخت تکمیل یا تأیید نشد';
 
   const subCopy = isSuccess
     ? 'سفارش شما بلافاصله برای تیم پشتیبانی هوش‌یار ارسال شد و اطلاعات اکانت روی ایمیل/تلگرام شما تحویل داده می‌شود. برای تسریع در تحویل می‌توانید کد سفارش را در ربات هم بفرستید:'
-    : 'اگر مبلغی از حساب شما کسر شده باشد، طبق قوانین شاپرک ظرف حداکثر ۷۲ ساعت به‌صورت خودکار به حسابتان برمی‌گردد. می‌توانید دوباره تلاش کنید یا در تلگرام با ما در ارتباط باشید.';
+    : isReview
+      ? 'نتیجه نهایی تراکنش هنوز به‌صورت قطعی از سرور پرداخت تأیید نشده است. لطفاً کد سفارش خود را در ربات تلگرام بفرستید تا پشتیبانی بلافاصله بررسی کند:'
+      : 'اگر مبلغی از حساب شما کسر شده باشد، طبق قوانین شاپرک ظرف حداکثر ۷۲ ساعت به‌صورت خودکار به حسابتان برمی‌گردد. می‌توانید دوباره تلاش کنید یا در تلگرام با ما در ارتباط باشید.';
 
   els.resultBanner.innerHTML = `
     <div class="payment-result-head">
@@ -662,7 +674,7 @@ async function handlePaymentReturnBanner() {
       ${displayOrder ? `<span>کد سفارش: <code>${escapeHtml(displayOrder)}</code></span>` : ''}
       ${displayRef ? `<span>کد رهگیری بانکی زیبال: <code>${escapeHtml(displayRef)}</code></span>` : ''}
       ${displayTrack ? `<span>شناسه تراکنش (TrackID): <code>${escapeHtml(displayTrack)}</code></span>` : ''}
-      ${displayPrice ? `<span>مبلغ پرداخت‌شده: <strong>${escapeHtml(displayPrice)}</strong></span>` : ''}
+      ${displayPrice ? `<span>مبلغ سفارش: <strong>${escapeHtml(displayPrice)}</strong></span>` : ''}
       ${displayTitle ? `<span>محصول: <strong>${escapeHtml(displayTitle)}</strong></span>` : ''}
     </div>
     <div class="payment-result-actions">
@@ -675,7 +687,9 @@ async function handlePaymentReturnBanner() {
   document.getElementById('close-receipt-banner')?.addEventListener('click', () => {
     els.resultBanner.hidden = true;
     const cleanUrl = new URL(window.location.href);
-    ['payment', 'order', 'ref', 'track', 'status', 'code', 'reason'].forEach((k) => cleanUrl.searchParams.delete(k));
+    ['payment', 'order', 'orderId', 'ref', 'track', 'status', 'code', 'reason'].forEach((k) =>
+      cleanUrl.searchParams.delete(k),
+    );
     window.history.replaceState({}, '', cleanUrl.toString());
   });
 }

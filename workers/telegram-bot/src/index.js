@@ -13,6 +13,7 @@
 import {
   getZibalBridgeConfig,
   handleZibalCreateApi,
+  handleZibalReturnApi,
   handleZibalWebhookApi,
   handleZibalStatusApi,
   handleOwnerZibalPing,
@@ -54,6 +55,7 @@ const CRYPTO_MIN_USD = 10;
 const ORDER_STATUS_META = {
   zibal_pending: { emoji: '⏳', label: 'در انتظار پرداخت در درگاه زیبال' },
   zibal_paid: { emoji: '✅', label: 'پرداخت آنلاین موفق (تأییدشده در زیبال) — آماده تحویل' },
+  zibal_review: { emoji: '🟠', label: 'نیاز به بررسی دستی پرداخت در پنل زیبال' },
   zibal_bridge_pending: { emoji: '🟡', label: 'سفارش آنلاین ثبت شد (در انتظار فعال‌سازی پل زیبال)' },
   zibal_failed: { emoji: '❌', label: 'پرداخت درگاه زیبال ناموفق بود' },
   awaiting_receipt: { emoji: '⏳', label: 'در انتظار ارسال اسکرین‌شات پرداخت' },
@@ -1350,13 +1352,15 @@ function buildShopOrderOwnerText(order) {
       ? '🎉 دیتای اکانت برای مشتری ارسال شده است.'
       : order.status === 'zibal_paid'
         ? '⚡ پرداخت آنلاین توسط زیبال تأیید شد! اکانت را از جت تهیه کرده و برای مشتری ارسال کنید.'
-        : order.status === 'zibal_bridge_pending'
-          ? '🟡 فایل پل زیبال روی jeeet.ir هنوز فعال نشده؛ برای پیگیری با مشتری تماس بگیرید یا /paytest را بررسی کنید.'
-          : order.status === 'payment_approved'
-            ? '👇 پرداخت تایید شده؛ دیتای اکانت را همینجا (یا در کانال تحویل) بفرستید تا ربات برای مشتری ارسال کند.'
-            : order.status === 'receipt_sent'
-              ? '⚡ اسکرین‌شات رسید بررسی شود؛ در صورت تایید دکمه «✅ تایید پرداخت و ارسال دیتای اکانت» را بزنید.'
-              : '⏳ در انتظار واریز و ارسال اسکرین‌شات رسید توسط مشتری.';
+        : order.status === 'zibal_review'
+          ? '🟠 وضعیت این تراکنش از سمت زیبال نیاز به بررسی دستی دارد؛ لطفاً پنل زیبال (jeeet.ir) را قبل از تحویل چک کنید.'
+          : order.status === 'zibal_bridge_pending'
+            ? '🟡 فایل پل زیبال روی jeeet.ir هنوز فعال نشده؛ برای پیگیری با مشتری تماس بگیرید یا /paytest را بررسی کنید.'
+            : order.status === 'payment_approved'
+              ? '👇 پرداخت تایید شده؛ دیتای اکانت را همینجا (یا در کانال تحویل) بفرستید تا ربات برای مشتری ارسال کند.'
+              : order.status === 'receipt_sent'
+                ? '⚡ اسکرین‌شات رسید بررسی شود؛ در صورت تایید دکمه «✅ تایید پرداخت و ارسال دیتای اکانت» را بزنید.'
+                : '⏳ در انتظار واریز و ارسال اسکرین‌شات رسید توسط مشتری.';
 
   const amountLine =
     Number(order.priceUsd || 0) > 0
@@ -1380,9 +1384,6 @@ function buildShopOrderOwnerText(order) {
   }
   if (order.zibalTrackId) {
     lines.push(`🔖 TrackID: <code>${escapeHtml(order.zibalTrackId)}</code>`);
-  }
-  if (order.zibalCardNumber) {
-    lines.push(`💳 کارت پرداخت: <code>${escapeHtml(order.zibalCardNumber)}</code>`);
   }
   if (order.telegramChatId) {
     lines.push(`🆔 چت مشتری: <code>${escapeHtml(String(order.telegramChatId))}</code>`);
@@ -3712,20 +3713,31 @@ export default {
     }
 
     if (url.pathname === '/api/pay/zibal/status' && request.method === 'GET') {
-      return handleZibalStatusApi(request, env, corsHeaders, {
+      return handleZibalStatusApi(request, env, ctx, corsHeaders, {
         jsonResponse,
         sanitizeText,
+        logJson,
+        getSecretFromEnvOrKv,
+        getOwnerChatId,
+        saveShopOrderRecord,
+        telegramApi,
+        buildShopOrderOwnerText,
+        buildShopOrderOwnerKeyboard,
       });
     }
 
     if (url.pathname === '/api/pay/zibal/return' && request.method === 'GET') {
-      const siteBase = (env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
-      const target = new URL(`${siteBase}/shop.html`);
-      for (const k of ['payment', 'order', 'ref', 'track', 'status', 'code', 'reason']) {
-        const v = url.searchParams.get(k);
-        if (v) target.searchParams.set(k, v.slice(0, 80));
-      }
-      return Response.redirect(target.toString(), 302);
+      return handleZibalReturnApi(request, env, ctx, {
+        DEFAULT_SITE_URL,
+        sanitizeText,
+        logJson,
+        getSecretFromEnvOrKv,
+        getOwnerChatId,
+        saveShopOrderRecord,
+        telegramApi,
+        buildShopOrderOwnerText,
+        buildShopOrderOwnerKeyboard,
+      });
     }
 
     if (url.pathname === '/api/consultation' && request.method === 'POST') {
