@@ -341,7 +341,7 @@ function updatePaymentUI() {
   if (zibalSubEl) {
     zibalSubEl.textContent = isB2b
       ? 'پرداخت آنی با کارت‌های بانکی شتاب · کد رهگیری رسمی فوری و هماهنگی شروع پروژه'
-      : 'پرداخت آنی با کارت‌های بانکی شتاب (هم‌قیمت لحظه‌ای جت) · کد رهگیری رسمی فوری';
+      : 'پرداخت آنی با کارت‌های بانکی شتاب · کد رهگیری رسمی فوری';
   }
   if (els.cryptoLimitBadge) {
     els.cryptoLimitBadge.textContent = cryptoAllowed ? 'بالای ۱۰ دلار ✓' : 'فقط بالای ۱۰ دلار';
@@ -383,7 +383,7 @@ function updatePaymentUI() {
     } else {
       els.payNote.innerHTML = isB2b
         ? `⚡ <strong>درگاه پرداخت مستقیم زیبال (${priceStr}):</strong> پس از وارد کردن مشخصات، مستقیم به صفحه رسمی شاپرک/زیبال منتقل می‌شوید و بلافاصله کد رهگیری بانکی و هماهنگی شروع پروژه برایتان ثبت می‌شود.`
-        : `⚡ <strong>پرداخت آنلاین مستقیم زیبال (${priceStr} — دقیقاً هم‌قیمت جت):</strong> با تمام کارت‌های عضو شتاب پرداخت کنید. مبلغ نهایی در لحظه پرداخت با قیمت روز جت تطبیق داده می‌شود و کد رهگیری رسمی همان لحظه نمایش داده خواهد شد.`;
+        : `⚡ <strong>پرداخت آنلاین مستقیم زیبال (${priceStr}):</strong> با تمام کارت‌های عضو شتاب پرداخت کنید. پس از پرداخت، کد رهگیری رسمی بانکی همان لحظه نمایش داده می‌شود و سفارش برای تحویل فوری ثبت می‌گردد.`;
     }
     if (els.zibalSubmitBtn) {
       els.zibalSubmitBtn.disabled = state.submittingZibal || !planInStock;
@@ -541,7 +541,7 @@ async function handleZibalCheckoutSubmit(e) {
 
   state.submittingZibal = true;
   updatePaymentUI();
-  setZibalFeedback('ok', '⏳ در حال تطبیق قیمت لحظه‌ای با جت و اتصال امن به درگاه پرداخت زیبال…');
+  setZibalFeedback('ok', '⏳ در حال اتصال امن به درگاه پرداخت زیبال…');
 
   try {
     const payload = product.isB2bPackage
@@ -568,7 +568,7 @@ async function handleZibalCheckoutSubmit(e) {
       const msg =
         data?.message ||
         (data?.error === 'out_of_stock'
-          ? 'این پلن در منبع جت ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.'
+          ? 'این پلن در حال حاضر ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.'
           : 'در ارتباط با سرور پرداخت خطایی رخ داد. لطفاً دوباره تلاش کنید یا از کارت‌به‌کارت تلگرام استفاده کنید.');
       setZibalFeedback('err', escapeHtml(msg));
       state.submittingZibal = false;
@@ -585,12 +585,12 @@ async function handleZibalCheckoutSubmit(e) {
       return;
     }
 
-    // Graceful fallback when jetacc.ir bridge file is still being activated
+    // Graceful fallback when online gateway bridge is temporarily unavailable
     const tgUrl = data.fallbackTelegramUrl || buildTelegramDeepLink(plan);
     setZibalFeedback(
       'warn',
       `🟡 <strong>سفارش شما با کد <code>${escapeHtml(data.orderId)}</code> (${fmtToman(data.amountToman)}) در پنل مدیریت ثبت شد.</strong><br/>` +
-        `اتصال مستقیم درگاه زیبال در حال نهایی‌سازی روی سرور منبع است؛ برای پرداخت فوری و دریافت آنی اکانت همین الان روی ` +
+        `اتصال مستقیم درگاه پرداخت آنلاین در حال حاضر موقتاً در دسترس نیست؛ برای پرداخت فوری و دریافت آنی اکانت همین الان روی ` +
         `<a href="${escapeHtml(tgUrl)}" target="_blank" rel="noopener noreferrer">تکمیل سریع در ربات <bdi dir="ltr">@${escapeHtml(BOT_USERNAME)}</bdi> ↗</a> کلیک کنید.`,
     );
   } catch {
@@ -771,7 +771,7 @@ async function init() {
         try {
           const d = new Date(`${state.data.updatedAt}T12:00:00Z`);
           const faDate = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-          syncLabel = ` · همگام‌سازی خودکار با جت: ${faDate}`;
+          syncLabel = ` · آخرین به‌روزرسانی قیمت: ${faDate}`;
         } catch {}
       }
       els.usdRate.textContent = `نرخ مبنای روز دلار: ${Number(state.data.usdRateToman).toLocaleString('fa-IR')} تومان${syncLabel}`;

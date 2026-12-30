@@ -87,7 +87,7 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 
 فروشگاه خرید ابزارها و اکانت‌های هوش مصنوعی هوش‌یار («جعبه ابزارتو پر کن»):
 - آدرس مستقیم فروشگاه: https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html (و دستور /shop در همین ربات)
-- بیش از ۳۷ ابزار و اکانت آماده و موجود هم‌قیمت لحظه‌ای سایت جت شامل: ChatGPT Plus و Business، Gemini Plus و Google AI Pro، Claude Pro و اعتبار API، Cursor Pro، Grok Plus و xAI API، Codex API، CapCut Pro، ElevenLabs، Adobe Creative Cloud، Canva Pro، Notion، Veo 3، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ و نرم‌افزارهای حرفه‌ای.
+- بیش از ۳۷ ابزار و اکانت آماده و موجود با قیمت به‌روز شامل: ChatGPT Plus و Business، Gemini Plus و Google AI Pro، Claude Pro و اعتبار API، Cursor Pro، Grok Plus و xAI API، Codex API، CapCut Pro، ElevenLabs، Adobe Creative Cloud، Canva Pro، Notion، Veo 3، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ و نرم‌افزارهای حرفه‌ای.
 - قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
   ۱) سریع‌ترین روش در سایت، «پرداخت آنلاین مستقیم ریالی (درگاه زیبال)» است که مستقیم با تمام کارت‌های شتاب انجام می‌شود و کد رهگیری آنی می‌دهد.
   ۲) «کارت‌به‌کارت ریالی» در ربات تلگرام هم برای همه مبالغ فعال است.
@@ -1257,7 +1257,7 @@ function formatUsdVal(n) {
 
 function formatPaymentMethodLabel(paymentMethod, cryptoCoin, cryptoNetwork) {
   if (paymentMethod === 'zibal') {
-    return '⚡ درگاه پرداخت آنلاین ریالی (زیبال · جت)';
+    return '⚡ درگاه پرداخت آنلاین ریالی (زیبال)';
   }
   if (paymentMethod === 'crypto') {
     if (cryptoCoin === 'USDT') {
