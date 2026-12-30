@@ -105,27 +105,35 @@ function resolveWorkerReturnUrl(request) {
 
 async function fetchLiveJetItemPrice(sourceId, logJson) {
   if (!sourceId || Number(sourceId) <= 0) return null;
-  try {
-    const res = await fetch(`${JET_STORE_API_BASE}/${Number(sourceId)}`, {
-      headers: {
-        'User-Agent': 'HooshYar-PriceVerify/1.0',
-        Accept: 'application/json',
-      },
-      signal: AbortSignal.timeout(9000),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const liveToman = Number(data?.prices?.price || 0);
-    if (!Number.isFinite(liveToman) || liveToman < 1000) return null;
-    return {
-      priceToman: Math.round(liveToman),
-      inStock: Boolean(data?.is_in_stock),
-      permalink: String(data?.permalink || ''),
-    };
-  } catch (err) {
-    logJson('zibal_live_jet_price_warn', { sourceId, error: String(err?.message || err) });
-    return null;
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${JET_STORE_API_BASE}/${Number(sourceId)}`, {
+        headers: {
+          'User-Agent': 'HooshYar-PriceVerify/1.0',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(7500),
+      });
+      if (!res.ok) {
+        logJson('zibal_live_jet_price_http_warn', { sourceId, status: res.status, attempt });
+        if (res.status >= 500 && attempt < maxAttempts) continue;
+        return null;
+      }
+      const data = await res.json();
+      const liveToman = Number(data?.prices?.price || 0);
+      if (!Number.isFinite(liveToman) || liveToman < 1000) return null;
+      return {
+        priceToman: Math.round(liveToman),
+        inStock: Boolean(data?.is_in_stock) && data?.is_purchasable !== false,
+        permalink: String(data?.permalink || ''),
+      };
+    } catch (err) {
+      logJson('zibal_live_jet_price_warn', { sourceId, attempt, error: String(err?.message || err) });
+      if (attempt >= maxAttempts) return null;
+    }
   }
+  return null;
 }
 
 async function notifyOwnerOnce(env, ctx, order, statusForKeyboard, flagField, deps) {
@@ -159,15 +167,13 @@ export async function reconcileOrderWithBridge(order, env, ctx, deps, statusHint
 
   const { sanitizeText, logJson, getSecretFromEnvOrKv, saveShopOrderRecord } = deps;
   const bridgeCfg = await getZibalBridgeConfig(env, getSecretFromEnvOrKv);
-  if (!bridgeCfg.url) {
+  if (!bridgeCfg.url || !bridgeCfg.secret) {
     return { order, reconciled: false, bridgeStatus: '' };
   }
 
   try {
     const statusUrl = `${bridgeCfg.url}?action=status&orderId=${encodeURIComponent(order.orderId)}`;
-    const extraHeaders = bridgeCfg.secret
-      ? await buildBridgeHmacHeaders(bridgeCfg.secret, `status:${order.orderId}`)
-      : {};
+    const extraHeaders = await buildBridgeHmacHeaders(bridgeCfg.secret, `status:${order.orderId}`);
     const res = await fetch(statusUrl, {
       method: 'GET',
       headers: {
@@ -180,10 +186,37 @@ export async function reconcileOrderWithBridge(order, env, ctx, deps, statusHint
     const data = await res.json().catch(() => null);
     if (res.ok && data?.ok && String(data.orderId || '') === order.orderId) {
       const bStatus = String(data.status || '').toLowerCase();
+      const expectedRial = Number(order.amountRial || Number(order.priceToman || 0) * 10);
+      const bridgeAmountRial = Number(data.amountRial || 0);
+      const amountMismatch = bridgeAmountRial > 0 && expectedRial > 0 && bridgeAmountRial !== expectedRial;
+      const trackMismatch =
+        Boolean(order.zibalTrackId) &&
+        Boolean(data.trackId) &&
+        String(data.trackId) !== String(order.zibalTrackId);
+
       if (bStatus === 'verified') {
+        if (amountMismatch || trackMismatch) {
+          order.status = 'zibal_review';
+          order.bridgeError = amountMismatch ? 'reconcile_amount_mismatch' : 'reconcile_track_mismatch';
+          order.updatedAt = new Date().toISOString();
+          delete order.zibalCardNumber;
+          await saveShopOrderRecord(env, order);
+          logJson('zibal_reconcile_mismatch_review', {
+            orderId: order.orderId,
+            expectedRial,
+            bridgeAmountRial,
+            trackMismatch,
+          });
+          await notifyOwnerOnce(env, ctx, order, 'zibal_review', 'ownerReviewNotifiedAt', deps);
+          return { order, reconciled: true, bridgeStatus: 'review' };
+        }
+
         order.status = 'zibal_paid';
         order.zibalRefNumber = sanitizeText(data.refNumber || order.zibalRefNumber, 60);
-        order.paidAt = order.paidAt || new Date().toISOString();
+        if (data.trackId && !order.zibalTrackId) {
+          order.zibalTrackId = sanitizeText(data.trackId, 60);
+        }
+        order.paidAt = sanitizeText(data.paidAt, 60) || order.paidAt || new Date().toISOString();
         order.updatedAt = new Date().toISOString();
         delete order.zibalCardNumber;
         await saveShopOrderRecord(env, order);
@@ -196,7 +229,7 @@ export async function reconcileOrderWithBridge(order, env, ctx, deps, statusHint
         return { order, reconciled: true, bridgeStatus: 'verified' };
       }
 
-      if (statusHint === 'review' && order.status === 'zibal_pending') {
+      if ((bStatus === 'review' || statusHint === 'review') && order.status === 'zibal_pending') {
         order.status = 'zibal_review';
         order.updatedAt = new Date().toISOString();
         await saveShopOrderRecord(env, order);
@@ -205,12 +238,15 @@ export async function reconcileOrderWithBridge(order, env, ctx, deps, statusHint
         return { order, reconciled: true, bridgeStatus: 'review' };
       }
 
-      if ((statusHint === 'failed' || statusHint === 'cancelled') && order.status === 'zibal_pending') {
-        order.status = statusHint === 'cancelled' ? 'cancelled' : 'zibal_failed';
+      if (
+        (bStatus === 'cancelled' || bStatus === 'failed' || statusHint === 'failed' || statusHint === 'cancelled') &&
+        order.status === 'zibal_pending'
+      ) {
+        order.status = bStatus === 'cancelled' || statusHint === 'cancelled' ? 'cancelled' : 'zibal_failed';
         order.updatedAt = new Date().toISOString();
         await saveShopOrderRecord(env, order);
-        logJson('zibal_marked_unpaid', { orderId: order.orderId, status: order.status });
-        return { order, reconciled: true, bridgeStatus: bStatus };
+        logJson('zibal_marked_unpaid', { orderId: order.orderId, status: order.status, bridgeStatus: bStatus });
+        return { order, reconciled: true, bridgeStatus: bStatus || statusHint };
       }
 
       return { order, reconciled: false, bridgeStatus: bStatus };
@@ -274,6 +310,8 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
   let jetUrl = '';
   let jetSourceId = 0;
 
+  const expectedPriceToman = Math.round(Number(body?.expectedPriceToman || 0));
+
   if (itemType === 'b2b_package') {
     const pkgId = sanitizeText(body?.packageId, 64);
     const pkg = B2B_PAY_PACKAGES[pkgId];
@@ -284,6 +322,21 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
     planName = pkg.planName;
     priceToman = pkg.priceToman;
     priceUsd = pkg.priceUsd;
+    if (expectedPriceToman > 0 && expectedPriceToman !== priceToman) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'price_changed',
+          oldPriceToman: expectedPriceToman,
+          newPriceToman: priceToman,
+          productTitle,
+          planName,
+          message: 'مبلغ پکیج به‌روزرسانی شده است. لطفاً مبلغ جدید را بررسی و دوباره تأیید کنید.',
+        },
+        409,
+        corsHeaders,
+      );
+    }
   } else {
     const reqSlug = sanitizeText(body?.productSlug, 80).toLowerCase();
     const reqPlanId = sanitizeText(body?.planId, 80).toLowerCase();
@@ -306,40 +359,76 @@ export async function handleZibalCreateApi(request, env, ctx, corsHeaders, deps)
     productTitle = product.title;
     planId = plan.id || product.slug;
     planName = plan.name || product.title;
-    priceToman = Number(plan.priceToman || product.priceToman || 0);
+    const catalogPriceToman = Math.round(Number(plan.priceToman || product.priceToman || 0));
     priceUsd = Number(plan.priceUsd || product.priceUsd || 0);
     jetUrl = product.jetUrl || '';
     jetSourceId = Number(plan.jetVariationId || product.jetProductId || 0);
 
-    // Re-verify live exact Toman price & stock directly from jetacc.ir server-side!
-    if (jetSourceId > 0) {
-      const liveJet = await fetchLiveJetItemPrice(jetSourceId, logJson);
-      if (liveJet) {
-        if (!liveJet.inStock) {
-          return jsonResponse(
-            {
-              ok: false,
-              error: 'out_of_stock',
-              message: 'این پلن در لحظه فعلی ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.',
-            },
-            409,
-            corsHeaders,
-          );
-        }
-        priceToman = liveJet.priceToman;
-        if (liveJet.permalink && !jetUrl) jetUrl = liveJet.permalink;
-      }
-    } else if (plan.inStock === false) {
+    // Strictly verify live price & stock from jetacc.ir — fail closed on API outage (never charge stale price)
+    if (!jetSourceId || jetSourceId <= 0) {
+      logJson('zibal_missing_jet_source_id', { productSlug, planId });
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'live_price_unavailable',
+          message: 'امکان استعلام لحظه‌ای قیمت و موجودی این پلن فراهم نیست. لطفاً از طریق ربات تلگرام اقدام کنید.',
+        },
+        503,
+        corsHeaders,
+      );
+    }
+
+    const liveJet = await fetchLiveJetItemPrice(jetSourceId, logJson);
+    if (!liveJet) {
+      logJson('zibal_live_price_fail_closed', { productSlug, planId, jetSourceId });
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'live_price_unavailable',
+          message: 'امکان بررسی لحظه‌ای قیمت و موجودی در حال حاضر فراهم نیست. برای جلوگیری از پرداخت با قیمت قدیمی یا موجودی نامعتبر، لطفاً چند دقیقه دیگر دوباره تلاش کنید یا از طریق ربات تلگرام اقدام کنید.',
+        },
+        503,
+        corsHeaders,
+      );
+    }
+
+    if (!liveJet.inStock) {
       return jsonResponse(
         {
           ok: false,
           error: 'out_of_stock',
-          message: 'این پلن در حال حاضر ناموجود است؛ لطفاً پلن دیگری انتخاب کنید.',
+          message: 'این پلن در لحظه فعلی ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.',
         },
         409,
         corsHeaders,
       );
     }
+
+    const clientShownToman = expectedPriceToman > 0 ? expectedPriceToman : catalogPriceToman;
+    if (clientShownToman > 0 && liveJet.priceToman !== clientShownToman) {
+      logJson('zibal_price_changed_reconfirm', {
+        productSlug,
+        planId,
+        oldPriceToman: clientShownToman,
+        newPriceToman: liveJet.priceToman,
+      });
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'price_changed',
+          oldPriceToman: clientShownToman,
+          newPriceToman: liveJet.priceToman,
+          productTitle,
+          planName,
+          message: 'قیمت این پلن هم‌اکنون به‌روزرسانی شده است. لطفاً مبلغ جدید را بررسی و برای انتقال به درگاه دوباره تأیید کنید.',
+        },
+        409,
+        corsHeaders,
+      );
+    }
+
+    priceToman = liveJet.priceToman;
+    if (liveJet.permalink && !jetUrl) jetUrl = liveJet.permalink;
 
     if (!Number.isFinite(priceToman) || priceToman < 1000) {
       return jsonResponse({ ok: false, error: 'invalid_price' }, 400, corsHeaders);
@@ -594,15 +683,27 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
   const sig = (request.headers.get('X-Hooshyar-Sig') || '').trim().toLowerCase();
   const rawBody = await request.text();
 
-  if (!/^\d+$/.test(tsStr) || !sig) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+  if (!/^\d+$/.test(tsStr) || !/^[a-zA-Z0-9_-]{16,64}$/.test(nonce) || !sig) {
+    return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
+  }
   if (Math.abs(Math.floor(Date.now() / 1000) - Number(tsStr)) > 300) {
     return jsonResponse({ ok: false, error: 'expired_timestamp' }, 401);
   }
 
-  const signedMsg = nonce ? `${tsStr}.${nonce}.${rawBody}` : `${tsStr}.${rawBody}`;
+  const signedMsg = `${tsStr}.${nonce}.${rawBody}`;
   const expectedSig = await computeHmacSha256Hex(bridgeCfg.secret, signedMsg);
   if (!(await timingSafeEqualStr(sig, expectedSig))) {
     return jsonResponse({ ok: false, error: 'invalid_signature' }, 401);
+  }
+
+  // Reject replayed webhook nonces within the replay window
+  if (env.BOT_STATE) {
+    const nonceKey = `nonce:zibal_wh:${nonce}`;
+    const alreadySeen = await env.BOT_STATE.get(nonceKey).catch(() => null);
+    if (alreadySeen) {
+      return jsonResponse({ ok: false, error: 'replay_detected' }, 401);
+    }
+    await env.BOT_STATE.put(nonceKey, tsStr, { expirationTtl: 600 }).catch(() => {});
   }
 
   let event;
@@ -627,9 +728,15 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
   const paidAmountRial = Number(event?.paidAmountRial || 0);
   const expectedRial = Number(order.amountRial || Number(order.priceToman || 0) * 10);
   const amountMatches = paidAmountRial > 0 && paidAmountRial === expectedRial;
-  const verified = Boolean(event?.verified) && amountMatches;
+  const trackMismatch =
+    Boolean(order.zibalTrackId) &&
+    Boolean(event?.trackId) &&
+    String(event.trackId) !== String(order.zibalTrackId);
+  const verified = Boolean(event?.verified) && amountMatches && !trackMismatch;
 
-  order.zibalTrackId = sanitizeText(event?.trackId || order.zibalTrackId, 60);
+  if (!trackMismatch) {
+    order.zibalTrackId = sanitizeText(event?.trackId || order.zibalTrackId, 60);
+  }
   order.zibalResult = Number(event?.zibalResult || 0);
   order.updatedAt = new Date().toISOString();
   delete order.zibalCardNumber;
@@ -638,6 +745,9 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
     order.status = 'zibal_paid';
     order.zibalRefNumber = sanitizeText(event?.refNumber, 60);
     order.paidAt = sanitizeText(event?.paidAt, 60) || order.updatedAt;
+  } else if (event?.review || (Boolean(event?.verified) && (!amountMatches || trackMismatch))) {
+    order.status = 'zibal_review';
+    order.bridgeError = trackMismatch ? 'webhook_track_mismatch' : !amountMatches ? 'webhook_amount_mismatch' : 'webhook_review';
   } else if (event?.cancelled) {
     order.status = 'cancelled';
   } else {
@@ -649,6 +759,8 @@ export async function handleZibalWebhookApi(request, env, ctx, deps) {
 
   if (order.status === 'zibal_paid') {
     await notifyOwnerOnce(env, ctx, order, 'payment_approved', 'ownerPaidNotifiedAt', deps);
+  } else if (order.status === 'zibal_review') {
+    await notifyOwnerOnce(env, ctx, order, 'zibal_review', 'ownerReviewNotifiedAt', deps);
   }
 
   return jsonResponse({ ok: true, status: order.status }, 200);
@@ -716,14 +828,33 @@ export async function handleOwnerZibalPing(env, chatId, deps) {
     if (res.ok && data?.ok) {
       const hostLabel = data.host || new URL(bridgeCfg.url).host;
       const verLabel = data.version ? `<code>${escapeHtml(data.version)}</code>` : 'فعال';
+      const modeLabel = data.sandboxMode ? '🧪 آزمایشی (Sandbox)' : '🟢 عملیاتی (Production)';
       await telegramApi(env, 'sendMessage', {
         chat_id: chatId,
         parse_mode: 'HTML',
         text:
           `✅ <b>پل پرداخت زیبال روی <code>${escapeHtml(hostLabel)}</code> کاملاً فعال و آماده دریافت پرداخت است!</b>\n\n` +
           `🔐 احراز هویت HMAC + Nonce: <b>تأیید شد</b>\n` +
+          `💳 حالت درگاه: <b>${modeLabel}</b>\n` +
           `🧩 نسخه پل: ${verLabel}\n` +
           `⚙️ PHP سرور: <code>${escapeHtml(data.php || '')}</code>`,
+      });
+    } else if (res.status === 401) {
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text:
+          `❌ <b>خطای احراز هویت پل زیبال (HTTP 401 — unauthorized)</b>\n\n` +
+          `• ارتباط با <code>${escapeHtml(bridgeCfg.url)}</code> برقرار است، اما امضای HMAC + Nonce رد شد.\n` +
+          `• بررسی کنید فایل <code>/etc/hooshyar-bridge/env.php</code> روی سرور <code>jeeet.ir</code> مقدار دقیق <code>HOOSHYAR_BRIDGE_SECRET</code> (همسان با کلید <code>secret:zibal_bridge_secret</code> در کلودفلر) را داشته باشد، بدون کامنت باشد، دسترسی <code>0640 root:www-data</code> داشته باشد و نسخه PHP نصب‌شده روی سرور با پروتکل v2 همسان باشد.`,
+      });
+    } else if (res.status === 503) {
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text:
+          `🟡 <b>پل زیبال روی <code>jeeet.ir</code> هنوز پیکربندی نشده است (HTTP 503).</b>\n\n` +
+          `مقادیر <code>HOOSHYAR_ZIBAL_MERCHANT</code> و <code>HOOSHYAR_BRIDGE_SECRET</code> را در <code>/etc/hooshyar-bridge/env.php</code> تنظیم و دوباره <code>/paytest</code> بزنید.`,
       });
     } else if (res.status === 404) {
       await telegramApi(env, 'sendMessage', {
