@@ -3718,6 +3718,16 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/pay/zibal/return' && request.method === 'GET') {
+      const siteBase = (env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
+      const target = new URL(`${siteBase}/shop.html`);
+      for (const k of ['payment', 'order', 'ref', 'track', 'status', 'code', 'reason']) {
+        const v = url.searchParams.get(k);
+        if (v) target.searchParams.set(k, v.slice(0, 80));
+      }
+      return Response.redirect(target.toString(), 302);
+    }
+
     if (url.pathname === '/api/consultation' && request.method === 'POST') {
       return handleConsultation(request, env, ctx, corsHeaders);
     }
