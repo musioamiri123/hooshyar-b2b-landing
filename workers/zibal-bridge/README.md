@@ -1,19 +1,44 @@
-# پل اتصال امن درگاه زیبال روی دامنه `jeeet.ir` (`hooshyar-zibal-bridge.php`)
+# پل اتصال امن درگاه زیبال نسخه ۲ روی دامنه `jeeet.ir` (`hooshyar-zibal-bridge.php`)
 
-این فایل مستقل PHP روی سرور **Ubuntu / Nginx (`91.217.119.123`)** که هر دو دامنه **`jeeet.ir`** و **`jetacc.ir`** روی آن میزبانی می‌شوند قرار می‌گیرد تا:
-1. درخواست‌های زیبال از **IP ثابت مجاز (`91.217.119.123`)** ارسال شوند.
-2. آدرس بازگشت (`callbackUrl`) دقیقاً روی دامنه ثبت‌شده در درگاه زیبال یعنی **`https://jeeet.ir/hooshyar-zibal-bridge.php`** باشد.
-3. تمام ارتباط با Cloudflare Worker هوش‌یار با امضای امن `HMAC-SHA256` و پنجره زمانی ۵ دقیقه‌ای محافظت شود.
+این فایل مستقل PHP روی سرور **Ubuntu / Nginx (`91.217.119.123`)** در مسیر پایدار `/var/www/hooshyar-bridge/hooshyar-zibal-bridge.php` قرار می‌گیرد و با پروتکل **v2** (کاملاً هم‌تراز با `workers/telegram-bot/src/zibal-bridge.js`) کار می‌کند:
 
-## مراحل نصب روی سرور `91.217.119.123` (دامنه `jeeet.ir`)
+1. **احراز هویت امن (HMAC-SHA256 + Timestamp + Atomic Nonce):**
+   - هدرهای الزامی: `X-Hooshyar-Ts`، `X-Hooshyar-Nonce`، `X-Hooshyar-Sig`
+   - رشته امضا: `HMAC_SHA256(HOOSHYAR_BRIDGE_SECRET, "{ts}.{nonce}.{message}")`
+   - پنجره زمانی مجاز: ±۳۰۰ ثانیه (`MAX_CLOCK_SKEW_SEC`) + ثبت اتمی هر Nonce در `/var/lib/hooshyar-bridge/nonces/` برای جلوگیری از Replay Attack.
+2. **مسیرهای کامل نسخه ۲:**
+   - `GET ?action=ping` (امضا: `ping`)
+   - `POST ?action=request` (امضا: بدنه خام JSON؛ بررسی `returnUrl` با Allowlist؛ ذخیره اتمی سفارش)
+   - `GET ?action=callback` (تأیید سرور-به-سرور `/v1/verify` از IP ثابت، قفل فایل `flock`، بررسی دقیق مبلغ، مدیریت تکراری/لغوشده/ناموفق/بررسی دستی، وب‌هوک امضاشده v2 به ورکر، ریدایرکت امن)
+   - `GET ?action=status&orderId=...` (امضا: `status:{orderId}`؛ استعلام معتبر وضعیت پرداخت توسط ورکر)
+3. **ذخیره کلیدها خارج از Webroot:**
+   کلیدها هرگز داخل فایل PHP کپی نمی‌شوند و از `/etc/hooshyar-bridge/env.php` (دسترسی `0640`، مالک `root:www-data`) خوانده می‌شوند.
 
-1. فایل تنظیم‌شده `hooshyar-zibal-bridge.php` را در مسیر ریشه سایت `jeeet.ir` (کنار فایل `index.html` دامنه‌ی `jeeet.ir`) قرار دهید.
-2. از آنجا که `jeeet.ir` یک صفحه استاتیک HTML روی Nginx است (ولی PHP-FPM همین الان برای `jetacc.ir` روی همان سرور فعال است)، کافی است فقط همین بلاک ۶ خطی را داخل `server {}` مربوط به `jeeet.ir` در تنظیمات Nginx اضافه کنید (بقیه فایل‌های `jeeet.ir` همچنان کاملاً استاتیک می‌مانند):
+## نصب و پیکربندی روی سرور `91.217.119.123`
+
+1. فایل `hooshyar-zibal-bridge.php` را در `/var/www/hooshyar-bridge/hooshyar-zibal-bridge.php` قرار دهید و مالکیت دایرکتوری وضعیت را تنظیم کنید:
+   ```bash
+   mkdir -p /var/www/hooshyar-bridge /var/lib/hooshyar-bridge /etc/hooshyar-bridge
+   chown -R www-data:www-data /var/www/hooshyar-bridge /var/lib/hooshyar-bridge
+   chmod 750 /var/lib/hooshyar-bridge /etc/hooshyar-bridge
+   chown root:www-data /etc/hooshyar-bridge
+   ```
+2. فایل `/etc/hooshyar-bridge/env.php` را با دسترسی `0640` (`root:www-data`) ایجاد و مقادیر واقعی را ثبت کنید:
+   ```php
+   <?php
+   putenv("HOOSHYAR_ZIBAL_MERCHANT=YOUR_JEEET_ZIBAL_MERCHANT");
+   putenv("HOOSHYAR_BRIDGE_SECRET=EXACT_VALUE_OF_CLOUDFLARE_KV_secret:zibal_bridge_secret");
+   putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/");
+   ```
+3. بلاک Nginx زیر را در کانفیگ دامنه `jeeet.ir` تنظیم و ری‌لود کنید:
    ```nginx
    location = /hooshyar-zibal-bridge.php {
-       include snippets/fastcgi-php.conf;
-       fastcgi_pass unix:/run/php/php-fpm.sock; # دقیقاً همان سوکت PHP-FPM فعال روی کانفیگ jetacc.ir
+       include fastcgi_params;
+       fastcgi_param SCRIPT_FILENAME /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php;
+       fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+       add_header X-Content-Type-Options nosniff always;
+       add_header Cache-Control "no-store, no-cache, must-revalidate" always;
    }
    ```
-3. اجرای `sudo nginx -t && sudo systemctl reload nginx`.
-4. در گروه مدیریتی تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را ارسال کنید تا اتصال امن و آماده بودن درگاه زیبال تأیید شود.
+4. اجرا: `php -l /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php && nginx -t && systemctl reload nginx`
+5. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و پیام تأیید سبز نسخه `2.0.0` را بررسی کنید.

@@ -544,16 +544,19 @@ async function handleZibalCheckoutSubmit(e) {
   setZibalFeedback('ok', '⏳ در حال اتصال امن به درگاه پرداخت زیبال…');
 
   try {
+    const expectedPriceToman = Math.round(Number(plan.priceToman || 0));
     const payload = product.isB2bPackage
       ? {
           itemType: 'b2b_package',
           packageId: plan.id,
+          expectedPriceToman,
           customer: { name, phone, email, telegram },
         }
       : {
           itemType: 'ai_account',
           productSlug: product.slug,
           planId: plan.id,
+          expectedPriceToman,
           customer: { name, phone, email, telegram },
         };
 
@@ -565,11 +568,41 @@ async function handleZibalCheckoutSubmit(e) {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok || !data?.ok) {
+      if (data?.error === 'price_changed' && Number(data?.newPriceToman) > 0) {
+        const oldToman = Math.round(Number(data.oldPriceToman || expectedPriceToman));
+        const newToman = Math.round(Number(data.newPriceToman));
+        plan.priceToman = newToman;
+        if (Array.isArray(product.plans) && product.plans.length) {
+          const inStockPlans = product.plans.filter((pl) => pl.inStock !== false);
+          const pool = inStockPlans.length ? inStockPlans : product.plans;
+          product.priceToman = Math.min(...pool.map((pl) => Number(pl.priceToman || newToman)));
+        } else {
+          product.priceToman = newToman;
+        }
+        renderModalPlans();
+        renderProducts();
+        state.submittingZibal = false;
+        updatePaymentUI();
+        setZibalFeedback(
+          'warn',
+          `⚠️ <strong>قیمت این پلن هم‌اکنون به‌روزرسانی شد:</strong> از <s>${escapeHtml(fmtToman(oldToman))}</s> به <strong>${escapeHtml(fmtToman(newToman))}</strong>.<br/>در صورت تأیید مبلغ جدید، دوباره روی دکمه پرداخت کلیک کنید تا به درگاه منتقل شوید.`,
+        );
+        return;
+      }
+
+      if (data?.error === 'out_of_stock') {
+        plan.inStock = false;
+        renderModalPlans();
+        renderProducts();
+      }
+
       const msg =
         data?.message ||
         (data?.error === 'out_of_stock'
           ? 'این پلن در حال حاضر ناموجود شده است؛ لطفاً پلن دیگری انتخاب کنید.'
-          : 'در ارتباط با سرور پرداخت خطایی رخ داد. لطفاً دوباره تلاش کنید یا از کارت‌به‌کارت تلگرام استفاده کنید.');
+          : data?.error === 'live_price_unavailable'
+            ? 'امکان استعلام لحظه‌ای قیمت و موجودی در حال حاضر فراهم نیست. لطفاً چند دقیقه دیگر دوباره تلاش کنید یا از طریق ربات تلگرام اقدام کنید.'
+            : 'در ارتباط با سرور پرداخت خطایی رخ داد. لطفاً دوباره تلاش کنید یا از کارت‌به‌کارت تلگرام استفاده کنید.');
       setZibalFeedback('err', escapeHtml(msg));
       state.submittingZibal = false;
       updatePaymentUI();
