@@ -44,7 +44,7 @@ const MIN_AMOUNT_RIAL      = 10000;       // 1,000 Toman
 const MAX_AMOUNT_RIAL      = 2000000000;  // 200,000,000 Toman
 const ORDER_ID_REGEX       = '/^(?:ORD|HY-PAY)-[A-Z0-9]{6,24}$/';
 const NONCE_REGEX          = '/^[a-zA-Z0-9_-]{16,64}$/';
-const DEFAULT_CALLBACK_URL = 'https://jeeet.ir/hooshyar-zibal-bridge.php';
+const DEFAULT_CALLBACK_URL = 'https://shop.jeeet.ir/hooshyar-zibal-bridge.php';
 const DEFAULT_WEBHOOK_URL  = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/webhook';
 const DEFAULT_RETURN_URL   = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return';
 const DEFAULT_ALLOWLIST    = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/';
@@ -224,11 +224,14 @@ function verifyHmacRequest(string $message): bool {
 }
 
 function buildSelfUrl(): string {
-    $configured = cfgEnv('HOOSHYAR_CALLBACK_BASE_URL', DEFAULT_CALLBACK_URL);
+    $configured = cfgEnv('HOOSHYAR_CALLBACK_BASE', '');
+    if ($configured === '') {
+        $configured = cfgEnv('HOOSHYAR_CALLBACK_BASE_URL', DEFAULT_CALLBACK_URL);
+    }
     if ($configured !== '') {
         return $configured;
     }
-    $host = $_SERVER['HTTP_HOST'] ?? 'jeeet.ir';
+    $host = $_SERVER['HTTP_HOST'] ?? 'shop.jeeet.ir';
     $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', (string) $host);
     $path = strtok((string) ($_SERVER['REQUEST_URI'] ?? '/hooshyar-zibal-bridge.php'), '?');
     if ($path === false || $path === '') {

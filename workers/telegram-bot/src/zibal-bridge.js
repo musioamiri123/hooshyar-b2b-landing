@@ -13,7 +13,7 @@
  */
 
 const JET_STORE_API_BASE = 'https://jetacc.ir/wp-json/wc/store/v1/products';
-const DEFAULT_ZIBAL_BRIDGE_URL = 'https://jeeet.ir/hooshyar-zibal-bridge.php';
+const DEFAULT_ZIBAL_BRIDGE_URL = 'https://shop.jeeet.ir/hooshyar-zibal-bridge.php';
 const DEFAULT_WORKER_ORIGIN = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev';
 const ORDER_ID_RE = /^(?:ORD|HY-PAY)-[A-Z0-9]{6,24}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

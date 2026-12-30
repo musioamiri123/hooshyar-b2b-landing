@@ -1,4 +1,4 @@
-# پل اتصال امن درگاه زیبال نسخه ۲ روی دامنه `jeeet.ir` (`hooshyar-zibal-bridge.php`)
+# پل اتصال امن درگاه زیبال نسخه ۲ روی دامنه `shop.jeeet.ir` (`hooshyar-zibal-bridge.php`)
 
 این فایل مستقل PHP روی سرور **Ubuntu / Nginx (`91.217.119.123`)** در مسیر پایدار `/var/www/hooshyar-bridge/hooshyar-zibal-bridge.php` قرار می‌گیرد و با پروتکل **v2** (کاملاً هم‌تراز با `workers/telegram-bot/src/zibal-bridge.js`) کار می‌کند:
 
@@ -26,11 +26,12 @@
 2. فایل `/etc/hooshyar-bridge/env.php` را با دسترسی `0640` (`root:www-data`) ایجاد و مقادیر واقعی را ثبت کنید:
    ```php
    <?php
-   putenv("HOOSHYAR_ZIBAL_MERCHANT=YOUR_JEEET_ZIBAL_MERCHANT");
+   putenv("HOOSHYAR_ZIBAL_MERCHANT=YOUR_SHOP_JEEET_ZIBAL_MERCHANT");
    putenv("HOOSHYAR_BRIDGE_SECRET=EXACT_VALUE_OF_CLOUDFLARE_KV_secret:zibal_bridge_secret");
+   putenv("HOOSHYAR_CALLBACK_BASE=https://shop.jeeet.ir/hooshyar-zibal-bridge.php");
    putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/");
    ```
-3. بلاک Nginx زیر را در کانفیگ دامنه `jeeet.ir` تنظیم و ری‌لود کنید:
+3. بلاک Nginx زیر را در کانفیگ دامنه `shop.jeeet.ir` تنظیم (و `/hooshyar-zibal-bridge.php` را از ریدایرکت ۳۰۱ مستثنی) و ری‌لود کنید:
    ```nginx
    location = /hooshyar-zibal-bridge.php {
        include fastcgi_params;
@@ -41,4 +42,4 @@
    }
    ```
 4. اجرا: `php -l /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php && nginx -t && systemctl reload nginx`
-5. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و پیام تأیید سبز نسخه `2.0.0` را بررسی کنید.
+5. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و پیام تأیید سبز را بررسی کنید.
