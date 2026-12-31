@@ -24,6 +24,7 @@
     "WEBAPP_URL": "https://hooshyar-ai.pages.dev/tg-app/",
     "ALLOWED_ORIGINS": "https://musioamiri123.github.io,https://hooshyar-ai.pages.dev,https://shop.jeeet.ir,http://localhost:8080,http://127.0.0.1:8080",
     "PRIMARY_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
-    "FALLBACK_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    "FALLBACK_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "PAYMENT_CARD_HOLDER": "مصطفی حسن‌زاده"
   }
 }

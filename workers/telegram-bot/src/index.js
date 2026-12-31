@@ -89,7 +89,7 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - آدرس مستقیم فروشگاه: https://hooshyar-ai.pages.dev/shop (و دستور /shop در همین ربات)
 - بیش از ۳۷ ابزار و اکانت آماده و موجود با قیمت به‌روز شامل: ChatGPT Plus و Business، Gemini Plus و Google AI Pro، Claude Pro و اعتبار API، Cursor Pro، Grok Plus و xAI API، Codex API، CapCut Pro، ElevenLabs، Adobe Creative Cloud، Canva Pro، Notion، Veo 3، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ و نرم‌افزارهای حرفه‌ای.
 - قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
-  ۱) «کارت‌به‌کارت ریالی» (در همین ربات) برای همه مبالغ فعال است؛ شماره کارت ارسال می‌شود و پس از ارسال اسکرین‌شات رسید، اکانت تحویل داده می‌شود.
+  ۱) «کارت‌به‌کارت ریالی» (در همین ربات) برای همه مبالغ فعال است؛ شماره کارت (به نام مصطفی حسن‌زاده) ارسال می‌شود و پس از ارسال اسکرین‌شات رسید، اکانت تحویل داده می‌شود.
   ۲) پرداخت با «کریپتو» ویژه خریدهای بالای ۱۰ دلار است و فقط ارزهای USDT (فقط روی شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود.
   ۳) اگر مشتری بخواهد با «درگاه بانکی آنلاین (شتاب)» پرداخت کند، اتصال مستقیم درگاه روی سایت هوش‌یار فعلاً موقتاً معلق است؛ کافی است در صفحه محصول داخل فروشگاه (https://hooshyar-ai.pages.dev/shop) یا دکمه زیر محصول در همین ربات، گزینه «پرداخت آنلاین با درگاه بانکی (در سایت جت)» را بزند تا مستقیم وارد صفحه همان محصول در سایت jetacc.ir شود و خرید آنلاینش را آنجا تکمیل کند.
   ۴) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، او را به فروشگاه سایت (https://hooshyar-ai.pages.dev/shop) یا دکمه‌های خرید زیر پیام راهنمایی کن.
@@ -1276,10 +1276,12 @@ async function saveShopOrderRecord(env, order) {
   await env.BOT_STATE.put('orders:recent', JSON.stringify(updated), { expirationTtl: LEAD_TTL_SECONDS });
 }
 
+const DEFAULT_CARD_HOLDER = 'مصطفی حسن‌زاده';
+
 async function getPaymentDetails(env) {
   const defaults = {
     cardNumber: (env.PAYMENT_CARD_NUMBER || '').trim(),
-    cardHolder: (env.PAYMENT_CARD_HOLDER || '').trim(),
+    cardHolder: (env.PAYMENT_CARD_HOLDER || DEFAULT_CARD_HOLDER).trim() || DEFAULT_CARD_HOLDER,
     usdtBep20: (env.PAYMENT_USDT_BEP20 || '').trim(),
     usdtErc20: (env.PAYMENT_USDT_ERC20 || '').trim(),
     usdc: (env.PAYMENT_USDC || '').trim(),
@@ -1289,11 +1291,11 @@ async function getPaymentDetails(env) {
     const stored = await env.BOT_STATE.get('config:payment_details', 'json');
     if (stored && typeof stored === 'object') {
       return {
-        cardNumber: (stored.cardNumber ?? defaults.cardNumber ?? '').trim(),
-        cardHolder: (stored.cardHolder ?? defaults.cardHolder ?? '').trim(),
-        usdtBep20: (stored.usdtBep20 ?? defaults.usdtBep20 ?? '').trim(),
-        usdtErc20: (stored.usdtErc20 ?? defaults.usdtErc20 ?? '').trim(),
-        usdc: (stored.usdc ?? defaults.usdc ?? '').trim(),
+        cardNumber: ((typeof stored.cardNumber === 'string' ? stored.cardNumber : '').trim() || defaults.cardNumber),
+        cardHolder: ((typeof stored.cardHolder === 'string' ? stored.cardHolder : '').trim() || defaults.cardHolder),
+        usdtBep20: ((typeof stored.usdtBep20 === 'string' ? stored.usdtBep20 : '').trim() || defaults.usdtBep20),
+        usdtErc20: ((typeof stored.usdtErc20 === 'string' ? stored.usdtErc20 : '').trim() || defaults.usdtErc20),
+        usdc: ((typeof stored.usdc === 'string' ? stored.usdc : '').trim() || defaults.usdc),
       };
     }
   } catch {}
@@ -1306,6 +1308,7 @@ async function savePaymentDetails(env, patch) {
   for (const key of ['cardNumber', 'cardHolder', 'usdtBep20', 'usdtErc20', 'usdc']) {
     if (patch[key] !== undefined) next[key] = sanitizeText(patch[key], 180);
   }
+  if (!next.cardHolder) next.cardHolder = (env.PAYMENT_CARD_HOLDER || DEFAULT_CARD_HOLDER).trim() || DEFAULT_CARD_HOLDER;
   if (env.BOT_STATE) {
     await env.BOT_STATE.put('config:payment_details', JSON.stringify(next));
   }
@@ -1327,14 +1330,15 @@ async function sendOwnerPaymentInfo(env, chatId) {
     '💳 <b>تنظیمات فعلی پرداخت و تحویل فروشگاه هوش‌یار</b>\n\n' +
     `⚡ <b>درگاه مستقیم زیبال (جت):</b> ${bridgeCfg.secret ? `متصل به <code>${escapeHtml(bridgeCfg.url)}</code> (تست با <code>/paytest</code>)` : '<i>تنظیم نشده</i>'}\n` +
     `🏦 <b>شماره کارت (کارت‌به‌کارت):</b> ${show(pd.cardNumber)}\n` +
-    `👤 <b>نام صاحب کارت:</b> ${pd.cardHolder ? escapeHtml(pd.cardHolder) : '<i>ثبت نشده</i>'}\n` +
+    `👤 <b>نام صاحب کارت:</b> ${pd.cardHolder ? `<b>${escapeHtml(pd.cardHolder)}</b>` : '<i>ثبت نشده</i>'}\n` +
     `🟡 <b>ولت USDT (شبکه BEP20):</b> ${show(pd.usdtBep20)}\n` +
     `🔷 <b>ولت USDT (شبکه ERC20):</b> ${show(pd.usdtErc20)}\n` +
     `🔵 <b>ولت USDC:</b> ${show(pd.usdc)}\n` +
     `📢 <b>کانال تحویل دستی (اختیاری):</b> ${deliveryChannel ? `<code>${escapeHtml(deliveryChannel)}</code>` : '<i>همین گروه مدیریت</i>'}\n\n` +
     '🛠️ <b>دستورهای سریع تنظیم / تست:</b>\n' +
     '• <code>/paytest</code> (تست اتصال زنده به پل زیبال روی jeeet.ir)\n' +
-    '• <code>/setcard 6037-9911-0000-0000 | مصطفی امیری</code>\n' +
+    `• <code>/setcard 6037-9911-0000-0000 | ${DEFAULT_CARD_HOLDER}</code>\n` +
+    `• <code>/setcardholder ${DEFAULT_CARD_HOLDER}</code>\n` +
     '• <code>/setusdt_bep20 0x...</code>\n' +
     '• <code>/setusdt_erc20 0x...</code>\n' +
     '• <code>/setusdc 0x...</code>\n' +
@@ -1655,10 +1659,11 @@ async function startTelegramOrderCheckout(env, ctx, { chatId, messageId = null, 
 
   if (paymentMethod === 'card') {
     if (pd.cardNumber) {
+      const holderName = pd.cardHolder || DEFAULT_CARD_HOLDER;
       paymentBlock =
         `🏦 <b>شماره کارت جهت واریز (با یک لمس کپی می‌شه):</b>\n` +
         `<code>${escapeHtml(pd.cardNumber)}</code>` +
-        (pd.cardHolder ? `\n👤 به نام: <b>${escapeHtml(pd.cardHolder)}</b>` : '') +
+        `\n👤 به نام: <b>${escapeHtml(holderName)}</b>` +
         `\n💰 مبلغ دقیق قابل واریز: <b>${formatTomanFa(plan.priceToman)}</b>`;
     } else {
       missingPaymentDetail = true;
@@ -3166,16 +3171,34 @@ async function handleTelegramUpdate(update, env, ctx) {
         await telegramApi(env, 'sendMessage', {
           chat_id: chatId,
           parse_mode: 'HTML',
-          text: 'فرمت ثبت شماره کارت:\n<code>/setcard 6037-9911-0000-0000 | مصطفی امیری</code>',
+          text: `فرمت ثبت شماره کارت:\n<code>/setcard 6037-9911-0000-0000 | ${DEFAULT_CARD_HOLDER}</code>`,
         });
         return;
       }
       const [cardNumber, cardHolder = ''] = arg.split('|').map((s) => s.trim());
-      await savePaymentDetails(env, { cardNumber, ...(cardHolder ? { cardHolder } : {}) });
+      const saved = await savePaymentDetails(env, { cardNumber, ...(cardHolder ? { cardHolder } : {}) });
+      const effectiveHolder = saved.cardHolder || DEFAULT_CARD_HOLDER;
       await telegramApi(env, 'sendMessage', {
         chat_id: chatId,
         parse_mode: 'HTML',
-        text: `✅ <b>شماره کارت ذخیره شد!</b>\n🏦 <code>${escapeHtml(cardNumber)}</code>${cardHolder ? `\n👤 به نام: <b>${escapeHtml(cardHolder)}</b>` : ''}\n\nاز الان هر مشتری روی کارت‌به‌کارت بزنه خودکار این شماره کارت براش میره ✨`,
+        text: `✅ <b>شماره کارت ذخیره شد!</b>\n🏦 <code>${escapeHtml(saved.cardNumber)}</code>\n👤 به نام: <b>${escapeHtml(effectiveHolder)}</b>\n\nاز الان هر مشتری روی کارت‌به‌کارت بزنه خودکار این شماره کارت و نام صاحب حساب براش میره ✨`,
+      });
+      return;
+    }
+    if (cmd === '/setcardholder') {
+      if (!arg) {
+        await telegramApi(env, 'sendMessage', {
+          chat_id: chatId,
+          parse_mode: 'HTML',
+          text: `فرمت تغییر نام صاحب کارت:\n<code>/setcardholder ${DEFAULT_CARD_HOLDER}</code>`,
+        });
+        return;
+      }
+      const saved = await savePaymentDetails(env, { cardHolder: arg });
+      await telegramApi(env, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: `✅ <b>نام صاحب کارت ذخیره شد!</b>\n👤 به نام: <b>${escapeHtml(saved.cardHolder)}</b>`,
       });
       return;
     }
@@ -3709,6 +3732,7 @@ export default {
           paymentDetailsConfigured: {
             zibalBridge: Boolean(zibalBridge.url && zibalBridge.secret),
             card: Boolean(pd.cardNumber),
+            cardHolder: Boolean(pd.cardHolder),
             usdtBep20: Boolean(pd.usdtBep20),
             usdtErc20: Boolean(pd.usdtErc20),
             usdc: Boolean(pd.usdc),
