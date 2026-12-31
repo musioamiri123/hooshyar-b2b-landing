@@ -2524,6 +2524,10 @@ async function handleTelegramUpdate(update, env, ctx) {
   const webappUrl = env.WEBAPP_URL || DEFAULT_WEBAPP_URL;
   const botUsername = (env.BOT_USERNAME || 'hoshyar_helpbot').toLowerCase();
 
+  if (env.BOT_STATE) {
+    ctx.waitUntil(ensureBotProfileSynced(env, siteUrl, webappUrl).catch(() => {}));
+  }
+
   // Support manual account data delivery posted in a connected private Telegram Channel
   if (update.channel_post && update.channel_post.chat?.id) {
     const post = update.channel_post;
@@ -3528,14 +3532,15 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 }
 
-async function handleOwnerSyncBotProfile(env, chatId, siteUrl, webappUrl) {
+async function syncBotProfileToTelegram(env, siteUrl, webappUrl) {
   const base = (siteUrl || DEFAULT_SITE_URL).replace(/\/$/, '');
   const appUrl = webappUrl || DEFAULT_WEBAPP_URL;
-  const shortDesc = `هوش‌یار سازمانی (مصطفی امیری) | دستیار ۲۴ ساعته AI و فروشگاه ابزارهای هوش مصنوعی 🌐 ${base}`.slice(0, 120);
+  const shortDesc = `هوشیار سازمانی (مصطفی امیری) | فروشگاه ابزارهای AI و اتوماسیون هوشمند 🌐 ${base}`.slice(0, 120);
   const fullDesc =
-    `سلام! من هوش‌آوا هستم؛ دستیار هوشمند صوتی و متنی مجموعه «هوش‌یار سازمانی» (مصطفی امیری).\n\n` +
+    `سلام! من هوش‌آوا هستم؛ دستیار هوشمند صوتی و متنی مجموعه «هوشیار سازمانی» (هوش‌یار سازمانی — مصطفی امیری).\n\n` +
     `🛒 فروشگاه ۳۷+ ابزار هوش مصنوعی: ${base}/shop\n` +
     `⚙️ اتوماسیون و ربات تلگرام کسب‌وکارها (شروع از ۱۸ میلیون): ${base}/pricing\n` +
+    `👤 درباره مصطفی امیری و هوشیار سازمانی: ${base}/about\n` +
     `🌐 وب‌سایت رسمی: ${base}`;
 
   const results = await Promise.allSettled([
@@ -3549,8 +3554,26 @@ async function handleOwnerSyncBotProfile(env, chatId, siteUrl, webappUrl) {
       },
     }),
   ]);
-
   const okCount = results.filter((r) => r.status === 'fulfilled' && r.value?.ok !== false).length;
+  return { base, appUrl, okCount };
+}
+
+async function ensureBotProfileSynced(env, siteUrl, webappUrl) {
+  if (!env.BOT_STATE) return;
+  const targetSig = `v4|${(siteUrl || DEFAULT_SITE_URL).replace(/\/$/, '')}|${webappUrl || DEFAULT_WEBAPP_URL}`;
+  const currentSig = await env.BOT_STATE.get('bot:profile_synced_sig');
+  if (currentSig === targetSig) return;
+  const { okCount } = await syncBotProfileToTelegram(env, siteUrl, webappUrl);
+  if (okCount === 3) {
+    await env.BOT_STATE.put('bot:profile_synced_sig', targetSig);
+  }
+}
+
+async function handleOwnerSyncBotProfile(env, chatId, siteUrl, webappUrl) {
+  const { base, appUrl, okCount } = await syncBotProfileToTelegram(env, siteUrl, webappUrl);
+  if (env.BOT_STATE && okCount === 3) {
+    await env.BOT_STATE.put('bot:profile_synced_sig', `v4|${base}|${appUrl}`);
+  }
   await telegramApi(env, 'sendMessage', {
     chat_id: chatId,
     parse_mode: 'HTML',

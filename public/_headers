@@ -29,6 +29,9 @@
 /service
   Cache-Control: public, max-age=0, must-revalidate
 
+/about
+  Cache-Control: public, max-age=0, must-revalidate
+
 /classic
   X-Robots-Tag: noindex, follow
   Cache-Control: public, max-age=0, must-revalidate

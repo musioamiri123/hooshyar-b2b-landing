@@ -19,9 +19,9 @@ const FLOOR_META = [
 const COPY = {
   fa: {
     meta: {
-      title: 'هوش‌یار سازمانی | راهکارهای هوش مصنوعی و اتوماسیون برای کسب‌وکارها',
+      title: 'هوشیار سازمانی (مصطفی امیری) | فروشگاه ابزارهای AI و اتوماسیون هوشمند',
       description:
-        'هوش‌یار سازمانی (مصطفی امیری): دستیار هوشمند تلگرام از ۱۸ میلیون تومان، خودکارسازی کسب‌وکار، دستیار صوتی سه‌بعدی هوش‌آوا، استودیو محتوا و آموزش عملی هوش مصنوعی.',
+        'وب‌سایت رسمی هوشیار سازمانی (هوش‌یار سازمانی) به مدیریت مصطفی امیری: فروشگاه اکانت ابزارهای هوش مصنوعی، دستیار تلگرام از ۱۸ میلیون، اتوماسیون کسب‌وکار و آموزش AI.',
     },
     a11y: {
       skip: 'رفتن به محتوای اصلی',
@@ -33,7 +33,7 @@ const COPY = {
       menuClose: 'بستن منو',
       close: 'بستن',
     },
-    brand: 'هوش‌یار سازمانی',
+    brand: 'هوشیار سازمانی',
     nav: {
       home: 'خانه',
       solutions: 'خدمات',
@@ -90,10 +90,17 @@ const COPY = {
       cta: 'رزرو مشاوره رایگان',
       tgCta: 'چت با ربات \u2066@hoshyar_helpbot\u2069',
     },
+    founder: {
+      kicker: 'بنیان‌گذار و هویت رسمی',
+      title: 'هوشیار سازمانی به مدیریت مصطفی امیری',
+      desc: 'هوشیار سازمانی (هوش‌یار سازمانی / HooshYar AI) زیر نظر مصطفی امیری، متخصص هوش مصنوعی، اتوماسیون کسب‌وکار و تولید محتوای تکنولوژی فعالیت می‌کند؛ از فروشگاه اشتراک ابزارهای AI تا ساخت دستیار تلگرام و آموزش عملی تیم‌ها.',
+      cta: 'درباره مصطفی امیری و هوشیار سازمانی ←',
+    },
     footer: {
+      aboutPage: 'درباره مصطفی امیری',
       contactPage: 'تماس با ما',
       classic: 'نمای کلاسیک',
-      copy: 'هوش‌یار سازمانی — مصطفی امیری',
+      copy: 'هوشیار سازمانی (هوش‌یار سازمانی) — مصطفی امیری',
     },
     coverUi: {
       tapCue: 'بزن روش تا جزئیاتش رو ببینی',
@@ -295,7 +302,14 @@ const COPY = {
       cta: 'Book a Free Consultation',
       tgCta: 'Test @hoshyar_helpbot',
     },
+    founder: {
+      kicker: 'Founder & Official Brand',
+      title: 'HooshYar AI — Founded by Mostafa Amiri',
+      desc: 'HooshYar AI (Hooshyar Sazmani) is led by Mostafa Amiri, AI automation specialist and tech creator—delivering AI tool subscriptions, 24/7 Telegram assistants, business automation, and practical team training.',
+      cta: 'About Mostafa Amiri & HooshYar AI →',
+    },
     footer: {
+      aboutPage: 'About Mostafa Amiri',
       contactPage: 'Contact',
       classic: 'Classic View',
       copy: 'HooshYar AI — Founded by Mostafa Amiri',

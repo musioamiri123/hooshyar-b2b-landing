@@ -1,91 +1,37 @@
-# لندینگ‌پیج دوزبانه B2B (فارسی / انگلیسی) — اتوماتیک‌سازی فرآیندها و آکادمی هوش مصنوعی
+# هوشیار سازمانی (هوش‌یار سازمانی / HooshYar AI) — مصطفی امیری
 
-وب‌سایت لندینگ‌پیج ریسپانسیو، مدرن و دوزبانه (`FA` راست‌به‌چپ با ترکیب **Aviny** برای تیترها و **Estedad-FD** برای خوانایی متن / `EN` چپ‌به‌راست با **Plus Jakarta Sans** و **Inter**) ویژه مدیران عامل و مدیران عملیات، آماده اجرا روی **Google Cloud Run** و سازگار با **Firebase Hosting** یا اتصال به **Firestore / Webhook / Google Sheets**.
+وب‌سایت رسمی **هوشیار سازمانی (HooshYar AI)** به بنیان‌گذاری **مصطفی امیری (Mostafa Amiri)** — متخصص هوش مصنوعی، اتوماسیون کسب‌وکار، طراحی دستیارهای هوشمند تلگرام و تولید محتوای تکنولوژی.
 
----
-
-## ۱. تغییر نام برند (`BRAND_NAME`)
-
-برای تغییر نام برند در کل سایت (هدر، فوتر، تایتل صفحه و هر دو زبان فارسی و انگلیسی)، فایل زیر را باز کنید:
-
-- `public/js/config.js`
-
-```js
-export const BRAND_NAME = Object.freeze({
-  fa: 'نام برند فارسی شما',
-  en: 'Your Brand Name',
-});
-```
+🌐 **وب‌سایت رسمی:** [https://hooshyar-ai.pages.dev/](https://hooshyar-ai.pages.dev/)
+🛒 **فروشگاه ابزارهای هوش مصنوعی (کارمند هوشمندتو انتخاب کن!):** [https://hooshyar-ai.pages.dev/shop](https://hooshyar-ai.pages.dev/shop)
+👤 **معرفی مصطفی امیری و هوشیار سازمانی:** [https://hooshyar-ai.pages.dev/about](https://hooshyar-ai.pages.dev/about)
+✈️ **ربات هوشمند ۲۴ ساعته تلگرام (هوش‌آوا):** [@hoshyar_helpbot](https://t.me/hoshyar_helpbot)
 
 ---
 
-## ۲. قرار دادن فایل موزیک پس‌زمینه (`lofi-background.mp3`)
+## بخش‌های اصلی وب‌سایت
 
-پخش‌کننده شناور به‌صورت پیش‌فرض در حالت **Pause** بارگذاری می‌شود و ابتدا به دنبال فایل زیر می‌گردد:
-
-- مسیر فایل: `public/assets/lofi-background.mp3` (از دید مرورگر: `./assets/lofi-background.mp3`)
-
-کافی است فایل MP3 بی‌کلام Lo-Fi خود را با همین نام در پوشه `public/assets/` قرار دهید. در صورتی که این فایل هنوز قرار داده نشده باشد، پخش‌کننده به‌صورت خودکار یک موزیک Lo-Fi بیس‌دار و ملایم با **Web Audio API** پخش می‌کند.
-
----
-
-## ۳. اتصال فرم درخواست جلسه عارضه‌یابی
-
-فرم سایت به‌صورت پیش‌فرض به مسیر `POST /api/consultation` در `server.js` ارسال می‌شود (با اعتبارسنجی سمت کلاینت و سرور). برای ذخیره واقعی درخواست‌ها یکی از سه روش زیر را انتخاب کنید:
-
-### روش الف — اتصال به Google Sheets (بدون نیاز به سرور اضافه)
-1. در Google Sheets یک فایل جدید بسازید و از منوی **Extensions → Apps Script** کد زیر را قرار دهید:
-
-```javascript
-function doPost(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const data = JSON.parse(e.postData.contents);
-  sheet.appendRow([
-    data.submittedAt || new Date().toISOString(),
-    data.managerName,
-    data.companyName,
-    data.teamSize,
-    data.contact,
-    data.challenge,
-    data.lang,
-    data.roiSnapshot ? `${data.roiSnapshot.staff} staff / ${data.roiSnapshot.monthlySavedHours} hrs/mo` : ''
-  ]);
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-```
-
-2. روی **Deploy → New deployment → Web app** کلیک کنید و دسترسی را روی *Anyone* بگذارید.
-3. آدرس Web App را در متغیر محیطی `FORM_WEBHOOK_URL` قرار دهید (برای اجرا روی Cloud Run یا لوکال):
-
-```bash
-FORM_WEBHOOK_URL="https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec"
-```
-
-*(اگر سایت را به‌صورت کاملاً استاتیک روی Firebase Hosting بدون Node.js منتشر می‌کنید، می‌توانید همین URL را مستقیماً در `SITE_CONFIG.form.directWebhookUrl` داخل `public/js/config.js` بگذارید.)*
-
-### روش ب — اتصال به Webhook (Make / Zapier / n8n / CRM)
-آدرس Webhook خود را در `FORM_WEBHOOK_URL` تنظیم کنید (و در صورت نیاز کلید امنیتی را در `FORM_WEBHOOK_SECRET` که با هدر `X-Webhook-Token` ارسال می‌شود).
-
-### روش ج — اتصال به Firestore در Google Cloud
-پس از انتخاب یا ساخت پروژه Google Cloud و فعال‌سازی پایگاه داده Firestore، می‌توان ماژول `lib/leadStorage.js` را به `firebase-admin/firestore` متصل کرد و قوانین امنیتی `firestore.rules` را منتشر نمود.
+- **فروشگاه ابزارهای AI:** [hooshyar-ai.pages.dev/shop](https://hooshyar-ai.pages.dev/shop) — اکانت و اشتراک بیش از ۳۷ ابزار هوش مصنوعی (ChatGPT Plus، Gemini AI Pro، Claude Pro، Cursor، Grok، ElevenLabs، CapCut Pro، Adobe و …)
+- **مشاور هوشمند شغل با AI:** [hooshyar-ai.pages.dev/ai-advisor](https://hooshyar-ai.pages.dev/ai-advisor) — معرفی رایگان ابزارهای هوش مصنوعی متناسب با شغل شما
+- **تعرفه‌های اتوماسیون و ربات تلگرام (شروع از ۱۸ میلیون تومان):** [hooshyar-ai.pages.dev/pricing](https://hooshyar-ai.pages.dev/pricing)
+- **نمونه‌کارها (از جمله پروژه زنده جت اکانت):** [hooshyar-ai.pages.dev/cases](https://hooshyar-ai.pages.dev/cases)
+- **تست زنده دستیار صوتی سه‌بعدی هوش‌آوا:** [hooshyar-ai.pages.dev/live-demo](https://hooshyar-ai.pages.dev/live-demo)
+- **مجله و مقاله‌های روزانه هوش مصنوعی:** [hooshyar-ai.pages.dev/blog](https://hooshyar-ai.pages.dev/blog)
+- **رزرو مشاوره رایگان ۳۰ دقیقه‌ای:** [hooshyar-ai.pages.dev/contact](https://hooshyar-ai.pages.dev/contact)
 
 ---
 
-## ۴. اجرا در محیط لوکال و دیپلوی
+## کانال‌ها و شبکه‌های رسمی مصطفی امیری
 
-```bash
-# نصب وابستگی‌ها
-bun install   # یا npm install
+- ▶️ **یوتیوب:** [youtube.com/@mostafa.amirii](https://www.youtube.com/@mostafa.amirii)
+- 🎬 **آپارات:** [aparat.com/musioamirii](https://www.aparat.com/musioamirii)
+- 📸 **اینستاگرام:** [instagram.com/musioamiri](https://www.instagram.com/musioamiri)
+- ✈️ **تلگرام:** [t.me/hoshyar_helpbot](https://t.me/hoshyar_helpbot)
 
-# اجرای سرور لوکال (پیش‌فرض پورت 8080)
-npm start
-```
+---
 
-### دیپلوی روی Google Cloud Run
-پروژه بدون نیاز به `Dockerfile` و مطابق ساختار استاندارد Node.js برای Cloud Run آماده شده است (`PORT` پیش‌فرض `8080` و بایند خودکار روی `0.0.0.0` در Cloud Run):
+## ساختار فنی پروژه
 
-```bash
-gcloud run deploy hooshyar-b2b-landing --source=. --region=us-east1 --allow-unauthenticated
-```
+- `public/`: فایل‌های استاتیک دوزبانه (فارسی/انگلیسی، Light/Dark) منتشرشده روی **Cloudflare Pages** (`hooshyar-ai.pages.dev`) همراه با نسخه پشتیبان **GitHub Pages**.
+- `workers/telegram-bot/`: ورکر کلودفلر ربات `@hoshyar_helpbot` (مغز هوش مصنوعی متنی و صوتی، مینی‌اپ، Mini-CRM، فروشگاه و پنل مدیریت).
+- `scripts/`: اسکریپت‌های خودکارسازی انتشار روزانه مقالات (`publish-post.mjs`، `auto-generate-post.mjs`) و همگام‌سازی روزانه قیمت‌های فروشگاه (`sync-shop-prices.mjs`).

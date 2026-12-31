@@ -99,18 +99,19 @@ function buildArticleHtml(post) {
         author: {
           '@type': 'Person',
           name: 'مصطفی امیری',
-          alternateName: ['Mostafa Amiri', 'musioamiri', 'mostafa.amirii'],
-          url: `${SITE_BASE}/`,
+          alternateName: ['Mostafa Amiri', 'مصطفی امیری هوش مصنوعی', 'musioamiri', 'musioamirii', 'mostafa.amirii'],
+          url: `${SITE_BASE}/about`,
           sameAs: [
             'https://www.youtube.com/@mostafa.amirii',
+            'https://www.aparat.com/musioamirii',
             'https://www.instagram.com/musioamiri',
             'https://t.me/hoshyar_helpbot',
           ],
         },
         publisher: {
           '@type': 'Organization',
-          name: 'هوش‌یار سازمانی',
-          alternateName: 'HooshYar AI',
+          name: 'هوشیار سازمانی',
+          alternateName: ['هوش‌یار سازمانی', 'HooshYar AI'],
           logo: {
             '@type': 'ImageObject',
             url: `${SITE_BASE}/assets/images/bot-avatar.jpg`,
@@ -331,6 +332,7 @@ function updateSitemap(posts) {
   const today = new Date().toISOString().slice(0, 10);
   const staticUrls = [
     { loc: `${SITE_BASE}/`, freq: 'weekly', prio: '1.0' },
+    { loc: `${SITE_BASE}/about`, freq: 'monthly', prio: '0.98' },
     { loc: `${SITE_BASE}/shop`, freq: 'daily', prio: '0.98' },
     { loc: `${SITE_BASE}/ai-advisor`, freq: 'weekly', prio: '0.96' },
     { loc: `${SITE_BASE}/blog`, freq: 'daily', prio: '0.95' },
