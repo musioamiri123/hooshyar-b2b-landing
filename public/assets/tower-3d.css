@@ -849,7 +849,7 @@ html[data-theme='dark'] #theme-toggle .icon-moon {
    ========================================================================== */
 
 .hero-section {
-  padding: clamp(1.4rem, 2.8vw, 2.4rem) 0 clamp(2.8rem, 5vw, 4.4rem);
+  padding: clamp(1rem, 2.2vw, 1.9rem) 0 clamp(2.6rem, 4.8vw, 4.1rem);
 }
 
 .hero-split-banner {
@@ -2126,7 +2126,7 @@ html[lang='en'] .modal-card h3 {
 .store-banner-section {
   position: relative;
   z-index: 2;
-  padding: clamp(0.6rem, 1.8vw, 1.35rem) 0 clamp(1.35rem, 2.8vw, 2.25rem);
+  padding: clamp(3.6rem, 5.2vw, 4.4rem) 0 clamp(1.1rem, 2.2vw, 1.8rem);
 }
 
 .store-showcase-banner {
@@ -2340,6 +2340,10 @@ html[data-theme='dark'] .store-banner-robot {
 }
 
 @media (max-width: 900px) {
+  .store-banner-section {
+    padding: 2.75rem 0 0.9rem;
+  }
+
   .store-showcase-banner {
     grid-template-columns: 1fr;
     text-align: center;
@@ -2389,6 +2393,10 @@ html[data-theme='dark'] .store-banner-robot {
 }
 
 @media (max-width: 640px) {
+  .store-banner-section {
+    padding: 2.55rem 0 0.75rem;
+  }
+
   .store-showcase-banner {
     border-radius: 26px;
     padding: 1.35rem 1.05rem 1.65rem;

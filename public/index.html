@@ -39,8 +39,8 @@
     <link rel="preload" href="./assets/fonts/Estedad-FD-VF.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/SpaceGrotesk-500-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/Manrope-400-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./assets/studio/hero-robot-3d.webp" as="image" type="image/webp" />
     <link rel="preload" href="./assets/studio/hero-store-3d.webp" as="image" type="image/webp" />
+    <link rel="preload" href="./assets/studio/hero-robot-3d.webp" as="image" type="image/webp" />
     <link rel="stylesheet" href="./assets/tower-3d.css" />
     <script
       defer
@@ -380,11 +380,74 @@
 
     <main class="studio-main" id="main-content">
       <!-- ================================================================
-           SECTION 00: Iconic NEXORA-Inspired 3D Pop-Out Entrance Stage
+           SECTION 00 (PRIMARY TOP BANNER): AI Tools Store Showcase Banner
            ================================================================ -->
-      <section class="hero-section" id="floor-0" data-floor="0">
+      <section class="store-banner-section" id="floor-0" data-floor="0" aria-labelledby="store-banner-title">
         <div class="studio-shell">
-          <!-- Split Giant Editorial Display Above the Lavender Stage (Syncs with Active Banner Slide) -->
+          <a href="./shop.html" class="store-showcase-banner" id="store-showcase-link">
+            <div class="stage-bg-clip" aria-hidden="true">
+              <div class="stage-blob store-blob-1"></div>
+              <div class="stage-blob store-blob-2"></div>
+              <div class="store-toolbox-glow"></div>
+            </div>
+
+            <div class="store-banner-copy">
+              <div class="stage-eyebrow store-banner-eyebrow">
+                <span class="eyebrow-spark" aria-hidden="true">✦</span>
+                <span data-i18n="storeBanner.eyebrow">فروشگاه ابزارهای هوش مصنوعی</span>
+              </div>
+
+              <h1 class="store-banner-title" id="store-banner-title" data-i18n="storeBanner.title">
+                کارمند هوشمندتو انتخاب کن!
+              </h1>
+
+              <p class="store-banner-desc" data-i18n="storeBanner.subtitle">
+                اکانت و اشتراک ابزارهای محبوب هوش مصنوعی، یک‌جا.
+              </p>
+
+              <div class="store-banner-chips" aria-hidden="true">
+                <span>ChatGPT</span>
+                <span>Gemini</span>
+                <span>Claude</span>
+                <span>Cursor</span>
+                <span class="store-chip-more" data-i18n="storeBanner.moreChip">+۳۳ ابزار دیگر</span>
+              </div>
+
+              <div class="store-banner-cta-row">
+                <span class="pill-btn-dark store-banner-cta">
+                  <span data-i18n="storeBanner.cta">مشاهده محصولات</span>
+                  <span class="pill-arrow-circle" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <div class="store-banner-visual">
+              <img
+                src="./assets/studio/hero-store-3d.webp"
+                alt="ربات سه‌بعدی فروشگاه ابزارهای هوش مصنوعی هوش‌یار"
+                class="store-banner-robot"
+                width="758"
+                height="1006"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           AUTOMATION SHOWCASE: NEXORA-Inspired 3D Pop-Out Entrance Stage
+           ================================================================ -->
+      <section class="hero-section" id="automation-hero" aria-labelledby="hero-title">
+        <div class="studio-shell">
+          <!-- Split Giant Editorial Display Above the Lavender Stage -->
           <div class="hero-split-banner" id="hero-split-banner" aria-hidden="true">
             <div class="split-wing wing-start">
               <span class="split-sub" id="hero-split-start-top" data-i18n="hero.splitStartTop">کارهای تکراری رو</span>
@@ -417,9 +480,9 @@
                 <span data-i18n="hero.eyebrow">همراه هوشمند کسب‌وکار تو</span>
               </div>
 
-              <h1 class="stage-h1" id="hero-title" data-i18n="hero.title">
+              <h2 class="stage-h1" id="hero-title" data-i18n="hero.title">
                 کارهای تکراری رو بسپار به هوش مصنوعی!
-              </h1>
+              </h2>
 
               <p class="stage-slogan" data-i18n="hero.slogan">
                 هزینه‌ت کمتر می‌شه، کارت سریع‌تر راه می‌افته و ۲۴ ساعته هوای مشتری‌هات رو داریم.
@@ -463,8 +526,8 @@
                 class="hero-robot-img"
                 width="758"
                 height="1006"
+                loading="eager"
                 decoding="async"
-                fetchpriority="high"
               />
             </div>
 
@@ -512,68 +575,6 @@
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           STANDALONE AI TOOLS STORE SHOWCASE BANNER (Static, Full-Card Link)
-           ================================================================ -->
-      <section class="store-banner-section" id="store-spotlight" aria-labelledby="store-banner-title">
-        <div class="studio-shell">
-          <a href="./shop.html" class="store-showcase-banner" id="store-showcase-link">
-            <div class="stage-bg-clip" aria-hidden="true">
-              <div class="stage-blob store-blob-1"></div>
-              <div class="stage-blob store-blob-2"></div>
-              <div class="store-toolbox-glow"></div>
-            </div>
-
-            <div class="store-banner-copy">
-              <div class="stage-eyebrow store-banner-eyebrow">
-                <span class="eyebrow-spark" aria-hidden="true">✦</span>
-                <span data-i18n="storeBanner.eyebrow">فروشگاه ابزارهای هوش مصنوعی</span>
-              </div>
-
-              <h2 class="store-banner-title" id="store-banner-title" data-i18n="storeBanner.title">
-                جعبه ابزارتو پر کن!
-              </h2>
-
-              <p class="store-banner-desc" data-i18n="storeBanner.subtitle">
-                اکانت و اشتراک ابزارهای محبوب هوش مصنوعی، یک‌جا.
-              </p>
-
-              <div class="store-banner-chips" aria-hidden="true">
-                <span>ChatGPT</span>
-                <span>Gemini</span>
-                <span>Claude</span>
-                <span>Cursor</span>
-                <span class="store-chip-more" data-i18n="storeBanner.moreChip">+۳۳ ابزار دیگر</span>
-              </div>
-
-              <div class="store-banner-cta-row">
-                <span class="pill-btn-dark store-banner-cta">
-                  <span data-i18n="storeBanner.cta">مشاهده محصولات</span>
-                  <span class="pill-arrow-circle" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </span>
-                </span>
-              </div>
-            </div>
-
-            <div class="store-banner-visual">
-              <img
-                src="./assets/studio/hero-store-3d.webp"
-                alt="ربات سه‌بعدی فروشگاه ابزارهای هوش مصنوعی هوش‌یار"
-                class="store-banner-robot"
-                width="758"
-                height="1006"
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-          </a>
         </div>
       </section>
 

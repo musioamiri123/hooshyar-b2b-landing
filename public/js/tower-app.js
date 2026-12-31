@@ -73,7 +73,7 @@ const COPY = {
     },
     storeBanner: {
       eyebrow: 'فروشگاه ابزارهای هوش مصنوعی',
-      title: 'جعبه ابزارتو پر کن!',
+      title: 'کارمند هوشمندتو انتخاب کن!',
       subtitle: 'اکانت و اشتراک ابزارهای محبوب هوش مصنوعی، یک‌جا.',
       cta: 'مشاهده محصولات',
       moreChip: '+۳۳ ابزار دیگر',
@@ -278,7 +278,7 @@ const COPY = {
     },
     storeBanner: {
       eyebrow: 'AI Tools Store',
-      title: 'Fill Your AI Toolbox!',
+      title: 'Choose Your AI Employee!',
       subtitle: 'Accounts and subscriptions for top AI tools, all in one place.',
       cta: 'Explore Products',
       moreChip: '+33 more tools',

@@ -16,7 +16,7 @@ export const BOT_DECKS = {
     floors: {
       0: [
         { tag: 'خوش اومدی!', text: 'بیا پایین‌تر، ببین چه کارهایی برات انجام می‌دیم ↓', action: { type: 'floor', floor: 1 } },
-        { tag: 'فروشگاه AI', text: 'جعبه ابزارتو پر کن! ۳۷+ اکانت آماده اینجاست', action: { type: 'link', href: './shop.html' } },
+        { tag: 'فروشگاه AI', text: 'کارمند هوشمندتو انتخاب کن! ۳۷+ اکانت آماده اینجاست', action: { type: 'link', href: './shop.html' } },
         { tag: 'مشاور شغل', text: 'شغلتو بگو، هوش مصنوعی ابزارشو بهت می‌گه!', action: { type: 'link', href: './ai-advisor.html' } },
       ],
       1: [
@@ -46,9 +46,9 @@ export const BOT_DECKS = {
     dragCue: 'Where to next? Drop me anywhere!',
     floors: {
       0: [
+        { tag: 'AI Store', text: 'Choose your AI employee — 37+ tools ready', action: { type: 'link', href: './shop.html' } },
         { tag: 'Tower Guide', text: 'Scroll down into our AI factory ↓', action: { type: 'floor', floor: 1 } },
         { tag: 'Interactive', text: 'Grab and drag me anywhere!', action: null },
-        { tag: 'Visual Covers', text: 'Tap any cover to inspect details', action: { type: 'floor', floor: 1 } },
       ],
       1: [
         { tag: 'Floor 01', text: '24/7 Telegram AI & order hub', action: { type: 'detail', floor: 1 } },
