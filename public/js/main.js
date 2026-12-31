@@ -212,10 +212,20 @@ function renderServiceDetailPage(lang) {
 
   const pack = SERVICES_DETAIL[lang] || SERVICES_DETAIL.fa;
   const ui = pack.ui;
-  const svc = pack.items[currentServiceId] || pack.items[SERVICE_ORDER[0]];
+  const activeId = pack.items[currentServiceId] ? currentServiceId : SERVICE_ORDER[0];
+  const svc = pack.items[activeId];
   const brand = BRAND_NAME[lang] || BRAND_NAME.fa;
 
   document.title = `${svc.shortTitle} | ${brand}`;
+  const canonicalHref = `https://hooshyar-ai.pages.dev/service?id=${encodeURIComponent(activeId)}`;
+  const canonEl = document.querySelector('link[rel="canonical"]');
+  if (canonEl) canonEl.setAttribute('href', canonicalHref);
+  const ogUrlEl = document.querySelector('meta[property="og:url"]');
+  if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalHref);
+  const ogTitleEl = document.querySelector('meta[property="og:title"]');
+  if (ogTitleEl) ogTitleEl.setAttribute('content', `${svc.shortTitle} | ${brand}`);
+  const descEl = document.querySelector('meta[name="description"]');
+  if (descEl && svc.bannerSubtitle) descEl.setAttribute('content', svc.bannerSubtitle);
 
   const contactHref = `./contact.html?service=${encodeURIComponent(svc.shortTitle)}`;
   const tgHref = `https://t.me/${(SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot').replace(/^@/, '')}`;

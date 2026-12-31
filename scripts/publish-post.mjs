@@ -86,35 +86,47 @@ function buildArticleHtml(post) {
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.excerpt,
-    image: ogImgAbs,
-    datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
-    inLanguage: 'fa-IR',
-    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-    author: {
-      '@type': 'Person',
-      name: 'مصطفی امیری',
-      alternateName: ['Mostafa Amiri', 'musioamiri', 'mostafa.amirii'],
-      url: `${SITE_BASE}/`,
-      sameAs: [
-        'https://www.youtube.com/@mostafa.amirii',
-        'https://www.instagram.com/musioamiri',
-        'https://t.me/hoshyar_helpbot',
-      ],
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'هوش‌یار سازمانی',
-      alternateName: 'HooshYar AI',
-      logo: {
-        '@type': 'ImageObject',
-        url: `${SITE_BASE}/assets/images/bot-avatar.jpg`,
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        image: ogImgAbs,
+        datePublished: post.publishedAt,
+        dateModified: post.publishedAt,
+        inLanguage: 'fa-IR',
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        author: {
+          '@type': 'Person',
+          name: 'مصطفی امیری',
+          alternateName: ['Mostafa Amiri', 'musioamiri', 'mostafa.amirii'],
+          url: `${SITE_BASE}/`,
+          sameAs: [
+            'https://www.youtube.com/@mostafa.amirii',
+            'https://www.instagram.com/musioamiri',
+            'https://t.me/hoshyar_helpbot',
+          ],
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'هوش‌یار سازمانی',
+          alternateName: 'HooshYar AI',
+          logo: {
+            '@type': 'ImageObject',
+            url: `${SITE_BASE}/assets/images/bot-avatar.jpg`,
+          },
+        },
+        keywords: (post.tags || []).join(', '),
       },
-    },
-    keywords: (post.tags || []).join(', '),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'خانه', item: `${SITE_BASE}/` },
+          { '@type': 'ListItem', position: 2, name: 'مجله و مقاله‌ها', item: `${SITE_BASE}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
+        ],
+      },
+    ],
   };
 
   return `<!DOCTYPE html>
@@ -332,7 +344,6 @@ function updateSitemap(posts) {
     { loc: `${SITE_BASE}/service?id=content-studio`, freq: 'monthly', prio: '0.80' },
     { loc: `${SITE_BASE}/service?id=videography`, freq: 'monthly', prio: '0.80' },
     { loc: `${SITE_BASE}/service?id=ai-creation`, freq: 'monthly', prio: '0.80' },
-    { loc: `${SITE_BASE}/classic`, freq: 'monthly', prio: '0.65' },
   ];
 
   const postUrls = posts.map((p) => ({

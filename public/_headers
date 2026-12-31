@@ -2,7 +2,53 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/shop
+  Cache-Control: public, max-age=0, must-revalidate
+
+/blog
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ai-advisor
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pricing
+  Cache-Control: public, max-age=0, must-revalidate
+
+/cases
+  Cache-Control: public, max-age=0, must-revalidate
+
+/contact
+  Cache-Control: public, max-age=0, must-revalidate
+
+/live-demo
+  Cache-Control: public, max-age=0, must-revalidate
+
+/service
+  Cache-Control: public, max-age=0, must-revalidate
+
+/classic
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=0, must-revalidate
+
+/classic.html
+  X-Robots-Tag: noindex, follow
+  Cache-Control: public, max-age=0, must-revalidate
+
+/posts/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 /*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tg-app
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tg-app/*
+  X-Robots-Tag: noindex, nofollow
   Cache-Control: public, max-age=0, must-revalidate
 
 /data/*
@@ -10,3 +56,15 @@
 
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+/assets/studio/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/scenes/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/blog/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

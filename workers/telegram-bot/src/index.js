@@ -89,10 +89,10 @@ const SYSTEM_PROMPT = `تو «هوش‌آوا» (HooshAva) هستی؛ دستیا
 - آدرس مستقیم فروشگاه: https://hooshyar-ai.pages.dev/shop (و دستور /shop در همین ربات)
 - بیش از ۳۷ ابزار و اکانت آماده و موجود با قیمت به‌روز شامل: ChatGPT Plus و Business، Gemini Plus و Google AI Pro، Claude Pro و اعتبار API، Cursor Pro، Grok Plus و xAI API، Codex API، CapCut Pro، ElevenLabs، Adobe Creative Cloud، Canva Pro، Notion، Veo 3، n8n Starter، GitHub Pro، Figma Pro، Windows 11 Pro، Microsoft 365، Suno Pro، Gamma AI، vidIQ و نرم‌افزارهای حرفه‌ای.
 - قوانین پرداخت فروشگاه (بسیار مهم — دقیق به مشتری توضیح بده):
-  ۱) سریع‌ترین روش در سایت، «پرداخت آنلاین مستقیم ریالی (درگاه زیبال)» است که مستقیم با تمام کارت‌های شتاب انجام می‌شود و کد رهگیری آنی می‌دهد.
-  ۲) «کارت‌به‌کارت ریالی» در ربات تلگرام هم برای همه مبالغ فعال است.
-  ۳) پرداخت با کریپتو فقط ویژه خریدهای بالای ۱۰ دلار است و فقط ارزهای USDT (فقط روی شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود.
-  ۴) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، او را به فروشگاه سایت یا دکمه‌های خرید زیر پیام راهنمایی کن.
+  ۱) «کارت‌به‌کارت ریالی» (در همین ربات) برای همه مبالغ فعال است؛ شماره کارت ارسال می‌شود و پس از ارسال اسکرین‌شات رسید، اکانت تحویل داده می‌شود.
+  ۲) پرداخت با «کریپتو» ویژه خریدهای بالای ۱۰ دلار است و فقط ارزهای USDT (فقط روی شبکه‌های ERC20 و BEP20) و USDC پذیرفته می‌شود.
+  ۳) اگر مشتری بخواهد با «درگاه بانکی آنلاین (شتاب)» پرداخت کند، اتصال مستقیم درگاه روی سایت هوش‌یار فعلاً موقتاً معلق است؛ کافی است در صفحه محصول داخل فروشگاه (https://hooshyar-ai.pages.dev/shop) یا دکمه زیر محصول در همین ربات، گزینه «پرداخت آنلاین با درگاه بانکی (در سایت جت)» را بزند تا مستقیم وارد صفحه همان محصول در سایت jetacc.ir شود و خرید آنلاینش را آنجا تکمیل کند.
+  ۴) هر وقت مشتری درباره خرید اکانت یا ابزار هوش مصنوعی سوال پرسید، او را به فروشگاه سایت (https://hooshyar-ai.pages.dev/shop) یا دکمه‌های خرید زیر پیام راهنمایی کن.
 
 شروع قیمت خدمات سازمانی:
 - پکیج شروع سریع «ساخت اتوماسیون و پنل مدیریتی در تلگرام برای پاسخ‌گویی هوشمند به مشتریان» از ۱۸ میلیون تومان شروع می‌شود.
@@ -921,12 +921,12 @@ function getMainInlineKeyboard(siteUrl, webappUrl, voicePref = 'hybrid') {
       [{ text: '🛒 فروشگاه ابزارهای AI (جعبه ابزارتو پر کن)', callback_data: 'sh:home' }],
       [
         { text: '🏢 سایت اصلی هوش‌یار ↗', url: base },
-        { text: '🛍️ فروشگاه وب ↗', url: `${base}shop.html` },
+        { text: '🛍️ فروشگاه وب ↗', url: `${base}shop` },
       ],
       [{ text: '📱 باز کردن مینی‌اپلیکیشن فروشگاه و خدمات', web_app: { url: webappUrl } }],
       [
-        { text: '🎙️ گفت‌وگوی زنده هوش‌آوا ↗', url: `${base}live-demo.html` },
-        { text: '📰 مجله روزانه ↗', url: `${base}blog.html` },
+        { text: '🎙️ گفت‌وگوی زنده هوش‌آوا ↗', url: `${base}live-demo` },
+        { text: '📰 مجله روزانه ↗', url: `${base}blog` },
       ],
       [
         { text: '⚡ کاهش هزینه و کارهای خودکار', callback_data: 'panel_automation' },
@@ -949,13 +949,13 @@ function getMainInlineKeyboard(siteUrl, webappUrl, voicePref = 'hybrid') {
 function getSubPanelKeyboard(siteUrl, webappUrl, panelKey) {
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
   const panelLinks = {
-    panel_automation: { label: '📄 صفحه کامل کاهش هزینه و اتوماسیون', url: `${base}service.html?id=automation` },
-    panel_channels: { label: '📄 صفحه کامل مدیریت ۲۴ ساعته و پنل تلگرام', url: `${base}service.html?id=ai-management` },
-    panel_content: { label: '📄 صفحه کامل محتوا و فیلم‌برداری', url: `${base}service.html?id=content-studio` },
-    panel_academy: { label: '📄 صفحه کامل آموزش ساده تیم', url: `${base}service.html?id=ai-academy` },
-    panel_cases: { label: '📊 صفحه نمونه‌کارها و ماشین‌حساب', url: `${base}cases.html` },
-    panel_pricing: { label: '📦 صفحه تعرفه‌ها (شروع از ۱۸ میلیون)', url: `${base}pricing.html` },
-    panel_book: { label: '📝 پر کردن فرم مشاوره رایگان', url: `${base}contact.html` },
+    panel_automation: { label: '📄 صفحه کامل کاهش هزینه و اتوماسیون', url: `${base}service?id=automation` },
+    panel_channels: { label: '📄 صفحه کامل مدیریت ۲۴ ساعته و پنل تلگرام', url: `${base}service?id=ai-management` },
+    panel_content: { label: '📄 صفحه کامل محتوا و فیلم‌برداری', url: `${base}service?id=content-studio` },
+    panel_academy: { label: '📄 صفحه کامل آموزش ساده تیم', url: `${base}service?id=ai-academy` },
+    panel_cases: { label: '📊 صفحه نمونه‌کارها و ماشین‌حساب', url: `${base}cases` },
+    panel_pricing: { label: '📦 صفحه تعرفه‌ها (شروع از ۱۸ میلیون)', url: `${base}pricing` },
+    panel_book: { label: '📝 پر کردن فرم مشاوره رایگان', url: `${base}contact` },
   };
   const pageLink = panelLinks[panelKey];
   const rows = [];
@@ -1853,10 +1853,10 @@ function getShopAiReplyKeyboard(siteUrl, webappUrl) {
       ],
       [
         { text: '🛒 ورود به فروشگاه (۳۷ ابزار AI)', callback_data: 'sh:home' },
-        { text: '🌐 صفحه فروشگاه ↗', url: `${base}shop.html` },
+        { text: '🌐 صفحه فروشگاه ↗', url: `${base}shop` },
       ],
       [
-        { text: '🧠 مشاور هوشمند شغل ↗', url: `${base}ai-advisor.html` },
+        { text: '🧠 مشاور هوشمند شغل ↗', url: `${base}ai-advisor` },
       ],
       [
         { text: '📱 مینی‌اپ فروشگاه', web_app: { url: `${webappUrl}?tab=shop` } },
@@ -2328,10 +2328,10 @@ async function sendShopHome(env, chatId, messageId, siteUrl, webappUrl) {
         { text: '🎮 سرگرمی (YouTube · Netflix)', callback_data: 'sh:cat:entertainment' },
       ],
       [
-        { text: '🧠 مشاور هوشمند انتخاب ابزار بر اساس شغل ↗', url: `${base}ai-advisor.html` },
+        { text: '🧠 مشاور هوشمند انتخاب ابزار بر اساس شغل ↗', url: `${base}ai-advisor` },
       ],
       [
-        { text: '🌐 مشاهده فروشگاه کامل در سایت ↗', url: `${base}shop.html` },
+        { text: '🌐 مشاهده فروشگاه کامل در سایت ↗', url: `${base}shop` },
       ],
       [
         { text: '📱 فروشگاه در مینی‌اپ', web_app: { url: `${webappUrl}?tab=shop` } },
@@ -2408,6 +2408,7 @@ async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 
     : [{ id: product.slug, name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
   const plan = plans[planIdx] || plans[0];
   const cryptoAllowed = Number(plan.priceUsd || 0) >= CRYPTO_MIN_USD;
+  const jetUrl = typeof product.jetUrl === 'string' && product.jetUrl.startsWith('https://jetacc.ir/') ? product.jetUrl : '';
 
   const text =
     `✅ <b>انتخاب شما:</b>\n` +
@@ -2416,13 +2417,14 @@ async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 
     (plan.note ? `ℹ️ ${escapeHtml(plan.note)}\n` : '') +
     `💰 مبلغ ریالی: <b>${formatTomanFa(plan.priceToman)}</b>\n` +
     `💎 معادل دلاری: <b>${formatUsdVal(plan.priceUsd)}</b>${cryptoAllowed ? ' (قابل پرداخت با USDT / USDC)' : ' (پرداخت کریپتو فقط بالای ۱۰ دلار)'}\n\n` +
-    `روش پرداخت مورد نظرت رو انتخاب کن تا اطلاعات واریز همینجا برات ارسال بشه و اسکرین‌شات رسیدت رو بفرستی 👇`;
+    `روش پرداخت مورد نظرت رو انتخاب کن (یا برای پرداخت آنلاین با درگاه بانکی شتاب مستقیم وارد صفحه این محصول در سایت جت بشو) 👇`;
 
   const rows = [
-    [{ text: '⭐ پرداخت کارت‌به‌کارت ریالی (پیشنهادی)', callback_data: `sh:ok:${slug}:${planIdx}:card` }],
+    [{ text: '💳 پرداخت کارت‌به‌کارت ریالی (مستقیم در هوش‌یار)', callback_data: `sh:ok:${slug}:${planIdx}:card` }],
     cryptoAllowed
       ? [{ text: '💎 پرداخت با کریپتو (بالای ۱۰ دلار · USDT / USDC)', callback_data: `sh:pay:${slug}:${planIdx}:x` }]
       : [{ text: '🔒 کریپتو (فقط برای خریدهای بالای ۱۰ دلار)', callback_data: `sh:crypto_min:${slug}:${planIdx}` }],
+    ...(jetUrl ? [[{ text: '⚡ پرداخت آنلاین با درگاه بانکی (در سایت جت) ↗', url: jetUrl }]] : []),
     [
       { text: '🔙 تغییر پلن / ابزار', callback_data: plans.length > 1 ? `sh:p:${slug}` : `sh:cat:${product.category}` },
       { text: '🛒 فروشگاه', callback_data: 'sh:home' },
@@ -2911,6 +2913,8 @@ async function handleTelegramUpdate(update, env, ctx) {
         await sendOwnerPaymentInfo(env, chatId);
       } else if (action === 'paytest') {
         await handleOwnerZibalPing(env, chatId, { getSecretFromEnvOrKv, telegramApi, escapeHtml });
+      } else if (action === 'syncbot') {
+        await handleOwnerSyncBotProfile(env, chatId, siteUrl, webappUrl);
       }
       return;
     }
@@ -3132,6 +3136,7 @@ async function handleTelegramUpdate(update, env, ctx) {
   if (
     cmd === '/paymentinfo' ||
     cmd === '/paytest' ||
+    cmd === '/syncbot' ||
     cmd === '/setcard' ||
     cmd === '/setusdt_bep20' ||
     cmd === '/setusdt_erc20' ||
@@ -3150,6 +3155,10 @@ async function handleTelegramUpdate(update, env, ctx) {
     }
     if (cmd === '/paytest') {
       await handleOwnerZibalPing(env, chatId, { getSecretFromEnvOrKv, telegramApi, escapeHtml });
+      return;
+    }
+    if (cmd === '/syncbot') {
+      await handleOwnerSyncBotProfile(env, chatId, siteUrl, webappUrl);
       return;
     }
     if (cmd === '/setcard') {
@@ -3496,6 +3505,39 @@ async function handleTelegramUpdate(update, env, ctx) {
   }
 }
 
+async function handleOwnerSyncBotProfile(env, chatId, siteUrl, webappUrl) {
+  const base = (siteUrl || DEFAULT_SITE_URL).replace(/\/$/, '');
+  const appUrl = webappUrl || DEFAULT_WEBAPP_URL;
+  const shortDesc = `هوش‌یار سازمانی (مصطفی امیری) | دستیار ۲۴ ساعته AI و فروشگاه ابزارهای هوش مصنوعی 🌐 ${base}`.slice(0, 120);
+  const fullDesc =
+    `سلام! من هوش‌آوا هستم؛ دستیار هوشمند صوتی و متنی مجموعه «هوش‌یار سازمانی» (مصطفی امیری).\n\n` +
+    `🛒 فروشگاه ۳۷+ ابزار هوش مصنوعی: ${base}/shop\n` +
+    `⚙️ اتوماسیون و ربات تلگرام کسب‌وکارها (شروع از ۱۸ میلیون): ${base}/pricing\n` +
+    `🌐 وب‌سایت رسمی: ${base}`;
+
+  const results = await Promise.allSettled([
+    telegramApi(env, 'setMyShortDescription', { short_description: shortDesc }),
+    telegramApi(env, 'setMyDescription', { description: fullDesc }),
+    telegramApi(env, 'setChatMenuButton', {
+      menu_button: {
+        type: 'web_app',
+        text: 'فروشگاه و خدمات',
+        web_app: { url: appUrl },
+      },
+    }),
+  ]);
+
+  const okCount = results.filter((r) => r.status === 'fulfilled' && r.value?.ok !== false).length;
+  await telegramApi(env, 'sendMessage', {
+    chat_id: chatId,
+    parse_mode: 'HTML',
+    text:
+      `${okCount === 3 ? '✅' : '⚠️'} <b>همگام‌سازی پروفایل و دکمه منوی ربات با دامنه جدید (${okCount}/3):</b>\n\n` +
+      `🌐 آدرس بیو و توضیحات: <code>${escapeHtml(base)}</code>\n` +
+      `📱 دکمه مینی‌اپلیکیشن: <code>${escapeHtml(appUrl)}</code>`,
+  });
+}
+
 async function sendOwnerAdminPanel(env, chatId, siteUrl) {
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
   await telegramApi(env, 'sendMessage', {
@@ -3514,7 +3556,7 @@ async function sendOwnerAdminPanel(env, chatId, siteUrl) {
         [
           { text: '🛒 سفارش‌های فروشگاه', callback_data: 'admin:orders' },
           { text: '💳 تنظیمات پرداخت', callback_data: 'admin:paymentinfo' },
-          { text: '⚡ تست زیبال', callback_data: 'admin:paytest' },
+          { text: '🔄 سینک بیو ربات', callback_data: 'admin:syncbot' },
         ],
         [
           { text: '📋 سرنخ‌ها', callback_data: 'admin:leads' },
@@ -3522,8 +3564,8 @@ async function sendOwnerAdminPanel(env, chatId, siteUrl) {
           { text: '💬 چت‌ها', callback_data: 'admin:chats' },
         ],
         [
-          { text: '🛍️ فروشگاه سایت ↗', url: `${base}shop.html` },
-          { text: '📰 مجله سایت ↗', url: `${base}blog.html` },
+          { text: '🛍️ فروشگاه سایت ↗', url: `${base}shop` },
+          { text: '📰 مجله سایت ↗', url: `${base}blog` },
         ],
       ],
     },
@@ -3808,7 +3850,7 @@ export default {
       const category = sanitizeText(body?.category, 80);
       const persianDate = sanitizeText(body?.persianDate, 60);
       const postUrl = sanitizeText(body?.url, 400);
-      const blogUrl = sanitizeText(body?.blogUrl, 400) || `${DEFAULT_SITE_URL}blog.html`;
+      const blogUrl = sanitizeText(body?.blogUrl, 400) || `${DEFAULT_SITE_URL}blog`;
       if (title && postUrl) {
         await telegramApi(env, 'sendMessage', {
           chat_id: ownerChatId,
@@ -3884,7 +3926,7 @@ export default {
           `${diffLines}`,
         reply_markup: {
           inline_keyboard: [
-            [{ text: '🛒 مشاهده فروشگاه زنده ↗', url: `${siteBase}/shop.html` }],
+            [{ text: '🛒 مشاهده فروشگاه زنده ↗', url: `${siteBase}/shop` }],
           ],
         },
       }).catch(() => {});

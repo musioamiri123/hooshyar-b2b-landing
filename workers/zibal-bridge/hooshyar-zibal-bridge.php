@@ -9,7 +9,7 @@
  *   /etc/hooshyar-bridge/env.php
  *     putenv("HOOSHYAR_ZIBAL_MERCHANT=...");
  *     putenv("HOOSHYAR_BRIDGE_SECRET=...");
- *     putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/");
+ *     putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://hooshyar-ai.pages.dev/,https://musioamiri123.github.io/hooshyar-b2b-landing/");
  *
  * Security & Protocol v2 guarantees (1-to-1 with Cloudflare Worker zibal-bridge.js):
  * 1. HMAC-SHA256 + 300s timestamp window + atomic single-use Nonce replay protection:
@@ -47,7 +47,7 @@ const NONCE_REGEX          = '/^[a-zA-Z0-9_-]{16,64}$/';
 const DEFAULT_CALLBACK_URL = 'https://shop.jeeet.ir/hooshyar-zibal-bridge.php';
 const DEFAULT_WEBHOOK_URL  = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/webhook';
 const DEFAULT_RETURN_URL   = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return';
-const DEFAULT_ALLOWLIST    = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/';
+const DEFAULT_ALLOWLIST    = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://hooshyar-ai.pages.dev/,https://musioamiri123.github.io/hooshyar-b2b-landing/';
 const DEFAULT_STATE_DIR    = '/var/lib/hooshyar-bridge';
 const DEFAULT_ZIBAL_BASE   = 'https://gateway.zibal.ir';
 

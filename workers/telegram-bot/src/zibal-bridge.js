@@ -615,7 +615,8 @@ export async function handleZibalReturnApi(request, env, ctx, deps) {
   const { DEFAULT_SITE_URL, sanitizeText } = deps;
   const url = new URL(request.url);
   const siteBase = (env.SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
-  const target = new URL(`${siteBase}/shop.html`);
+  const shopPath = siteBase.includes('.github.io') ? '/shop.html' : '/shop';
+  const target = new URL(`${siteBase}${shopPath}`);
 
   const orderId = sanitizeText(url.searchParams.get('orderId') || url.searchParams.get('order') || '', 40);
   const rawHint = sanitizeText(url.searchParams.get('status') || url.searchParams.get('payment') || '', 32).toLowerCase();

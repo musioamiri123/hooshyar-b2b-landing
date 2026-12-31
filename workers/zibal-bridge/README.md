@@ -29,7 +29,7 @@
    putenv("HOOSHYAR_ZIBAL_MERCHANT=YOUR_SHOP_JEEET_ZIBAL_MERCHANT");
    putenv("HOOSHYAR_BRIDGE_SECRET=EXACT_VALUE_OF_CLOUDFLARE_KV_secret:zibal_bridge_secret");
    putenv("HOOSHYAR_CALLBACK_BASE=https://shop.jeeet.ir/hooshyar-zibal-bridge.php");
-   putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/");
+   putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://hooshyar-ai.pages.dev/,https://musioamiri123.github.io/hooshyar-b2b-landing/");
    ```
 3. بلاک‌های Nginx زیر را در کانفیگ دامنه `shop.jeeet.ir` (`/etc/nginx/conf.d/vpnjet-jeeet-shop-https.conf`) تنظیم کنید تا هم `/hooshyar-zibal-bridge.php` و هم صفحه رسمی تسویه‌حساب `/checkout/` از ریدایرکت ۳۰۱ مستثنی شوند (تا هدر `Referer` مرورگر مطابق قوانین شاپرک دقیقاً `https://shop.jeeet.ir/` باشد):
    ```nginx
@@ -58,4 +58,4 @@
    ```
 4. فایل صفحه تسویه‌حساب `workers/zibal-bridge/checkout/index.html` را در `/var/www/hooshyar-bridge/checkout/index.html` کپی کنید (`chown -R www-data:www-data /var/www/hooshyar-bridge/checkout`).
 5. اجرا: `php -l /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php && nginx -t && systemctl reload nginx`
-6. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و سپس از [فروشگاه هوش‌یار](https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html) روی پرداخت زیبال کلیک کنید تا وارد `https://shop.jeeet.ir/checkout/` و سپس صفحه رسمی شاپرک زیبال شوید.
+6. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و سپس از [فروشگاه هوش‌یار](https://hooshyar-ai.pages.dev/shop) روی پرداخت زیبال کلیک کنید تا وارد `https://shop.jeeet.ir/checkout/` و سپس صفحه رسمی شاپرک زیبال شوید.

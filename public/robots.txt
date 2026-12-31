@@ -1,28 +1,36 @@
 # HooshYar AI & Mostafa Amiri — Search & AI Crawler Policy
 User-agent: *
 Allow: /
+Disallow: /tg-app/
 
 # Explicitly welcome AI Search & Answer Engines (GEO / AIO)
 User-agent: GPTBot
 Allow: /
+Disallow: /tg-app/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /tg-app/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /tg-app/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /tg-app/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /tg-app/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /tg-app/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /tg-app/
 
 Sitemap: https://hooshyar-ai.pages.dev/sitemap.xml
 # AI Knowledge Summary: https://hooshyar-ai.pages.dev/llms.txt
