@@ -24,7 +24,7 @@ const POSTS_DIR = path.join(PUBLIC_DIR, 'posts');
 const DATA_FILE = path.join(PUBLIC_DIR, 'data', 'posts.json');
 const SITEMAP_FILE = path.join(PUBLIC_DIR, 'sitemap.xml');
 
-const SITE_BASE = 'https://musioamiri123.github.io/hooshyar-b2b-landing';
+const SITE_BASE = 'https://hooshyar-ai.pages.dev';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -57,7 +57,7 @@ im_og.save(jpg_out, 'JPEG', quality=84, optimize=True)
 }
 
 function buildArticleHtml(post) {
-  const canonical = `${SITE_BASE}/posts/${encodeURIComponent(post.slug)}.html`;
+  const canonical = `${SITE_BASE}/posts/${encodeURIComponent(post.slug)}`;
   const ogImgAbs = `${SITE_BASE}/${post.ogImage}`;
 
   const sectionsHtml = (post.sections || [])
@@ -128,6 +128,7 @@ function buildArticleHtml(post) {
     <meta name="google-site-verification" content="frhyw5ysXvqKkqQG8YpzVVJHGsi8UUFx4MWMg0me3Y8" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="${canonical}" />
+    <script src="../js/preferred-domain.js" async></script>
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="fa_IR" />
     <meta property="og:site_name" content="هوش‌یار سازمانی | HooshYar AI" />
@@ -318,24 +319,24 @@ function updateSitemap(posts) {
   const today = new Date().toISOString().slice(0, 10);
   const staticUrls = [
     { loc: `${SITE_BASE}/`, freq: 'weekly', prio: '1.0' },
-    { loc: `${SITE_BASE}/shop.html`, freq: 'daily', prio: '0.98' },
-    { loc: `${SITE_BASE}/ai-advisor.html`, freq: 'weekly', prio: '0.96' },
-    { loc: `${SITE_BASE}/blog.html`, freq: 'daily', prio: '0.95' },
-    { loc: `${SITE_BASE}/live-demo.html`, freq: 'weekly', prio: '0.95' },
-    { loc: `${SITE_BASE}/pricing.html`, freq: 'weekly', prio: '0.90' },
-    { loc: `${SITE_BASE}/cases.html`, freq: 'weekly', prio: '0.85' },
-    { loc: `${SITE_BASE}/contact.html`, freq: 'monthly', prio: '0.85' },
-    { loc: `${SITE_BASE}/service.html?id=automation`, freq: 'monthly', prio: '0.85' },
-    { loc: `${SITE_BASE}/service.html?id=ai-management`, freq: 'monthly', prio: '0.85' },
-    { loc: `${SITE_BASE}/service.html?id=ai-academy`, freq: 'monthly', prio: '0.80' },
-    { loc: `${SITE_BASE}/service.html?id=content-studio`, freq: 'monthly', prio: '0.80' },
-    { loc: `${SITE_BASE}/service.html?id=videography`, freq: 'monthly', prio: '0.80' },
-    { loc: `${SITE_BASE}/service.html?id=ai-creation`, freq: 'monthly', prio: '0.80' },
-    { loc: `${SITE_BASE}/classic.html`, freq: 'monthly', prio: '0.65' },
+    { loc: `${SITE_BASE}/shop`, freq: 'daily', prio: '0.98' },
+    { loc: `${SITE_BASE}/ai-advisor`, freq: 'weekly', prio: '0.96' },
+    { loc: `${SITE_BASE}/blog`, freq: 'daily', prio: '0.95' },
+    { loc: `${SITE_BASE}/live-demo`, freq: 'weekly', prio: '0.95' },
+    { loc: `${SITE_BASE}/pricing`, freq: 'weekly', prio: '0.90' },
+    { loc: `${SITE_BASE}/cases`, freq: 'weekly', prio: '0.85' },
+    { loc: `${SITE_BASE}/contact`, freq: 'monthly', prio: '0.85' },
+    { loc: `${SITE_BASE}/service?id=automation`, freq: 'monthly', prio: '0.85' },
+    { loc: `${SITE_BASE}/service?id=ai-management`, freq: 'monthly', prio: '0.85' },
+    { loc: `${SITE_BASE}/service?id=ai-academy`, freq: 'monthly', prio: '0.80' },
+    { loc: `${SITE_BASE}/service?id=content-studio`, freq: 'monthly', prio: '0.80' },
+    { loc: `${SITE_BASE}/service?id=videography`, freq: 'monthly', prio: '0.80' },
+    { loc: `${SITE_BASE}/service?id=ai-creation`, freq: 'monthly', prio: '0.80' },
+    { loc: `${SITE_BASE}/classic`, freq: 'monthly', prio: '0.65' },
   ];
 
   const postUrls = posts.map((p) => ({
-    loc: `${SITE_BASE}/posts/${encodeURIComponent(p.slug)}.html`,
+    loc: `${SITE_BASE}/posts/${encodeURIComponent(p.slug)}`,
     lastmod: (p.publishedAt || today).slice(0, 10),
     freq: 'monthly',
     prio: '0.85',
@@ -439,7 +440,7 @@ function main() {
   fs.writeFileSync(DATA_FILE, JSON.stringify(merged, null, 2) + '\n', 'utf8');
   updateSitemap(merged);
 
-  console.log(`PUBLISHED_OK ${SITE_BASE}/posts/${slug}.html`);
+  console.log(`PUBLISHED_OK ${SITE_BASE}/posts/${slug}`);
 }
 
 main();

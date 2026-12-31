@@ -18,7 +18,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const DATA_FILE = path.join(ROOT, 'public', 'data', 'posts.json');
 const META_OUT_FILE = path.join(os.tmpdir(), 'published-post-meta.json');
-const SITE_BASE = 'https://musioamiri123.github.io/hooshyar-b2b-landing';
+const SITE_BASE = 'https://hooshyar-ai.pages.dev';
 
 const FALLBACK_COVERS = [
   path.join(ROOT, 'public', 'assets', 'scenes', 'fl00-hq.webp'),
@@ -313,8 +313,8 @@ async function main() {
       category: postPayload.category,
       persianDate,
       slot,
-      url: `${SITE_BASE}/posts/${encodeURIComponent(slug)}.html`,
-      blogUrl: `${SITE_BASE}/blog.html`,
+      url: `${SITE_BASE}/posts/${encodeURIComponent(slug)}`,
+      blogUrl: `${SITE_BASE}/blog`,
     }),
     'utf8'
   );
