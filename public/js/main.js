@@ -801,10 +801,10 @@ function renderPricing(t) {
           tier.id === 'starter' && document.documentElement.lang !== 'en'
             ? `<div style="display:flex;flex-direction:column;gap:0.45rem;margin-top:0.55rem">
                 <a href="./shop.html?package=telegram_full" class="btn btn-ghost btn-md btn-full" style="justify-content:center;font-weight:800">
-                  <span>⚡ پرداخت مستقیم ریالی با درگاه زیبال (۱۸ میلیون)</span>
+                  <span>💳 ثبت سفارش و پرداخت کارت‌به‌کارت (۱۸ میلیون)</span>
                 </a>
                 <a href="./shop.html?package=telegram_deposit" class="btn btn-ghost btn-md btn-full" style="justify-content:center;font-size:0.84rem;opacity:0.92">
-                  <span>⚡ پیش‌پرداخت شروع پروژه — فاز ۱ (۶ میلیون تومان)</span>
+                  <span>💳 پیش‌پرداخت شروع پروژه — فاز ۱ (۶ میلیون تومان)</span>
                 </a>
               </div>`
             : ''
