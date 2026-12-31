@@ -3,8 +3,26 @@ import { renderServiceIconHtml } from './shop-icons.js';
 
 const WORKER_BASE = (SITE_CONFIG.telegram?.webhookUrl || '').replace(/\/api\/consultation$/, '');
 const BOT_USERNAME = (SITE_CONFIG.telegram?.assistantUsername || 'hoshyar_helpbot').replace(/^@/, '');
+const AUTHORIZED_ZIBAL_HOST = 'shop.jeeet.ir';
+const AUTHORIZED_ZIBAL_CHECKOUT_URL = 'https://shop.jeeet.ir/checkout/';
 const CRYPTO_MIN_USD = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function isExternalZibalOrigin() {
+  const host = (window.location.hostname || '').toLowerCase();
+  return host !== AUTHORIZED_ZIBAL_HOST && host !== 'localhost' && host !== '127.0.0.1';
+}
+
+function buildAuthorizedCheckoutUrl(product, plan) {
+  const url = new URL(AUTHORIZED_ZIBAL_CHECKOUT_URL);
+  if (product?.isB2bPackage) {
+    url.searchParams.set('package', plan?.id || 'telegram_full');
+  } else {
+    url.searchParams.set('product', product?.slug || '');
+    if (plan?.id) url.searchParams.set('plan', plan.id);
+  }
+  return url.toString();
+}
 
 const B2B_PACKAGE_MODAL_PRODUCT = {
   slug: 'b2b-telegram-automation',
@@ -361,7 +379,14 @@ function updatePaymentUI() {
   els.payCryptoBtn?.classList.toggle('is-selected', isCrypto);
 
   if (els.cryptoSubbox) els.cryptoSubbox.hidden = !isCrypto;
-  if (els.zibalForm) els.zibalForm.hidden = !isZibal;
+  const externalZibal = isExternalZibalOrigin();
+  if (els.zibalForm) {
+    els.zibalForm.hidden = !isZibal;
+    const gridEl = els.zibalForm.querySelector('.order-form-grid');
+    const lblEl = els.zibalForm.querySelector('.modal-section-label');
+    if (gridEl) gridEl.hidden = externalZibal;
+    if (lblEl) lblEl.hidden = externalZibal;
+  }
   if (els.tgCheckoutWrap) els.tgCheckoutWrap.hidden = isZibal;
 
   els.coinBtns.forEach((b) => {
@@ -380,6 +405,10 @@ function updatePaymentUI() {
     if (!planInStock) {
       els.payNote.innerHTML =
         '⚠️ <strong>این پلن در لحظه فعلی ناموجود است.</strong> لطفاً یکی از پلن‌های موجود بالا را انتخاب کنید یا در تلگرام با ما هماهنگ کنید.';
+    } else if (externalZibal) {
+      els.payNote.innerHTML = isB2b
+        ? `⚡ <strong>درگاه پرداخت رسمی زیبال (${priceStr}):</strong> برای پرداخت امن با کارت‌های عضو شتاب مطابق قوانین شاپرک، به صفحه رسمی تسویه‌حساب درگاه (<bdi dir="ltr">shop.jeeet.ir</bdi>) هدایت می‌شوید، مشخصاتتان را وارد می‌کنید و مستقیم وارد صفحه بانک می‌شوید.`
+        : `⚡ <strong>پرداخت آنلاین رسمی زیبال (${priceStr}):</strong> برای پرداخت امن با تمام کارت‌های عضو شتاب مطابق قوانین شاپرک، به صفحه رسمی تسویه‌حساب (<bdi dir="ltr">shop.jeeet.ir</bdi>) هدایت می‌شوید، مشخصاتتان را وارد می‌کنید و کد رهگیری رسمی دریافت خواهید کرد.`;
     } else {
       els.payNote.innerHTML = isB2b
         ? `⚡ <strong>درگاه پرداخت مستقیم زیبال (${priceStr}):</strong> پس از وارد کردن مشخصات، مستقیم به صفحه رسمی شاپرک/زیبال منتقل می‌شوید و بلافاصله کد رهگیری بانکی و هماهنگی شروع پروژه برایتان ثبت می‌شود.`
@@ -389,9 +418,11 @@ function updatePaymentUI() {
       els.zibalSubmitBtn.disabled = state.submittingZibal || !planInStock;
       els.zibalSubmitBtn.textContent = !planInStock
         ? 'این پلن فعلاً ناموجود است'
-        : state.submittingZibal
-          ? 'در حال اتصال امن به درگاه زیبال…'
-          : `⚡ پرداخت آنلاین ریالی با زیبال — ${priceStr} ←`;
+        : externalZibal
+          ? `⚡ ادامه و ورود به صفحه پرداخت زیبال — ${priceStr} ←`
+          : state.submittingZibal
+            ? 'در حال اتصال امن به درگاه زیبال…'
+            : `⚡ پرداخت آنلاین ریالی با زیبال — ${priceStr} ←`;
     }
   } else if (isCard) {
     els.payNote.innerHTML = `💳 <strong>کارت‌به‌کارت ریالی (${plan ? fmtToman(plan.priceToman) : ''}):</strong> با زدن دکمه زیر مستقیم وارد ربات تلگرام می‌شوید، شماره کارت ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش برای تایید و تحویل اکانت ثبت می‌گردد.`;
@@ -515,6 +546,11 @@ async function handleZibalCheckoutSubmit(e) {
   if (!product || !plan) return;
   if (plan.inStock === false) {
     setZibalFeedback('err', 'این پلن در حال حاضر ناموجود است؛ لطفاً یکی از پلن‌های موجود را انتخاب کنید.');
+    return;
+  }
+
+  if (isExternalZibalOrigin()) {
+    window.location.assign(buildAuthorizedCheckoutUrl(product, plan));
     return;
   }
 

@@ -31,8 +31,23 @@
    putenv("HOOSHYAR_CALLBACK_BASE=https://shop.jeeet.ir/hooshyar-zibal-bridge.php");
    putenv("HOOSHYAR_RETURN_ALLOWLIST=https://hooshyar-telegram-bot.mostafahz1392.workers.dev/api/pay/zibal/return,https://musioamiri123.github.io/hooshyar-b2b-landing/");
    ```
-3. بلاک Nginx زیر را در کانفیگ دامنه `shop.jeeet.ir` تنظیم (و `/hooshyar-zibal-bridge.php` را از ریدایرکت ۳۰۱ مستثنی) و ری‌لود کنید:
+3. بلاک‌های Nginx زیر را در کانفیگ دامنه `shop.jeeet.ir` (`/etc/nginx/conf.d/vpnjet-jeeet-shop-https.conf`) تنظیم کنید تا هم `/hooshyar-zibal-bridge.php` و هم صفحه رسمی تسویه‌حساب `/checkout/` از ریدایرکت ۳۰۱ مستثنی شوند (تا هدر `Referer` مرورگر مطابق قوانین شاپرک دقیقاً `https://shop.jeeet.ir/` باشد):
    ```nginx
+   if ($uri ~ ^/checkout(/|$)) { set $redirect_to_jetacc 0; }
+
+   location = /checkout {
+       return 301 /checkout/$is_args$args;
+   }
+
+   location ^~ /checkout/ {
+       alias /var/www/hooshyar-bridge/checkout/;
+       index index.html;
+       try_files $uri $uri/ /checkout/index.html;
+       add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+       add_header X-Content-Type-Options nosniff always;
+       add_header Cache-Control "no-cache" always;
+   }
+
    location = /hooshyar-zibal-bridge.php {
        include fastcgi_params;
        fastcgi_param SCRIPT_FILENAME /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php;
@@ -41,5 +56,6 @@
        add_header Cache-Control "no-store, no-cache, must-revalidate" always;
    }
    ```
-4. اجرا: `php -l /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php && nginx -t && systemctl reload nginx`
-5. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و پیام تأیید سبز را بررسی کنید.
+4. فایل صفحه تسویه‌حساب `workers/zibal-bridge/checkout/index.html` را در `/var/www/hooshyar-bridge/checkout/index.html` کپی کنید (`chown -R www-data:www-data /var/www/hooshyar-bridge/checkout`).
+5. اجرا: `php -l /var/www/hooshyar-bridge/hooshyar-zibal-bridge.php && nginx -t && systemctl reload nginx`
+6. در گروه مدیریت تلگرام `@hoshyar_helpbot` دستور **`/paytest`** را اجرا کنید و سپس از [فروشگاه هوش‌یار](https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html) روی پرداخت زیبال کلیک کنید تا وارد `https://shop.jeeet.ir/checkout/` و سپس صفحه رسمی شاپرک زیبال شوید.
