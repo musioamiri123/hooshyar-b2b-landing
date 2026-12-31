@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>تسویه‌حساب امن و پرداخت آنلاین زیبال | هوش‌یار</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --surface: #ffffff;
+        --surface-2: #f1f4f9;
+        --text: #0f172a;
+        --muted: #556070;
+        --border: rgba(15, 23, 42, 0.1);
+        --accent: #0ea5e9;
+        --accent-2: #2563eb;
+        --ok-bg: rgba(16, 185, 129, 0.12);
+        --ok-bd: rgba(16, 185, 129, 0.35);
+        --ok-tx: #065f46;
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-bd: rgba(245, 158, 11, 0.42);
+        --warn-tx: #92400e;
+        --err-bg: rgba(239, 68, 68, 0.12);
+        --err-bd: rgba(239, 68, 68, 0.38);
+        --err-tx: #991b1b;
+        --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      }
+
+      :root[data-theme='dark'] {
+        --bg: #070b16;
+        --surface: #0f172a;
+        --surface-2: #16213a;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: rgba(148, 163, 184, 0.18);
+        --ok-tx: #6ee7b7;
+        --warn-tx: #fcd34d;
+        --err-tx: #fca5a5;
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 900;
+        font-size: 1.05rem;
+      }
+
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pill-link, .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .head-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--accent-2);
+        background: rgba(37, 99, 235, 0.1);
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.35rem;
+        line-height: 1.45;
+      }
+
+      .sub {
+        margin: 0 0 18px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .section-label {
+        display: block;
+        font-size: 0.84rem;
+        font-weight: 800;
+        margin: 18px 0 8px;
+      }
+
+      .plans-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .plan-btn {
+        width: 100%;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1.5px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .plan-btn.is-selected {
+        border-color: var(--accent-2);
+        background: rgba(37, 99, 235, 0.08);
+      }
+
+      .plan-btn.is-oos {
+        opacity: 0.62;
+      }
+
+      .plan-name {
+        font-weight: 800;
+        font-size: 0.92rem;
+      }
+
+      .plan-price {
+        font-weight: 900;
+        font-size: 0.95rem;
+        white-space: nowrap;
+        color: var(--accent-2);
+      }
+
+      .summary-box {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 0.88rem;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 0;
+      }
+
+      .summary-total {
+        margin-top: 8px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--border);
+        font-size: 1rem;
+        font-weight: 900;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      @media (max-width: 580px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .card { padding: 18px; }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.83rem;
+        font-weight: 700;
+      }
+
+      .field input {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.92rem;
+      }
+
+      .field input:focus {
+        outline: none;
+        border-color: var(--accent-2);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+
+      .pay-submit {
+        margin-top: 18px;
+        width: 100%;
+        padding: 14px 18px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #2563eb, #0284c7);
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.98rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+        transition: transform 0.12s ease, opacity 0.15s ease;
+      }
+
+      .pay-submit:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+
+      .pay-submit:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .feedback {
+        margin-top: 14px;
+        padding: 13px 15px;
+        border-radius: 14px;
+        font-size: 0.88rem;
+        line-height: 1.75;
+      }
+
+      .feedback.is-ok {
+        background: var(--ok-bg);
+        border: 1px solid var(--ok-bd);
+        color: var(--ok-tx);
+      }
+
+      .feedback.is-warn {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-bd);
+        color: var(--warn-tx);
+      }
+
+      .feedback.is-err {
+        background: var(--err-bg);
+        border: 1px solid var(--err-bd);
+        color: var(--err-tx);
+      }
+
+      .feedback a {
+        color: inherit;
+        font-weight: 800;
+        text-decoration: underline;
+      }
+
+      .trust-bar {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .receipt-card {
+        margin-bottom: 18px;
+        padding: 18px;
+        border-radius: 18px;
+        border: 1.5px solid var(--ok-bd);
+        background: var(--ok-bg);
+        color: var(--ok-tx);
+      }
+
+      .receipt-card.is-failed {
+        border-color: var(--err-bd);
+        background: var(--err-bg);
+        color: var(--err-tx);
+      }
+
+      .receipt-meta {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 0.84rem;
+      }
+
+      .empty-card {
+        text-align: center;
+        padding: 28px 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div class="brand-row">
+          <span>⚡ تسویه‌حساب امن زیبال</span>
+          <span class="brand-badge">🔒 <bdi dir="ltr">shop.jeeet.ir</bdi></span>
+        </div>
+        <div class="top-actions">
+          <a href="https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html" class="pill-link">بازگشت به فروشگاه</a>
+          <button type="button" class="theme-btn" id="theme-toggle" aria-label="تغییر تم">🌗</button>
+        </div>
+      </header>
+
+      <section id="receipt-banner" class="receipt-card" hidden aria-live="polite"></section>
+
+      <main class="card" id="checkout-card">
+        <div id="loading-state" class="empty-card">⏳ در حال بارگذاری اطلاعات سفارش…</div>
+
+        <div id="checkout-body" hidden>
+          <span class="head-badge" id="brand-chip">پرداخت رسمی شاپرک</span>
+          <h1 id="product-title"></h1>
+          <p class="sub" id="product-desc"></p>
+
+          <span class="section-label">۱. انتخاب یا تأیید پلن:</span>
+          <div class="plans-list" id="plans-list"></div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>محصول / سرویس:</span>
+              <strong id="sum-product">—</strong>
+            </div>
+            <div class="summary-row">
+              <span>پلن انتخابی:</span>
+              <strong id="sum-plan">—</strong>
+            </div>
+            <div class="summary-row">
+              <span>درگاه پرداخت:</span>
+              <strong>درگاه رسمی شاپرک (زیبال)</strong>
+            </div>
+            <div class="summary-row summary-total">
+              <span>مبلغ قابل پرداخت:</span>
+              <strong id="sum-price">—</strong>
+            </div>
+          </div>
+
+          <form id="zibal-form" novalidate>
+            <span class="section-label">۲. مشخصات تحویل اکانت و صدور رسید رسمی:</span>
+            <div class="form-grid">
+              <label class="field">
+                <span>نام و نام خانوادگی *</span>
+                <input type="text" id="inp-name" name="name" required autocomplete="name" placeholder="مثلاً: علی رضایی" />
+              </label>
+              <label class="field">
+                <span>شماره موبایل (پیگیری سفارش) *</span>
+                <input type="tel" id="inp-phone" name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" placeholder="09123456789" />
+              </label>
+              <label class="field">
+                <span>ایمیل / جیمیل شما *</span>
+                <input type="email" id="inp-email" name="email" required dir="ltr" autocomplete="email" placeholder="yourname@gmail.com" />
+              </label>
+              <label class="field">
+                <span>آیدی تلگرام (اختیاری)</span>
+                <input type="text" id="inp-telegram" name="telegram" dir="ltr" placeholder="@username" />
+              </label>
+            </div>
+
+            <button type="submit" class="pay-submit" id="submit-btn">
+              ⚡ پرداخت آنلاین ریالی با درگاه زیبال ←
+            </button>
+
+            <div class="feedback" id="feedback" hidden role="status"></div>
+          </form>
+
+          <div class="trust-bar">
+            <span>🔒 اتصال مستقیم از دامنه رسمی ثبت‌شده در شاپرک</span>
+            <span>🧾 صدور آنی کد رهگیری بانکی پس از پرداخت</span>
+            <span>✈️ پشتیبانی تحویل: <a href="https://t.me/hoshyar_helpbot" target="_blank" rel="noopener noreferrer" style="color:inherit"><bdi dir="ltr">@hoshyar_helpbot</bdi></a></span>
+          </div>
+        </div>
+
+        <div id="not-found-state" class="empty-card" hidden>
+          <h2>سفارش یا محصولی انتخاب نشده است</h2>
+          <p class="sub">لطفاً ابتدا ابزار یا پکیج موردنظر خود را از فروشگاه انتخاب کنید تا به صفحه تسویه‌حساب امن منتقل شوید.</p>
+          <a href="https://musioamiri123.github.io/hooshyar-b2b-landing/shop.html" class="pill-link" style="padding:10px 18px">رفتن به فروشگاه هوش‌یار ←</a>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        const WORKER_BASE = 'https://hooshyar-telegram-bot.mostafahz1392.workers.dev';
+        const BOT_USERNAME = 'hoshyar_helpbot';
+        const CATALOG_URLS = [
+          'https://musioamiri123.github.io/hooshyar-b2b-landing/data/shop.json',
+          'https://hooshyar-ai.pages.dev/data/shop.json',
+        ];
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        const B2B_PACKAGES = {
+          telegram_deposit: {
+            isB2bPackage: true,
+            slug: 'b2b-telegram-deposit',
+            brand: 'پروژه سازمانی هوش‌یار',
+            title: 'پیش‌پرداخت شروع پروژه اتوماسیون و ربات تلگرام (فاز ۱)',
+            shortDesc: 'رزرو ظرفیت اجرا و شروع طراحی ربات پاسخ‌گوی هوشمند ۲۴ ساعته و پنل مدیریتی تلگرام (مبلغ کامل از فاکتور ۱۸ میلیون تومانی کسر می‌شود).',
+            plans: [
+              { id: 'telegram_deposit', name: 'پیش‌پرداخت فاز ۱ — شروع پروژه', priceToman: 6000000, inStock: true },
+              { id: 'telegram_full', name: 'تسویه کامل پکیج پایه اتوماسیون تلگرام', priceToman: 18000000, inStock: true },
+            ],
+          },
+          telegram_full: {
+            isB2bPackage: true,
+            slug: 'b2b-telegram-full',
+            brand: 'پروژه سازمانی هوش‌یار',
+            title: 'پکیج کامل اتوماسیون و پنل مدیریتی تلگرام',
+            shortDesc: 'راه‌اندازی کامل دستیار پاسخ‌گویی ۲۴ ساعته صوتی و متنی، ثبت خودکار سفارش و سرنخ در پنل تلگرام، و آموزش عملی تیم.',
+            plans: [
+              { id: 'telegram_full', name: 'تسویه کامل پکیج پایه اتوماسیون تلگرام', priceToman: 18000000, inStock: true },
+              { id: 'telegram_deposit', name: 'پیش‌پرداخت فاز ۱ — شروع پروژه', priceToman: 6000000, inStock: true },
+            ],
+          },
+        };
+
+        const state = {
+          product: null,
+          planId: '',
+          submitting: false,
+        };
+
+        const els = {
+          loading: document.getElementById('loading-state'),
+          body: document.getElementById('checkout-body'),
+          notFound: document.getElementById('not-found-state'),
+          receipt: document.getElementById('receipt-banner'),
+          brandChip: document.getElementById('brand-chip'),
+          title: document.getElementById('product-title'),
+          desc: document.getElementById('product-desc'),
+          plansList: document.getElementById('plans-list'),
+          sumProduct: document.getElementById('sum-product'),
+          sumPlan: document.getElementById('sum-plan'),
+          sumPrice: document.getElementById('sum-price'),
+          form: document.getElementById('zibal-form'),
+          name: document.getElementById('inp-name'),
+          phone: document.getElementById('inp-phone'),
+          email: document.getElementById('inp-email'),
+          telegram: document.getElementById('inp-telegram'),
+          submitBtn: document.getElementById('submit-btn'),
+          feedback: document.getElementById('feedback'),
+          themeToggle: document.getElementById('theme-toggle'),
+        };
+
+        function escapeHtml(s) {
+          return String(s ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;');
+        }
+
+        function toAsciiDigits(str) {
+          return String(str || '')
+            .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+            .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+        }
+
+        function normalizeIranMobile(raw) {
+          let s = toAsciiDigits(raw).replace(/[\s\-().]/g, '');
+          if (s.startsWith('+98')) s = '0' + s.slice(3);
+          else if (s.startsWith('0098')) s = '0' + s.slice(4);
+          else if (s.startsWith('98') && s.length === 12) s = '0' + s.slice(2);
+          else if (s.startsWith('9') && s.length === 10) s = '0' + s;
+          return s;
+        }
+
+        function fmtToman(n) {
+          return Number(n || 0).toLocaleString('fa-IR') + ' تومان';
+        }
+
+        function setFeedback(kind, html) {
+          if (!html) {
+            els.feedback.hidden = true;
+            els.feedback.innerHTML = '';
+            els.feedback.className = 'feedback';
+            return;
+          }
+          els.feedback.hidden = false;
+          els.feedback.className = 'feedback is-' + kind;
+          els.feedback.innerHTML = html;
+        }
+
+        function getActivePlan() {
+          const plans = state.product?.plans || [];
+          return plans.find((p) => p.id === state.planId) || plans[0] || null;
+        }
+
+        function renderPlans() {
+          const plans = state.product?.plans || [];
+          els.plansList.innerHTML = plans
+            .map((pl) => {
+              const sel = pl.id === state.planId;
+              const oos = pl.inStock === false;
+              return (
+                '<button type="button" class="plan-btn' +
+                (sel ? ' is-selected' : '') +
+                (oos ? ' is-oos' : '') +
+                '" data-plan-id="' +
+                escapeHtml(pl.id) +
+                '">' +
+                '<span class="plan-name">' +
+                escapeHtml(pl.name) +
+                (oos ? ' (ناموجود)' : '') +
+                '</span>' +
+                '<span class="plan-price">' +
+                escapeHtml(fmtToman(pl.priceToman)) +
+                '</span>' +
+                '</button>'
+              );
+            })
+            .join('');
+
+          els.plansList.querySelectorAll('.plan-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.planId = btn.dataset.planId;
+              setFeedback('', '');
+              renderPlans();
+              renderSummary();
+            });
+          });
+        }
+
+        function renderSummary() {
+          const plan = getActivePlan();
+          if (!state.product || !plan) return;
+          const inStock = plan.inStock !== false;
+          const priceStr = fmtToman(plan.priceToman);
+          els.sumProduct.textContent = state.product.title;
+          els.sumPlan.textContent = plan.name;
+          els.sumPrice.textContent = priceStr;
+          els.submitBtn.disabled = state.submitting || !inStock;
+          els.submitBtn.textContent = !inStock
+            ? 'این پلن فعلاً ناموجود است'
+            : state.submitting
+              ? '⏳ در حال بررسی لحظه‌ای و اتصال به درگاه زیبال…'
+              : '⚡ پرداخت آنلاین ریالی با زیبال — ' + priceStr + ' ←';
+        }
+
+        async function fetchCatalog() {
+          for (const url of CATALOG_URLS) {
+            try {
+              const res = await fetch(url, { cache: 'no-cache' });
+              if (res.ok) return await res.json();
+            } catch {}
+          }
+          return null;
+        }
+
+        async function handleReceiptBanner() {
+          const params = new URLSearchParams(window.location.search);
+          const rawStatus = (params.get('payment') || params.get('status') || '').toLowerCase();
+          const orderId = params.get('order') || params.get('orderId') || '';
+          if (!rawStatus && !/^(?:ORD|HY-PAY)-[A-Z0-9]{6,24}$/.test(orderId)) return;
+
+          let verifiedOrder = null;
+          if (orderId) {
+            try {
+              const res = await fetch(WORKER_BASE + '/api/pay/zibal/status?order=' + encodeURIComponent(orderId), { cache: 'no-store' });
+              const data = await res.json().catch(() => null);
+              if (res.ok && data?.ok && data.order) verifiedOrder = data.order;
+            } catch {}
+          }
+
+          const isSuccess = verifiedOrder?.status === 'zibal_paid' || verifiedOrder?.status === 'delivered';
+          const isReview = !isSuccess && (verifiedOrder?.status === 'zibal_review' || rawStatus === 'review');
+          const isCancelled = !isSuccess && !isReview && (verifiedOrder?.status === 'cancelled' || rawStatus === 'cancelled');
+
+          els.receipt.hidden = false;
+          els.receipt.className = 'receipt-card' + (isSuccess ? '' : ' is-failed');
+          const heading = isSuccess
+            ? '✅ پرداخت شما با موفقیت در درگاه زیبال تأیید شد!'
+            : isReview
+              ? '🟠 وضعیت پرداخت در حال بررسی است'
+              : isCancelled
+                ? '⚪ پرداخت در درگاه زیبال لغو شد'
+                : '❌ پرداخت تکمیل یا تأیید نشد';
+          const copy = isSuccess
+            ? 'سفارش شما ثبت شد و برای تحویل فوری به تیم پشتیبانی ارسال گردید.'
+            : isReview
+              ? 'لطفاً کد سفارش خود را در ربات تلگرام ارسال کنید تا پشتیبانی بلافاصله بررسی کند.'
+              : 'در صورت کسر وجه، مبلغ طبق قوانین شاپرک ظرف حداکثر ۷۲ ساعت به حساب شما بازمی‌گردد.';
+
+          els.receipt.innerHTML =
+            '<h2 style="margin:0 0 6px;font-size:1.05rem">' + heading + '</h2>' +
+            '<p style="margin:0;font-size:0.88rem">' + copy + '</p>' +
+            '<div class="receipt-meta">' +
+            (orderId ? '<span>کد سفارش: <code>' + escapeHtml(orderId) + '</code></span>' : '') +
+            (isSuccess && verifiedOrder?.refNumber ? '<span>کد رهگیری زیبال: <code>' + escapeHtml(verifiedOrder.refNumber) + '</code></span>' : '') +
+            (verifiedOrder?.priceToman ? '<span>مبلغ: <strong>' + escapeHtml(fmtToman(verifiedOrder.priceToman)) + '</strong></span>' : '') +
+            '</div>';
+        }
+
+        async function onSubmit(e) {
+          e.preventDefault();
+          if (state.submitting) return;
+          const plan = getActivePlan();
+          if (!state.product || !plan) return;
+          if (plan.inStock === false) {
+            setFeedback('err', 'این پلن در حال حاضر ناموجود است؛ لطفاً پلن دیگری انتخاب کنید.');
+            return;
+          }
+
+          const name = (els.name.value || '').trim();
+          const phone = normalizeIranMobile(els.phone.value || '');
+          const email = (els.email.value || '').trim().toLowerCase();
+          const telegram = (els.telegram.value || '').trim();
+
+          if (name.length < 2) {
+            setFeedback('err', 'لطفاً نام و نام خانوادگی خود را وارد کنید.');
+            els.name.focus();
+            return;
+          }
+          if (!/^09\d{9}$/.test(phone)) {
+            setFeedback('err', 'لطفاً شماره موبایل معتبر ۱۱ رقمی (شروع با 09) وارد کنید.');
+            els.phone.focus();
+            return;
+          }
+          if (!EMAIL_RE.test(email)) {
+            setFeedback('err', 'لطفاً آدرس ایمیل یا جیمیل معتبر وارد کنید.');
+            els.email.focus();
+            return;
+          }
+
+          state.submitting = true;
+          renderSummary();
+          setFeedback('ok', '⏳ در حال بررسی لحظه‌ای قیمت و اتصال امن به درگاه پرداخت زیبال…');
+
+          try {
+            const expectedPriceToman = Math.round(Number(plan.priceToman || 0));
+            const payload = state.product.isB2bPackage
+              ? { itemType: 'b2b_package', packageId: plan.id, expectedPriceToman, customer: { name, phone, email, telegram } }
+              : { itemType: 'ai_account', productSlug: state.product.slug, planId: plan.id, expectedPriceToman, customer: { name, phone, email, telegram } };
+
+            const res = await fetch(WORKER_BASE + '/api/pay/zibal/create', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data?.ok) {
+              if (data?.error === 'price_changed' && Number(data?.newPriceToman) > 0) {
+                const oldToman = Math.round(Number(data.oldPriceToman || expectedPriceToman));
+                const newToman = Math.round(Number(data.newPriceToman));
+                plan.priceToman = newToman;
+                state.submitting = false;
+                renderPlans();
+                renderSummary();
+                setFeedback(
+                  'warn',
+                  '⚠️ <strong>قیمت این پلن هم‌اکنون به‌روزرسانی شد:</strong> از <s>' +
+                    escapeHtml(fmtToman(oldToman)) +
+                    '</s> به <strong>' +
+                    escapeHtml(fmtToman(newToman)) +
+                    '</strong>.<br/>در صورت تأیید مبلغ جدید، دوباره روی دکمه پرداخت کلیک کنید تا وارد صفحه بانک شوید.',
+                );
+                return;
+              }
+              if (data?.error === 'out_of_stock') {
+                plan.inStock = false;
+                renderPlans();
+              }
+              const msg =
+                data?.message ||
+                (data?.error === 'live_price_unavailable'
+                  ? 'امکان استعلام لحظه‌ای قیمت و موجودی در حال حاضر فراهم نیست. لطفاً چند دقیقه دیگر دوباره تلاش کنید یا در تلگرام پیام بدهید.'
+                  : 'خطا در اتصال به درگاه پرداخت. لطفاً دوباره تلاش کنید یا از ربات تلگرام اقدام کنید.');
+              setFeedback('err', escapeHtml(msg));
+              state.submitting = false;
+              renderSummary();
+              return;
+            }
+
+            if (data.mode === 'zibal' && data.paymentUrl) {
+              setFeedback(
+                'ok',
+                '✅ سفارش <code>' +
+                  escapeHtml(data.orderId) +
+                  '</code> به مبلغ <strong>' +
+                  escapeHtml(fmtToman(data.amountToman)) +
+                  '</strong> ثبت شد. در حال انتقال به صفحه رسمی شاپرک زیبال…',
+              );
+              window.location.assign(data.paymentUrl);
+              return;
+            }
+
+            const tgUrl = data.fallbackTelegramUrl || 'https://t.me/' + BOT_USERNAME + '?start=shop';
+            setFeedback(
+              'warn',
+              '🟡 سفارش شما با کد <code>' +
+                escapeHtml(data.orderId) +
+                '</code> ثبت شد. درگاه آنلاین موقتاً در دسترس نیست؛ برای تکمیل فوری در <a href="' +
+                escapeHtml(tgUrl) +
+                '" target="_blank" rel="noopener noreferrer">ربات تلگرام ↗</a> اقدام کنید.',
+            );
+          } catch {
+            setFeedback('err', 'خطای شبکه هنگام اتصال به درگاه پرداخت. لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.');
+          } finally {
+            state.submitting = false;
+            renderSummary();
+          }
+        }
+
+        async function init() {
+          const savedTheme = localStorage.getItem('hy_checkout_theme');
+          if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          els.themeToggle.addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('hy_checkout_theme', next);
+          });
+
+          handleReceiptBanner();
+          els.form.addEventListener('submit', onSubmit);
+
+          const params = new URLSearchParams(window.location.search);
+          const pkgId = (params.get('package') || '').trim();
+          const slug = (params.get('product') || '').trim().toLowerCase();
+          const reqPlan = (params.get('plan') || '').trim().toLowerCase();
+
+          if (pkgId && B2B_PACKAGES[pkgId]) {
+            state.product = B2B_PACKAGES[pkgId];
+            state.planId = pkgId;
+          } else if (slug) {
+            const catalog = await fetchCatalog();
+            const prod = (catalog?.products || []).find((p) => String(p.slug || '').toLowerCase() === slug);
+            if (prod) {
+              const plans = Array.isArray(prod.plans) && prod.plans.length
+                ? prod.plans
+                : [{ id: prod.slug, name: prod.title, priceToman: prod.priceToman, inStock: prod.inStock !== false }];
+              state.product = {
+                isB2bPackage: false,
+                slug: prod.slug,
+                brand: prod.brand || 'فروشگاه ابزارهای هوش مصنوعی',
+                title: prod.title,
+                shortDesc: prod.shortDesc || '',
+                plans,
+              };
+              const matched = plans.find((pl) => String(pl.id || '').toLowerCase() === reqPlan);
+              const firstInStock = plans.find((pl) => pl.inStock !== false) || plans[0];
+              state.planId = (matched || firstInStock)?.id || '';
+            }
+          }
+
+          els.loading.hidden = true;
+          if (!state.product) {
+            els.notFound.hidden = false;
+            return;
+          }
+
+          els.brandChip.textContent = state.product.brand || 'پرداخت رسمی شاپرک';
+          els.title.textContent = state.product.title;
+          els.desc.textContent = state.product.shortDesc || '';
+          els.body.hidden = false;
+          renderPlans();
+          renderSummary();
+        }
+
+        init();
+      })();
+    </script>
+  </body>
+</html>
