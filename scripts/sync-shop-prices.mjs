@@ -349,8 +349,11 @@ function readPlan(item, parent, variation) {
   const title = plain(item.name).replace(plain(parent.name), '').replace(/^[\s–—\-:]+/, '');
   const name = labels.join(' · ') || title || plain(item.name);
   const note = plain(item.short_description || item.description, 360);
-  const durationText = (name + ' ' + note).split(/گارانتی|ضمانت|تحویل/)[0];
-  const duration = durationText.match(/(?:[۰-۹٠-٩\d]+|یک|دو|سه|شش|دوازده)[‌\s-]*(?:ماه|سال|هفته|روز)ه?/u)?.[0] || '';
+  // Do not mistake a warranty, replacement window or delivery time for subscription length.
+  const term = /(?:[۰-۹٠-٩\d]+|دوازده|پانزده|یک|دو|سه|شش)[‌\s-]*(?:ماه|سال|هفته|روز)ه?/u;
+  const duration = [name, note].map(s => s
+    .replace(/(?:[۰-۹٠-٩\d]+|یک|دو|سه|شش)[‌\s-]*(?:ماه|سال|هفته|روز)ه?\s*(?:گارانتی|ضمانت|مهلت)/gu, '')
+    .split(/گارانتی|ضمانت|تحویل|تعویض/)[0].match(term)?.[0]).find(Boolean) || '';
   return { name, note, duration };
 }
 
@@ -506,12 +509,27 @@ async function main() {
     }
     prod.inStock = inStockPlans.length > 0;
     const durations = new Set(pool.map(pl => pl.duration).filter(Boolean));
-    prod.duration = durations.size === 1 ? [...durations][0] : 'مطابق پلن';
+    prod.duration = durations.size === 1 && pool.every(pl => pl.duration) ? [...durations][0] : 'مطابق پلن';
     if (previous !== JSON.stringify([prod.title, prod.description, prod.jetUrl, prod.duration])) detailsChanged++;
   }
 
   const priceOrRateChanged = usdRateChanged || changedPlansCount > 0;
   const anyChange = priceOrRateChanged || before !== JSON.stringify(shopData.products);
+  // Provide crawlable, usable product links even without client-side rendering.
+  const htmlPath = path.join(REPO_ROOT, 'public/shop.html');
+  if (!DRY_RUN && fs.existsSync(htmlPath)) {
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    const cards = shopData.products.map(p => {
+      const title = plain(p.title).replaceAll('&', '&amp;');
+      const status = p.inStock ? 'از ' + p.priceToman.toLocaleString('fa-IR') + ' تومان' : 'ناموجود';
+      const href = productLink(p.jetUrl) || SOURCE_BASE + '/#shop';
+      return '<article class="product-card"><h2>' + title + '</h2><p>' + status +
+        '</p><a rel="noopener noreferrer" href="' + href + '">مشاهده محصول در جت</a></article>';
+    });
+    const output = html.replace(/<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/,
+      () => '<!-- catalog:start -->\n' + cards.join('\n') + '\n<!-- catalog:end -->');
+    if (output !== html) fs.writeFileSync(htmlPath, output);
+  }
 
   if (anyChange) {
     shopData.updatedAt = tehranDateIso();

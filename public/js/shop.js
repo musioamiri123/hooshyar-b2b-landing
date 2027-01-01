@@ -497,7 +497,10 @@ function renderModalPlans() {
         ];
 
   els.modalPlans.innerHTML = plans
-    .map((pl, idx) => {
+    .map((pl, idx) => ({ pl, idx }))
+    .filter(({ pl }) => !pl.retired)
+    .sort((a,b) => Number(a.pl.inStock === false) - Number(b.pl.inStock === false))
+    .map(({pl, idx}) => {
       const sel = idx === state.selectedPlanIndex ? 'is-selected' : '';
       const out = pl.inStock === false ? 'is-out' : '';
       const stockTag = pl.inStock === false ? '<span class="plan-stock-pill">ناموجود</span>' : '';
@@ -506,7 +509,7 @@ function renderModalPlans() {
         <button type="button" class="plan-option ${sel} ${out}" data-plan-idx="${idx}">
           <div class="plan-info">
             <strong>${escapeHtml(pl.name)}${stockTag}</strong>
-            <small>${escapeHtml([pl.duration, pl.note].filter(Boolean).join(' · '))}</small>
+            <small>${escapeHtml(sel ? (pl.note || pl.duration || '') : (pl.duration || ''))}</small>
           </div>
           <div class="plan-price-col">
             <strong>${fmtToman(pl.priceToman)}</strong>
@@ -899,7 +902,7 @@ async function init() {
       openProductModal(openSlug);
     }
   } catch {
-    els.grid.innerHTML = '<div class="empty-state">خطا در بارگذاری لیست محصولات. لطفاً صفحه را رفرش کنید.</div>';
+    if (!els.grid.querySelector('article')) els.grid.innerHTML = '<div class="empty-state">خطا در بارگذاری لیست محصولات. لطفاً صفحه را رفرش کنید.</div>';
   }
 }
 

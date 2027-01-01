@@ -1290,7 +1290,7 @@
           <div style="margin-top:8px;">
             ${plans.map((pl, i) => `
               <button type="button" class="mini-plan-btn ${i === miniShop.planIdx ? 'is-active' : ''}" data-mplan="${i}">
-                <span>${pl.name}${pl.inStock === false ? ' · ناموجود' : ''}<small style="display:block">${pl.note || pl.duration || ''}</small></span>
+                <span>${pl.name}${pl.inStock === false ? ' · ناموجود' : ''}<small style="display:block">${i === miniShop.planIdx ? (pl.note || pl.duration || '') : (pl.duration || '')}</small></span>
                 <strong>${Number(pl.priceToman).toLocaleString('fa-IR')} ت · $${pl.priceUsd}</strong>
               </button>`).join('')}
           </div>
@@ -1398,6 +1398,10 @@
         import('../js/shop-icons.js').catch(() => null),
       ])
         .then(([d, iconMod]) => {
+          for (const product of d.products) {
+            if (product.plans?.length) product.plans = product.plans.filter(pl => !pl.retired)
+              .sort((a,b) => Number(a.inStock === false) - Number(b.inStock === false));
+          }
           miniShop.data = d;
           if (iconMod?.renderServiceIconHtml) miniShop.iconFn = iconMod.renderServiceIconHtml;
           renderMiniShopCats();

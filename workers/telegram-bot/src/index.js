@@ -2354,12 +2354,12 @@ async function sendShopCategory(env, chatId, messageId, siteUrl, catId) {
   const cat = (catalog.categories || []).find((c) => c.id === catId);
   const items = (catalog.products || []).filter((p) => p.category === catId);
   const text =
-    `📂 <b>دسته: ${escapeHtml(cat?.fa || catId)}</b> (${items.length} محصول موجود)\n\n` +
+    `📂 <b>دسته: ${escapeHtml(cat?.fa || catId)}</b> (${items.filter(p => p.inStock !== false).length} محصول موجود)\n\n` +
     `روی هر ابزار بزن تا پلن‌ها، قیمت تومانی/دلاری و روش‌های پرداخت (<b>کارت‌به‌کارت پیشنهادی</b> و <b>کریپتو بالای ۱۰ دلار</b>) رو ببینی 👇`;
 
   const rows = items.map((p) => [
     {
-      text: `${p.brand} · ${formatTomanFa(p.priceToman)} (${formatUsdVal(p.priceUsd)})`,
+      text: `${p.brand} · ${p.inStock === false ? 'ناموجود' : formatTomanFa(p.priceToman) + ' (' + formatUsdVal(p.priceUsd) + ')'}`,
       callback_data: `sh:p:${p.slug}`,
     },
   ]);
@@ -2391,7 +2391,9 @@ async function sendShopProduct(env, chatId, messageId, siteUrl, slug) {
     `${escapeHtml(product.description)}\n\n` +
     `👇 پلن مورد نظرت رو انتخاب کن:`;
 
-  const rows = plans.map((pl, idx) => [
+  const rows = plans.map((pl, idx) => ({pl, idx})).filter(({pl}) => !pl.retired)
+    .sort((a,b) => Number(a.pl.inStock === false) - Number(b.pl.inStock === false))
+    .map(({pl, idx}) => [
     {
       text: `${pl.name.slice(0, 38)} — ${pl.inStock === false ? 'ناموجود' : formatTomanFa(pl.priceToman)}`,
       callback_data: `sh:pl:${slug}:${idx}`,
