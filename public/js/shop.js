@@ -236,7 +236,7 @@ function getFilteredProducts() {
 function renderProducts() {
   const list = getFilteredProducts();
   if (els.count) {
-    els.count.textContent = `نمایش ${list.length.toLocaleString('fa-IR')} ابزار آماده سفارش`;
+    els.count.textContent = `نمایش ${list.length.toLocaleString('fa-IR')} ابزار`;
   }
 
   if (!list.length) {
@@ -282,7 +282,7 @@ function renderProducts() {
             </div>
 
             <button type="button" class="btn-buy" data-open-product="${escapeHtml(p.slug)}">
-              خرید و پرداخت
+              ${p.inStock === false ? 'ناموجود · جزئیات' : 'خرید و پرداخت'}
             </button>
           </div>
         </article>
@@ -420,10 +420,16 @@ function updatePaymentUI() {
     b.classList.toggle('is-selected', b.dataset.network === state.usdtNetwork);
   });
 
+  if (!planInStock) {
+    if (els.tgCheckoutWrap) els.tgCheckoutWrap.hidden = true;
+    if (els.jetCheckoutWrap) els.jetCheckoutWrap.hidden = true;
+    els.payNote.textContent = 'این پلن ناموجود است. لطفاً یکی از پلن‌های موجود را انتخاب کنید.';
+    return;
+  }
   if (isJetRedirect) {
     const priceStr = plan ? fmtToman(plan.priceToman) : '';
     const jetTargetUrl = product?.jetUrl || JETACC_FALLBACK_URL;
-    els.payNote.innerHTML = `⚡ <strong>خرید آنلاین با درگاه بانکی (${priceStr}):</strong> برای پرداخت مستقیم با کارت شتاب، از طریق دکمه زیر وارد صفحه <strong>${escapeHtml(product?.title || 'این محصول')}</strong> در سایت <bdi dir="ltr">jetacc.ir</bdi> شوید و خرید را آنجا تکمیل کنید.`;
+    els.payNote.innerHTML = `⚡ <strong>خرید آنلاین با درگاه بانکی (${priceStr}):</strong> برای پرداخت مستقیم با کارت شتاب، از طریق دکمه زیر وارد صفحه <strong>${escapeHtml(product?.title || 'این محصول')}</strong> در سایت <bdi dir="ltr">jetacc.ir</bdi> شوید و همان پلن را با بررسی قیمت نهایی آنجا انتخاب کنید.`;
     if (els.jetCheckoutBtn) {
       els.jetCheckoutBtn.href = jetTargetUrl;
       els.jetCheckoutBtn.textContent = `⚡ ورود به صفحه ${product?.title || 'محصول'} در سایت جت (jetacc.ir) ↗`;
@@ -500,7 +506,7 @@ function renderModalPlans() {
         <button type="button" class="plan-option ${sel} ${out}" data-plan-idx="${idx}">
           <div class="plan-info">
             <strong>${escapeHtml(pl.name)}${stockTag}</strong>
-            <small>${escapeHtml(pl.note || pl.duration || '')}</small>
+            <small>${escapeHtml([pl.duration, pl.note].filter(Boolean).join(' · '))}</small>
           </div>
           <div class="plan-price-col">
             <strong>${fmtToman(pl.priceToman)}</strong>

@@ -330,6 +330,40 @@ function computeSmartUsd(liveToman, oldUsd, usdRate) {
   return Number(derived.toFixed(2));
 }
 
+// Accept only plain public product text. Never embed markup from the upstream store.
+function plain(value, limit = 175) {
+  const cleaned = String(value ?? '')
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&#(x[\da-f]+|\d+);/gi, (_, n) => {
+      const code = /^x/i.test(n) ? parseInt(n.slice(1),16) : Number(n);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&(?:nbsp|amp|zwnj|quot|lt|gt|hellip|ndash|mdash);/gi, ' ')
+    .replace(/[<>\u0000-\u001f\u202a-\u202e]/g, ' ').replace(/\s+/g,' ').trim();
+  return cleaned.length > limit ? cleaned.slice(0,limit-1) + '…' : cleaned;
+}
+
+function readPlan(item, parent, variation) {
+  const labels = (variation?.attributes || []).map(a => plain(a.value || a.option)).filter(Boolean);
+  const title = plain(item.name).replace(plain(parent.name), '').replace(/^[\s–—\-:]+/, '');
+  const name = labels.join(' · ') || title || plain(item.name);
+  const note = plain(item.short_description || item.description, 360);
+  const durationText = (name + ' ' + note).split(/گارانتی|ضمانت|تحویل/)[0];
+  const duration = durationText.match(/(?:[۰-۹٠-٩\d]+|یک|دو|سه|شش|دوازده)[‌\s-]*(?:ماه|سال|هفته|روز)ه?/u)?.[0] || '';
+  return { name, note, duration };
+}
+
+function productLink(value) {
+  try {
+    const url = new URL(value);
+    if (url.origin === SOURCE_BASE && !url.username && !url.password && url.pathname.startsWith('/product/')) {
+      return url.origin + url.pathname;
+    }
+  } catch {}
+  return '';
+}
+
 async function main() {
   console.log(`[sync] Starting daily HooshYar store price check against ${SOURCE_BASE}...`);
   const shopData = JSON.parse(fs.readFileSync(SHOP_JSON_PATH, 'utf8'));
@@ -376,45 +410,60 @@ async function main() {
   let stockChangedCount = 0;
   const changes = [];
 
+  let detailsChanged = 0, added = 0, removed = 0;
+  const before = JSON.stringify(shopData.products);
+  const expected = shopData.products.flatMap(p => p.plans).filter(pl => !pl.retired);
+  if (expected.filter(pl => byId.has(pl.jetVariationId)).length < expected.length * 0.75) {
+    throw new Error('Incomplete Jet catalog; preserving previous data');
+  }
   for (const prod of shopData.products) {
     const cfg = SOURCE_MAP[prod.slug];
-    if (!cfg) {
-      console.warn(`[sync] Unmapped product slug: ${prod.slug}`);
-      continue;
-    }
-
+    if (!cfg) continue;
     const parentLive = byId.get(cfg.parentId);
-    if (!parentLive) {
-      console.warn(`[sync] Missing live parent ID ${cfg.parentId} for ${prod.slug}`);
-      continue;
+    const variants = new Map((parentLive?.variations || []).map(v => [Number(v.id ?? v), v]));
+    for (const item of variationItems) {
+      if (Number(item.parent || item.parent_id) === cfg.parentId && !variants.has(item.id)) variants.set(item.id, item);
     }
-
-    if (prod.jetProductId !== cfg.parentId) {
+    const previous = JSON.stringify([prod.title, prod.description, prod.jetUrl, prod.duration]);
+    if (parentLive) {
       prod.jetProductId = cfg.parentId;
-      stockChangedCount++;
-    }
-    if (parentLive.permalink && prod.jetUrl !== parentLive.permalink) {
-      prod.jetUrl = parentLive.permalink;
-      stockChangedCount++;
+      prod.jetUrl = productLink(parentLive.permalink) || productLink(prod.jetUrl);
+      prod.title = plain(parentLive.name) || prod.title;
+      prod.description = plain(parentLive.short_description || parentLive.description, 320) || prod.title;
+      // Preserve indices and deep links of old Telegram keyboards. Append new options only.
+      for (const [id, variant] of variants) {
+        if (!Number.isSafeInteger(id) || id <= 0 || !byId.has(id) || prod.plans.some(pl => pl.jetVariationId === id || cfg.plans?.[pl.id] === id)) continue;
+        const item = byId.get(id);
+        const info = readPlan(item, parentLive, variant);
+        if (!info.name || !item.prices?.price) continue;
+        prod.plans.push({id: 'jet-' + id, jetVariationId: id, ...info, inStock: false});
+        added++;
+      }
     }
 
-    for (const plan of prod.plans || []) {
+    for (const plan of prod.plans) {
       checkedPlans++;
-      const sourceId = cfg.type === 'variable' ? cfg.plans?.[plan.id] : cfg.parentId;
-      const liveItem = sourceId ? byId.get(sourceId) : null;
-      if (!liveItem) {
-        console.warn(`[sync] Missing live item ID ${sourceId} for ${prod.slug}/${plan.id}`);
+      const sourceId = cfg.plans?.[plan.id] || plan.jetVariationId || cfg.parentId;
+      const liveItem = parentLive && byId.get(sourceId);
+      if (!liveItem || (liveItem.parent && Number(liveItem.parent) !== cfg.parentId)) {
+        if (!plan.retired) removed++;
+        if (plan.inStock) stockChangedCount++;
+        plan.retired = true;
+        plan.inStock = false;
+        plan.note = 'از فهرست جت خارج شده است';
         continue;
       }
-
-      if (plan.jetVariationId !== sourceId) {
-        plan.jetVariationId = sourceId;
-        stockChangedCount++;
-      }
-
+      delete plan.retired;
+      plan.jetVariationId = sourceId;
+      const info = readPlan(liveItem, parentLive, variants.get(sourceId));
+      if (!info.name) info.name = plan.name;
+      if (info.name !== plan.name || info.note !== plan.note || info.duration !== plan.duration) detailsChanged++;
+      Object.assign(plan, info);
+      delete plan.badge;
       matchedPlans++;
       const liveToman = parseIntSafe(liveItem?.prices?.price);
-      const liveInStock = Boolean(liveItem?.is_in_stock);
+      const liveInStock = liveItem.is_in_stock === true && liveItem.is_purchasable !== false &&
+        parentLive.is_in_stock !== false && liveToman > 0 && liveToman < 1_000_000_000;
 
       if (liveToman > 0 && liveToman < 1_000_000_000) {
         const oldToman = Number(plan.priceToman) || 0;
@@ -455,11 +504,14 @@ async function main() {
       prod.priceToman = cheapest.priceToman;
       prod.priceUsd = cheapest.priceUsd;
     }
-    prod.inStock = inStockPlans.length > 0 || Boolean(parentLive.is_in_stock);
+    prod.inStock = inStockPlans.length > 0;
+    const durations = new Set(pool.map(pl => pl.duration).filter(Boolean));
+    prod.duration = durations.size === 1 ? [...durations][0] : 'مطابق پلن';
+    if (previous !== JSON.stringify([prod.title, prod.description, prod.jetUrl, prod.duration])) detailsChanged++;
   }
 
   const priceOrRateChanged = usdRateChanged || changedPlansCount > 0;
-  const anyChange = priceOrRateChanged || stockChangedCount > 0;
+  const anyChange = priceOrRateChanged || before !== JSON.stringify(shopData.products);
 
   if (anyChange) {
     shopData.updatedAt = tehranDateIso();
@@ -473,6 +525,7 @@ async function main() {
     usdRateOld,
     usdRateNew,
     usdRateChanged,
+    detailsChanged, added, removed,
     checkedProducts: shopData.products.length,
     matchedProducts,
     checkedPlans,
@@ -486,6 +539,11 @@ async function main() {
 
   if (!DRY_RUN && anyChange) {
     fs.writeFileSync(SHOP_JSON_PATH, `${JSON.stringify(shopData, null, 2)}\n`, 'utf8');
+    const sitemap = path.join(REPO_ROOT, 'public/sitemap.xml');
+    if (fs.existsSync(sitemap)) {
+      const xml = fs.readFileSync(sitemap, 'utf8');
+      fs.writeFileSync(sitemap, xml.replace(/(<loc>https:\/\/hooshyar-ai\.pages\.dev\/shop<\/loc>\s*<lastmod>)[^<]+/, (_, prefix) => prefix + shopData.updatedAt));
+    }
     console.log(`[sync] Updated ${SHOP_JSON_PATH}`);
   } else if (!anyChange) {
     console.log('[sync] All prices, USD rate, and stock statuses are already up to date. No file changes needed.');

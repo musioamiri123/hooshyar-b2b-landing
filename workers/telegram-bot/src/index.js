@@ -1225,13 +1225,13 @@ let SHOP_CATALOG_CACHE = { ts: 0, data: null };
 
 async function getShopCatalog(siteUrl = DEFAULT_SITE_URL) {
   const now = Date.now();
-  if (SHOP_CATALOG_CACHE.data && now - SHOP_CATALOG_CACHE.ts < 5 * 60 * 1000) {
+  if (SHOP_CATALOG_CACHE.data && now - SHOP_CATALOG_CACHE.ts < 60 * 1000) {
     return SHOP_CATALOG_CACHE.data;
   }
   const base = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
   try {
     const res = await fetch(`${base}data/shop.json`, {
-      cf: { cacheTtl: 180, cacheEverything: true },
+      cf: { cacheTtl: 0 },
     });
     if (res.ok) {
       const json = await res.json();
@@ -1243,7 +1243,7 @@ async function getShopCatalog(siteUrl = DEFAULT_SITE_URL) {
   } catch (err) {
     logJson('shop_catalog_fetch_failed', { error: String(err?.message || err) });
   }
-  return SHOP_CATALOG_CACHE.data || { categories: [], products: [] };
+  return { categories: [], products: [] };
 }
 
 function formatTomanFa(n) {
@@ -1328,7 +1328,7 @@ async function sendOwnerPaymentInfo(env, chatId) {
   const show = (val) => (val ? `<code>${escapeHtml(val)}</code>` : '<i>هنوز ثبت نشده</i>');
   const text =
     '💳 <b>تنظیمات فعلی پرداخت و تحویل فروشگاه هوش‌یار</b>\n\n' +
-    `⚡ <b>درگاه مستقیم زیبال (جت):</b> ${bridgeCfg.secret ? `متصل به <code>${escapeHtml(bridgeCfg.url)}</code> (تست با <code>/paytest</code>)` : '<i>تنظیم نشده</i>'}\n` +
+    `⚡ درگاه داخلی: ${env.ENABLE_ZIBAL_CHECKOUT === 'true' ? 'فعال' : 'معلق؛ خرید بانکی در سایت جت'}\n` +
     `🏦 <b>شماره کارت (کارت‌به‌کارت):</b> ${show(pd.cardNumber)}\n` +
     `👤 <b>نام صاحب کارت:</b> ${pd.cardHolder ? `<b>${escapeHtml(pd.cardHolder)}</b>` : '<i>ثبت نشده</i>'}\n` +
     `🟡 <b>ولت USDT (شبکه BEP20):</b> ${show(pd.usdtBep20)}\n` +
@@ -1594,7 +1594,8 @@ function findPlanInCatalog(catalog, planIdOrSlug = '') {
 }
 
 async function startTelegramOrderCheckout(env, ctx, { chatId, messageId = null, from, siteUrl, product, plan, planIdx = 0, payType = 'card', usdtNet = '', source = 'telegram_bot' }) {
-  if (!product || !plan || !chatId) return;
+  if (!chatId) return;
+  if (!product || !plan || product.inStock === false || plan.inStock === false) return unavailablePlan(env, chatId, messageId);
 
   const isCryptoReq = payType === 'usdt' || payType === 'usdc';
   const planUsd = Number(plan.priceUsd || 0);
@@ -2392,7 +2393,7 @@ async function sendShopProduct(env, chatId, messageId, siteUrl, slug) {
 
   const rows = plans.map((pl, idx) => [
     {
-      text: `${pl.name.slice(0, 38)} — ${formatTomanFa(pl.priceToman)}`,
+      text: `${pl.name.slice(0, 38)} — ${pl.inStock === false ? 'ناموجود' : formatTomanFa(pl.priceToman)}`,
       callback_data: `sh:pl:${slug}:${idx}`,
     },
   ]);
@@ -2404,6 +2405,12 @@ async function sendShopProduct(env, chatId, messageId, siteUrl, slug) {
   await sendOrEditShopMessage(env, chatId, messageId, text, { inline_keyboard: rows });
 }
 
+function unavailablePlan(env, chatId, messageId) {
+  return sendOrEditShopMessage(env, chatId, messageId,
+    'این پلن در حال حاضر موجود نیست. لطفاً فهرست به‌روز را ببینید.',
+    { inline_keyboard: [[{ text: 'مشاهده فروشگاه', callback_data: 'sh:home' }]] });
+}
+
 async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, planIdx) {
   const catalog = await getShopCatalog(siteUrl);
   const product = (catalog.products || []).find((p) => p.slug === slug);
@@ -2411,7 +2418,8 @@ async function sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, 
   const plans = Array.isArray(product.plans) && product.plans.length
     ? product.plans
     : [{ id: product.slug, name: product.title, duration: product.duration, priceToman: product.priceToman, priceUsd: product.priceUsd, note: '' }];
-  const plan = plans[planIdx] || plans[0];
+  const plan = plans[planIdx];
+  if (!plan || plan.inStock === false || product.inStock === false) return unavailablePlan(env, chatId, messageId);
   const cryptoAllowed = Number(plan.priceUsd || 0) >= CRYPTO_MIN_USD;
   const jetUrl = typeof product.jetUrl === 'string' && product.jetUrl.startsWith('https://jetacc.ir/') ? product.jetUrl : '';
 
@@ -2444,7 +2452,8 @@ async function sendShopCryptoCoins(env, chatId, messageId, siteUrl, slug, planId
   const product = (catalog.products || []).find((p) => p.slug === slug);
   if (!product) return;
   const plans = product.plans || [];
-  const plan = plans[planIdx] || { id: product.slug, name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd };
+  const plan = plans[planIdx];
+  if (!plan || plan.inStock === false || product.inStock === false) return unavailablePlan(env, chatId, messageId);
 
   if (Number(plan.priceUsd || 0) < CRYPTO_MIN_USD) {
     await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, planIdx);
@@ -2472,7 +2481,8 @@ async function sendShopUsdtNetworks(env, chatId, messageId, siteUrl, slug, planI
   const product = (catalog.products || []).find((p) => p.slug === slug);
   if (!product) return;
   const plans = product.plans || [];
-  const plan = plans[planIdx] || { id: product.slug, name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd };
+  const plan = plans[planIdx];
+  if (!plan || plan.inStock === false || product.inStock === false) return unavailablePlan(env, chatId, messageId);
 
   if (Number(plan.priceUsd || 0) < CRYPTO_MIN_USD) {
     await sendShopPlanPaymentChoice(env, chatId, messageId, siteUrl, slug, planIdx);
@@ -2503,7 +2513,8 @@ async function finalizeTelegramShopOrder(env, ctx, cb, siteUrl, slug, planIdx, p
   const plans = Array.isArray(product.plans) && product.plans.length
     ? product.plans
     : [{ id: product.slug, name: product.title, priceToman: product.priceToman, priceUsd: product.priceUsd }];
-  const plan = plans[planIdx] || plans[0];
+  const plan = plans[planIdx];
+  if (!plan || plan.inStock === false || product.inStock === false) return unavailablePlan(env, chatId, messageId);
 
   await startTelegramOrderCheckout(env, ctx, {
     chatId,
@@ -3289,7 +3300,7 @@ async function handleTelegramUpdate(update, env, ctx) {
         const parsed = parsePayDeepLink(startArg);
         const catalog = await getShopCatalog(siteUrl);
         const match = parsed ? findPlanInCatalog(catalog, parsed.planId) : null;
-        if (isPrivate) {
+        if (isPrivate && match && match.plan.inStock !== false && match.product.inStock !== false) {
           await telegramApi(env, 'sendMessage', {
             chat_id: chatId,
             text: 'در حال آماده‌سازی اطلاعات پرداخت و صفحه ارسال رسید شما 👇',
@@ -3769,6 +3780,9 @@ export default {
     }
 
     if (url.pathname === '/api/pay/zibal/create' && request.method === 'POST') {
+      if (env.ENABLE_ZIBAL_CHECKOUT !== 'true') {
+        return jsonResponse({ ok: false, error: 'checkout_paused', message: 'درگاه مستقیم موقتاً غیرفعال است. از صفحه محصول در جت خرید کنید.' }, 409, corsHeaders);
+      }
       return handleZibalCreateApi(request, env, ctx, corsHeaders, {
         MAX_BODY_BYTES,
         DEFAULT_SITE_URL,
@@ -3970,6 +3984,7 @@ export default {
           `📅 ${escapeHtml(persianDate || todayKey())}\n\n` +
           `${rateLine}\n` +
           `📦 محصولات بررسی‌شده: <b>${matchedProducts}</b> · پلن‌های تغییرکرده: <b>${changedPlansCount}</b>` +
+          `\nتغییر مشخصات: ${Number(body.detailsChanged || 0)} · جدید: ${Number(body.added || 0)} · خارج از فهرست: ${Number(body.removed || 0)} · تغییر موجودی: ${Number(body.stockChangedCount || 0)}` +
           `${diffLines}`,
         reply_markup: {
           inline_keyboard: [

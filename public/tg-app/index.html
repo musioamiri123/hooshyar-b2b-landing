@@ -1290,7 +1290,7 @@
           <div style="margin-top:8px;">
             ${plans.map((pl, i) => `
               <button type="button" class="mini-plan-btn ${i === miniShop.planIdx ? 'is-active' : ''}" data-mplan="${i}">
-                <span>${pl.name}</span>
+                <span>${pl.name}${pl.inStock === false ? ' · ناموجود' : ''}<small style="display:block">${pl.note || pl.duration || ''}</small></span>
                 <strong>${Number(pl.priceToman).toLocaleString('fa-IR')} ت · $${pl.priceUsd}</strong>
               </button>`).join('')}
           </div>
@@ -1314,10 +1314,10 @@
           ` : ''}
           <div style="display:grid;gap:8px;margin-top:10px;">
             <p style="font-size:0.75rem;color:var(--ink-2);line-height:1.7;">
-              با زدن دکمه زیر مستقیم وارد ربات <b>@hoshyar_helpbot</b> می‌شوید، اطلاعات پرداخت (شماره کارت به نام مصطفی حسن‌زاده یا آدرس ولت) برایتان ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش جهت تحویل ثبت می‌گردد.
+              با زدن دکمه زیر مستقیم وارد ربات <b>@hoshyar_helpbot</b> می‌شوید، اطلاعات پرداخت (نام دارنده و شماره کارت یا آدرس ولت) برایتان ارسال می‌شود و با فرستادن اسکرین‌شات رسید، سفارش جهت تحویل ثبت می‌گردد.
             </p>
-            <button type="button" class="btn-primary" id="tg-ord-submit">${ctaLabel}</button>
-            ${p.jetUrl ? `<a href="${p.jetUrl}" target="_blank" rel="noopener noreferrer" data-external-link="1" class="pill-btn" style="justify-content:center;padding:9px 12px;font-size:0.78rem;text-align:center;">⚡ پرداخت آنلاین با درگاه بانکی (در سایت جت) ↗</a>` : ''}
+            <button type="button" class="btn-primary" id="tg-ord-submit" ${plan.inStock === false ? 'disabled' : ''}>${plan.inStock === false ? 'ناموجود' : ctaLabel}</button>
+            ${plan.inStock !== false && p.jetUrl ? `<a href="${p.jetUrl}" target="_blank" rel="noopener noreferrer" data-external-link="1" class="pill-btn" style="justify-content:center;padding:9px 12px;font-size:0.78rem;text-align:center;">⚡ پرداخت آنلاین با درگاه بانکی (در سایت جت) ↗</a>` : ''}
           </div>
         `;
 
@@ -1374,14 +1374,14 @@
             <p style="font-size:0.76rem;">${p.description}</p>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
               <strong style="font-size:0.86rem;">${Number(p.priceToman).toLocaleString('fa-IR')} تومان</strong>
-              <button type="button" class="srv-action" data-mopen="${p.slug}"><span>انتخاب و خرید</span></button>
+              <button type="button" class="srv-action" data-mopen="${p.slug}"><span>${p.inStock === false ? 'ناموجود' : 'انتخاب و خرید'}</span></button>
             </div>
           </article>
         `).join('');
         listEl.querySelectorAll('[data-mopen]').forEach((b) => {
           b.onclick = () => {
             miniShop.prod = miniShop.data.products.find((x) => x.slug === b.dataset.mopen);
-            miniShop.planIdx = 0;
+            miniShop.planIdx = Math.max(0, miniShop.prod.plans?.findIndex(pl => pl.inStock !== false) ?? 0);
             renderMiniCheckout();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           };

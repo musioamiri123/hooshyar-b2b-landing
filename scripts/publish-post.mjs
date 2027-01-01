@@ -330,6 +330,8 @@ function buildArticleHtml(post) {
 
 function updateSitemap(posts) {
   const today = new Date().toISOString().slice(0, 10);
+  const existing = fs.existsSync(SITEMAP_FILE) ? fs.readFileSync(SITEMAP_FILE, 'utf8') : '';
+  const dates = new Map([...existing.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(m => [m[1], m[2]]));
   const staticUrls = [
     { loc: `${SITE_BASE}/`, freq: 'weekly', prio: '1.0' },
     { loc: `${SITE_BASE}/about`, freq: 'monthly', prio: '0.98' },
@@ -357,7 +359,7 @@ function updateSitemap(posts) {
 
   const entries = [
     ...staticUrls.map(
-      (u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.prio}</priority>\n  </url>`
+      (u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.loc === SITE_BASE + "/blog" ? today : dates.get(u.loc) || today}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.prio}</priority>\n  </url>`
     ),
     ...postUrls.map(
       (u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.prio}</priority>\n  </url>`
